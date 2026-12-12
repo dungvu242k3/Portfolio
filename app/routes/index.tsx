@@ -6,6 +6,7 @@ import { AboutSection, ExperienceSection, SkillsSection } from '../components/pr
 import { copy, languageOf } from '../content/language';
 import { ContactSection, ProjectShowcase } from '../components/chapter-showcases';
 import { ChapterDirector } from '../components/scene/chapter-stage';
+import { useSectionScroll } from '../components/use-section-scroll';
 import { portfolioProjects, projectContent } from '../lib/project-content';
 import { pageMetadata } from '../lib/metadata';
 
@@ -16,6 +17,7 @@ export const meta: MetaFunction = ({ location }) => {
 };
 
 export default function Home() {
+  useSectionScroll();
   const { pathname } = useLocation();
   const locale = languageOf(pathname);
   const t = copy[locale];
@@ -29,8 +31,10 @@ export default function Home() {
         <Hero locale={locale} />
         <div className="site-frame">
         <section id="projects" className="content-section" tabIndex={-1} aria-labelledby="projects-heading">
-          <h2 id="projects-heading">{t.featured}</h2>
-          <ProjectShowcase projects={visibleProjects} locale={locale} />
+          <header className="projects-overview">
+            <h2 id="projects-heading">{t.featured}</h2>
+            <ProjectShowcase projects={visibleProjects} locale={locale} />
+          </header>
           <div className="project-list">
             {visibleProjects.filter((project) => project.featured).map((project) => (
               <ProjectSummary key={project.slug} project={project} locale={locale} />
