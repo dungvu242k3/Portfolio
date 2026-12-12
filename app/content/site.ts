@@ -1,7 +1,8 @@
 import type { SiteConfig } from '../lib/content-types.ts';
+import { defaultLocale } from '../lib/locale-paths.ts';
 
 export const site: SiteConfig = {
-  locale: 'en',
+  locale: defaultLocale,
   scene: {
     model: {
       kind: 'procedural',

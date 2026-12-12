@@ -2,7 +2,7 @@ import { readFile, rm, writeFile } from 'node:fs/promises';
 import { publicPaths } from '../app/lib/public-paths.ts';
 import { getSiteOrigin } from '../app/lib/site-origin.ts';
 
-for (const directory of ['build/client', 'build/client/vi']) {
+for (const directory of ['build/client', 'build/client/en']) {
   const markup = await readFile(`${directory}/404/index.html`, 'utf8');
   // A missing URL can match a different route from the prebuilt error page.
   // The static error document uses native links and does not need hydration.

@@ -42,7 +42,7 @@ export function SiteMenu() {
   const other = locale === 'en' ? 'vi' : 'en';
   const labels = copy[locale];
   const home = localizedPath(locale);
-  const atHome = (pathname.replace(/\/+$/, '') || '/') === home;
+  const atHome = localizedPath(locale, pathname) === home;
   const activeIndex = sections.findIndex(item => item === active) + 1;
 
   const homeLabel = locale === 'vi' ? 'Trang chủ' : 'Home';

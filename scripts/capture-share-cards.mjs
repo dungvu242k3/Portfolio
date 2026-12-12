@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { projectSlugs } from '../app/lib/content-types.ts';
+import { localizedPath } from '../app/lib/locale-paths.ts';
 
 // Capture the localized headings and the original workstation illustration from the preview.
 const output = 'public/images/og';
@@ -11,9 +12,8 @@ try {
     baseURL: 'http://127.0.0.1:4173', viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce',
   });
   for (const locale of ['en', 'vi']) {
-    const base = locale === 'vi' ? '/vi' : '';
     for (const slug of ['home', ...projectSlugs]) {
-      const path = slug === 'home' ? base || '/' : `${base}/projects/${slug}`;
+      const path = localizedPath(locale, slug === 'home' ? '/' : `/projects/${slug}`);
       const response = await page.goto(path);
       if (!response.ok()) throw new Error(`Missing page: ${path}`);
       const [heading, detail] = (await page.title()).split(' | ');

@@ -1,16 +1,7 @@
 import { profile } from './profile';
 import type { ProjectSlug } from '../lib/content-types';
 
-export type Locale = 'en' | 'vi';
-
-export function languageOf(path: string): Locale {
-  return path === '/vi' || path.startsWith('/vi/') ? 'vi' : 'en';
-}
-
-export function localizedPath(locale: Locale, path = '/') {
-  const base = path.replace(/^\/vi(?=\/|$)/, '').replace(/\/+$/, '') || '/';
-  return locale === 'vi' ? (base === '/' ? '/vi' : `/vi${base}`) : base;
-}
+export { languageOf, localizedPath, type Locale } from '../lib/locale-paths';
 
 export const copy = {
   en: {

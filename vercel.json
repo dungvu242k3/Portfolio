@@ -3,10 +3,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "build/client",
   "routes": [
-    { "src": "/vi/404(?:/index\\.html|\\.html|/)?$", "status": 404, "dest": "/vi/404.html" },
+    { "src": "/en/404(?:/index\\.html|\\.html|/)?$", "status": 404, "dest": "/en/404.html" },
     { "src": "/404(?:/index\\.html|\\.html|/)?$", "status": 404, "dest": "/404.html" },
     { "handle": "filesystem" },
-    { "src": "/vi(?:/.*)?", "status": 404, "dest": "/vi/404.html" },
+    { "src": "/(?:en|projects)(?:/.*)?", "status": 404, "dest": "/en/404.html" },
     { "src": "/.*", "status": 404, "dest": "/404.html" }
   ]
 }

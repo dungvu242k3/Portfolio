@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep, join } from 'node:path';
+import { languageOf } from '../app/lib/locale-paths.ts';
 
 const root = resolve('build/client');
 const port = Number(process.env.PORT || 4173);
@@ -12,10 +13,9 @@ const server = createServer(async (request, response) => {
     if (path !== root && !path.startsWith(root + sep)) { response.writeHead(403); response.end(); return; }
     let info = await stat(path).catch(() => null);
     if (info?.isDirectory()) { path = join(path, 'index.html'); info = await stat(path).catch(() => null); }
-    const exists = info?.isFile() && !/^\/(?:vi\/)?404(?:\.html|\/index\.html|\/)?$/.test(pathname);
+    const exists = info?.isFile() && !/^\/(?:en\/)?404(?:\.html|\/index\.html|\/)?$/.test(pathname);
     if (!exists) {
-      const isVietnamese = pathname === '/vi' || pathname.startsWith('/vi/');
-      path = join(root, isVietnamese ? 'vi/404.html' : '404.html');
+      path = join(root, languageOf(pathname) === 'en' ? 'en/404.html' : '404.html');
     }
     const content = await readFile(path);
     response.writeHead(exists ? 200 : 404, { 'Content-Type':mime[extname(path)] || 'application/octet-stream', 'Cache-Control':'no-store' });

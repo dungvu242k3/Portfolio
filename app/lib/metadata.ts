@@ -1,5 +1,6 @@
 import type { MetaDescriptor } from 'react-router';
 import { localizedPath, type Locale } from '../content/language';
+import { defaultLocale } from './locale-paths';
 
 declare const __PORTFOLIO_ORIGIN__: string | null;
 const origin = __PORTFOLIO_ORIGIN__;
@@ -30,7 +31,7 @@ export function pageMetadata({ locale, path, title, description }: {
     { tagName: 'link', rel: 'canonical', href: url(locale) },
     { tagName: 'link', rel: 'alternate', hrefLang: 'en', href: url('en') },
     { tagName: 'link', rel: 'alternate', hrefLang: 'vi', href: url('vi') },
-    { tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: url('en') },
+    { tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: url(defaultLocale) },
   ];
 }
 

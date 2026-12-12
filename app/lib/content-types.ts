@@ -1,3 +1,5 @@
+import type { Locale } from './locale-paths.ts';
+
 export const projectSlugs = [
   'customer-support-crm',
   'cf-chat',
@@ -77,7 +79,7 @@ export type SceneAsset = {
 };
 
 export type SiteConfig = {
-  locale: 'en';
+  locale: Locale;
   origin?: string;
   scene?: SceneAsset;
 };
