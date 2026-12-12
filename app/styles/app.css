@@ -206,12 +206,13 @@ body:has(.home-page) { background: var(--page); }
   font-weight: 610;
   text-wrap: balance;
 }
+.hero-copy { container-type: inline-size; }
 .hero-copy .hero-summary {
   max-width: none;
+  font-size: clamp(.9375rem, 1.28cqi, 1.4rem);
   line-height: 1.58;
   margin-top: .7rem;
   text-align: start;
-  text-wrap: pretty;
   text-shadow: 0 1px 5px #06101b;
 }
 .hero-word { display: inline-block; }
