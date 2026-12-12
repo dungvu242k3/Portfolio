@@ -2,21 +2,20 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei/core/RoundedBox.js';
 import {
-  Object3D, PCFShadowMap, SRGBColorSpace, TextureLoader,
+  Color, Object3D, PCFShadowMap, SRGBColorSpace, TextureLoader,
   type Group, type InstancedMesh, type OrthographicCamera,
 } from 'three';
 
-const SCREEN_IMAGE = '/images/projects/cognitive-roadmap.jpg';
+const SCREEN_IMAGE = '/images/night-shift.svg';
 const colors = {
-  backdrop: '#dfe9ff',
-  navy: '#17243b',
-  graphite: '#314664',
-  blue: '#3b5eca',
-  mat: '#334c89',
-  desk: '#f2eff0',
-  edge: '#758ab2',
+  navy: '#17132c',
+  graphite: '#514774',
+  blue: '#a697ff',
+  mat: '#272047',
+  desk: '#645787',
+  edge: '#2d2448',
   white: '#f1f4ff',
-  leaves: '#377d68',
+  leaves: '#22cbac',
 };
 
 type Point = [number, number, number];
@@ -39,11 +38,15 @@ function Keyboard() {
     const mesh = keys.current;
     if (!mesh) return;
     const key = new Object3D();
+    const color = new Color();
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
         key.position.set((column - 5.5) * 0.123, 0.135, (row - 2) * 0.106);
         key.updateMatrix();
         mesh.setMatrixAt(row * columns + column, key.matrix);
+        mesh.setColorAt(row * columns + column, color.set(
+          column === 0 || column === 11 ? '#ddabfb' : (row + column) % 4 ? '#9688e8' : '#e8dfff',
+        ));
       }
     }
     mesh.instanceMatrix.needsUpdate = true;
@@ -54,7 +57,7 @@ function Keyboard() {
       <Box size={[1.63, 0.105, 0.61]} at={[0, 0.037, 0]} color={colors.navy} />
       <instancedMesh ref={keys} args={[undefined, undefined, rows * columns]}>
         <boxGeometry args={[0.101, 0.043, 0.084]} />
-        <meshStandardMaterial color="#8ea7cb" roughness={0.7} />
+        <meshStandardMaterial roughness={0.7} />
       </instancedMesh>
     </group>
   );
@@ -64,16 +67,16 @@ function Monitor() {
   const texture = useLoader(TextureLoader, SCREEN_IMAGE);
 
   return (
-    <group position={[-0.54, 0, -0.68]} rotation={[0, 0.10, 0]}>
+    <group position={[-0.33, 0, -0.68]} rotation={[0, 0.10, 0]}>
       <Box size={[1.12, 0.09, 0.64]} at={[0, 0.19, 0]} color={colors.graphite} metalness={0.15} />
       <Box size={[0.22, 0.72, 0.23]} at={[0, 0.57, -0.04]} color={colors.graphite} metalness={0.2} />
-      <group position={[0, 1.42, -0.01]} rotation={[-0.09, 0, 0]}>
-        <Box size={[2.75, 1.8, 0.11]} color={colors.navy} radius={0.085} />
+      <group position={[0, 1.65, -0.01]} rotation={[-0.09, 0, 0]}>
+        <Box size={[3.16, 2.04, 0.11]} color={colors.navy} radius={0.085} />
         <mesh position={[0, 0.035, 0.063]}>
-          <planeGeometry args={[2.55, 1.594]} />
+          <planeGeometry args={[3, 1.875]} />
           <meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace} map-anisotropy={4} toneMapped={false} />
         </mesh>
-        <mesh position={[0, -0.835, 0.064]}>
+        <mesh position={[0, -0.955, 0.064]}>
           <circleGeometry args={[0.023, 12]} />
           <meshBasicMaterial color="#90b6ff" />
         </mesh>
@@ -84,7 +87,8 @@ function Monitor() {
 
 function Lamp() {
   return (
-    <group position={[1.57, 0.16, -0.77]}>
+    <group position={[1.86, 0.16, -0.77]}>
+      <pointLight color="#ff9350" position={[-.28,.9,.16]} intensity={3.7} distance={2.6} />
       <mesh position={[0, 0.06, 0]} castShadow>
         <cylinderGeometry args={[0.32, 0.36, 0.12, 32]} />
         <meshStandardMaterial color={colors.navy} roughness={0.55} />
@@ -96,7 +100,7 @@ function Lamp() {
       <group position={[-0.16, 1.19, 0.05]} rotation={[0.14, 0, -0.38]}>
         <mesh castShadow>
           <cylinderGeometry args={[0.19, 0.33, 0.30, 36]} />
-          <meshStandardMaterial color={colors.blue} roughness={0.52} />
+          <meshStandardMaterial color="#ed8870" roughness={0.4} />
         </mesh>
         <mesh position={[0, -0.153, 0]}>
           <cylinderGeometry args={[0.275, 0.275, 0.012, 28]} />
@@ -109,7 +113,7 @@ function Lamp() {
 
 function Plant() {
   return (
-    <group position={[-2.04, 0.18, -0.79]}>
+    <group position={[-2.08, 0.18, -0.21]} scale={1.3}>
       <mesh position={[0, 0.18, 0]} castShadow>
         <cylinderGeometry args={[0.22, 0.15, 0.36, 24]} />
         <meshStandardMaterial color="#dde8d9" roughness={0.85} />
@@ -122,7 +126,7 @@ function Plant() {
           scale={[0.078, 0.188 + (index % 2) * 0.045, 0.04]}
         >
           <sphereGeometry args={[1, 10, 8]} />
-          <meshStandardMaterial color={index % 2 ? colors.leaves : '#58977e'} roughness={0.88} />
+          <meshStandardMaterial color={index % 2 ? colors.leaves : '#75f7d5'} roughness={0.88} />
         </mesh>
       ))}
     </group>
@@ -133,18 +137,47 @@ function DeskModel({ playing }: { playing: boolean }) {
   const group = useRef<Group>(null);
   const elapsed = useRef(0);
 
+  const aim = useRef({ x: 0, y: 0, depth: 0 });
+  useEffect(() => {
+    if (!playing) return;
+    const pointer = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      aim.current.x = event.clientX / innerWidth * 2 - 1;
+      aim.current.y = event.clientY / innerHeight * 2 - 1;
+    };
+    const scroll = () => { aim.current.depth = Math.min(1, scrollY / (innerHeight * .58)); };
+    scroll();
+    window.addEventListener('pointermove', pointer);
+    window.addEventListener('scroll', scroll, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', pointer);
+      window.removeEventListener('scroll', scroll);
+    };
+  }, [playing]);
+
   useFrame(({ invalidate }, delta) => {
-    if (!playing || !group.current) return;
-    elapsed.current += Math.min(delta, 0.045);
-    group.current.rotation.y = -0.19 + Math.sin(elapsed.current * 0.65) * 0.105;
+    const desk = group.current;
+    if (!playing || !desk) return;
+    const dt = Math.min(delta, .05);
+    elapsed.current += dt;
+    const { x, y, depth } = aim.current;
+    const smooth = 1 - Math.exp(-6 * dt);
+    const yaw = -.13 + Math.sin(elapsed.current * .7) * .09 + x * .31 + depth * .52;
+    desk.rotation.y += (yaw - desk.rotation.y) * smooth;
+    desk.rotation.x += (y * .09 - desk.rotation.x) * smooth;
+    desk.position.y = Math.sin(elapsed.current * 1.1) * .052;
+    desk.scale.setScalar(desk.scale.x + (1 + depth * .05 - desk.scale.x) * smooth);
     invalidate();
   });
 
   return (
     <group ref={group} rotation={[0, -0.19, 0]}>
-      <Box size={[4.95, 0.23, 3.03]} at={[0, -0.025, 0]} color={colors.edge} radius={0.12} />
+      <Box size={[4.95, 0.115, 3.03]} at={[0, -0.085, 0]} color={colors.edge} radius={0.05} />
       <Box size={[4.97, 0.12, 3.06]} at={[0, 0.08, 0]} color={colors.desk} radius={0.055} />
       <Box size={[2.72, 0.028, 1.31]} at={[-0.28, 0.145, 0.55]} color={colors.mat} radius={0.025} />
+      <RoundedBox args={[4.91, .075, 3.01]} radius={.035} smoothness={2} position={[0, -.006, 0]}>
+        <meshBasicMaterial color="#ba88ff" />
+      </RoundedBox>
       <Monitor />
       <Keyboard />
       <RoundedBox args={[0.29, 0.10, 0.40]} radius={0.052} smoothness={3} position={[0.88, 0.22, 0.52]} rotation={[0, 0.08, 0]} castShadow>
@@ -162,9 +195,9 @@ function DeskModel({ playing }: { playing: boolean }) {
 }
 
 function frameDesk(camera: OrthographicCamera, width: number, height: number) {
-  camera.zoom = Math.min(width / 6.20, height / 4.35);
-  camera.position.set(4.55, 3.60, 8.5);
-  camera.lookAt(0, 0.82, 0);
+  camera.zoom = Math.min(width / 6.36, height / 4.38);
+  camera.position.set(4.55, 4.6, 8.5);
+  camera.lookAt(0, 1.06, 0);
   camera.updateProjectionMatrix();
 }
 
@@ -209,15 +242,16 @@ export default function HeroScene({ playing, compact, onReady, onUnavailable }: 
     <Canvas
       orthographic
       frameloop="demand"
-      dpr={compact ? [1, 1.15] : [1, 1.5]}
+      dpr={compact ? [1, 1.15] : [1, 1.35]}
       shadows={compact ? false : { type: PCFShadowMap }}
-      gl={{ antialias: true, powerPreference: 'low-power' }}
+      gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
     >
-      <color attach="background" args={[colors.backdrop]} />
-      <ambientLight intensity={1.6} />
+      <ambientLight intensity={1.04} color="#baaaf1" />
+      <pointLight color="#914dff" position={[-1, 1, .55]} intensity={4} distance={3.8} />
+      <directionalLight position={[-3, 2, -2]} intensity={4.2} color="#a084ff" />
       <directionalLight
         position={[-3.4, 6.6, 4]}
-        intensity={2.5}
+        intensity={1.85} color="#cbc2ff"
         castShadow={!compact}
         shadow-mapSize={[512, 512]}
         shadow-camera-left={-4}
@@ -226,11 +260,7 @@ export default function HeroScene({ playing, compact, onReady, onUnavailable }: 
         shadow-camera-bottom={-4}
         shadow-normalBias={0.035}
       />
-      <directionalLight position={[4, 2.8, -3]} intensity={0.9} color="#9fbcff" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.152, 0]} receiveShadow>
-        <planeGeometry args={[80, 80]} />
-        <meshStandardMaterial color={colors.backdrop} roughness={1} />
-      </mesh>
+      <directionalLight position={[4, 2.8, -3]} intensity={3.6} color="#ff95ee" />
       <DeskModel playing={playing} />
       <CameraAndLifecycle playing={playing} onReady={onReady} onUnavailable={onUnavailable} />
     </Canvas>

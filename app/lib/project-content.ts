@@ -1,5 +1,9 @@
 import type { Project } from './content-types';
 import { vietnameseProjects, type Locale } from '../content/language';
+import { projects } from '../content/projects';
+
+const order = ['customer-support-crm', 'cognitive-atelier', 'cf-chat', 'multi-camera-tracking'];
+export const portfolioProjects = [...projects].sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
 
 export function projectContent(project: Project, locale: Locale): Project {
   if (locale === 'en') return project;

@@ -2,27 +2,25 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Cube } from '@phosphor-icons/react/Cube';
 import { Pause } from '@phosphor-icons/react/Pause';
 import { Play } from '@phosphor-icons/react/Play';
-import { localizedPath, type Locale } from '../../content/language';
+import { type Locale } from '../../content/language';
 import { site } from '../../content/site';
-import { ExternalArrow } from '../site-header';
 import { SceneBoundary } from './scene-boundary';
 import { useHydrated, useSceneConditions } from './scene-motion';
-import './workstation.css';
 
 const HeroScene = lazy(() => import('./hero-scene.client'));
 
 const strings = {
   vi: {
-    title: 'Góc làm việc', description: 'Màn hình: Cognitive Atelier',
+    title: 'Góc làm việc 3D',
     show: 'Xem 3D', pause: 'Tạm dừng', resume: 'Tiếp tục',
     loading: 'Đang tải 3D', fallback: 'Đang hiển thị ảnh tĩnh',
-    alt: 'Góc làm việc minh họa với màn hình Cognitive Atelier, bàn phím và đèn bàn.',
+    alt: 'Góc làm việc minh họa với màn hình lập trình, bàn phím và đèn bàn.',
   },
   en: {
-    title: 'Workspace', description: 'Cognitive Atelier on the monitor',
+    title: '3D workspace',
     show: 'View 3D', pause: 'Pause', resume: 'Resume',
     loading: 'Loading 3D', fallback: 'Showing the static image',
-    alt: 'Illustrated workspace with Cognitive Atelier on the monitor, a keyboard and a desk lamp.',
+    alt: 'Illustrated workspace with a code editor on the monitor, a keyboard and a desk lamp.',
   },
 };
 
@@ -59,14 +57,15 @@ export function Workstation({ locale }: { locale: Locale }) {
 
   return (
     <figure className="workstation" data-scene-state={state}>
+      <div className="night-sky" aria-hidden="true" />
       <div className="workstation-stage" ref={stage}>
         <img
           src={poster?.path ?? '/images/projects/cognitive-roadmap.jpg'}
           alt={t.alt}
           width={poster?.width ?? 1440}
           height={poster?.height ?? 900}
-          className="workstation-poster"
-          decoding="async"
+          className="workstation-poster" data-hidden={showingScene}
+          fetchPriority="high"
         />
         {prepared && (
           <div className="workstation-canvas" data-visible={showingScene} aria-hidden="true">
@@ -84,9 +83,7 @@ export function Workstation({ locale }: { locale: Locale }) {
         )}
       </div>
       <figcaption className="workstation-caption">
-        <a className="workstation-project" href={localizedPath(locale, '/projects/cognitive-atelier')}>
-          <span><strong>{t.title}</strong><span>{t.description}</span></span><ExternalArrow />
-        </a>
+        <span className="sr-only">{t.title}</span>
         {hydrated && !reduced && !failed && (
           <button
             className="workstation-control"
@@ -95,7 +92,7 @@ export function Workstation({ locale }: { locale: Locale }) {
             onClick={() => mounted ? setPaused(!paused) : setManual(true)}
           >
             <ControlIcon size={17} aria-hidden="true" />
-            {mounted ? (paused ? t.resume : t.pause) : t.show}
+            <span className={mounted ? 'sr-only' : ''}>{mounted ? (paused ? t.resume : t.pause) : t.show}</span>
           </button>
         )}
       </figcaption>

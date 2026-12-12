@@ -4,7 +4,7 @@ export const profile = {
   name: 'Vu Viet Dung',
   role: 'AI Engineer & Full Stack Developer',
   location: 'Hanoi, Vietnam',
-  summary: 'I build web applications and internal tools, including CRM systems, employee support bots, and multichannel messaging platforms. I also work on RAG and computer vision.',
+  summary: 'I build web apps, CRM systems and multichannel messaging tools, from the interface to the APIs and AI features.',
   email: 'dungvu24042k3@gmail.com',
   cvPath: '/resume/vu-viet-dung-cv.pdf',
   github: 'https://github.com/dungvu242k3',

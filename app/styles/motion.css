@@ -1,0 +1,72 @@
+@keyframes unfold {
+  from { opacity: 0; transform: perspective(1100px) translate3d(3%, 20px, -65px) rotateY(-5deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes recede {
+  to { opacity: 0; transform: perspective(1100px) translate3d(-2%, 0, -70px) rotateY(4deg); }
+}
+@keyframes settle {
+  from { opacity: .1; transform: translateY(18px); }
+}
+@keyframes float-in {
+  from { opacity: .2; transform: perspective(1100px) translateY(20px) rotateX(10deg) scale(.96); }
+}
+@keyframes turn-in {
+  from { opacity: 0; transform: perspective(950px) translateX(12%) rotateY(-28deg) scale(.91); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes turn-out {
+  to { opacity: 0; transform: perspective(950px) translateX(-12%) rotateY(28deg) scale(.91); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root { --ease: cubic-bezier(.2,.75,.25,1); }
+  html:not(:active-view-transition) { scroll-behavior: smooth; }
+  .site-header { view-transition-name: masthead; }
+  .project-tabs { view-transition-name: switcher; }
+  .tab-line { view-transition-name: active-project; }
+  .detail-intro .project-art { view-transition-class: project-face; }
+  ::view-transition-new(.project-face):only-child { animation: turn-in .5s var(--ease) both; }
+  ::view-transition-old(.project-face):only-child { animation: turn-out .28s ease-in both; }
+  ::view-transition-group(active-project) { z-index: 3; }
+  .project-tabs a { transition: color .2s; }
+  .project-tabs a:active { color: var(--accent); }
+  ::view-transition-group(*) { animation-duration: .46s; animation-timing-function: var(--ease); }
+  ::view-transition-old(root) { animation: recede .26s ease-in both; }
+  ::view-transition-new(root) { animation: unfold .42s var(--ease) both; }
+  ::view-transition-old(masthead) { display: none; }
+  ::view-transition-new(masthead) { animation: none; }
+  ::view-transition-group(masthead) { z-index: 2; }
+  .hero-intro > * { animation: settle .55s var(--ease) backwards; }
+  .hero-role { animation-delay: .06s; }
+  .hero-summary { animation-delay: .11s; }
+  .hero-actions { animation-delay: .16s; }
+  .workstation-stage { animation: float-in .8s var(--ease) backwards; }
+  .header-nav a::after, .action, .text-action svg, .project-open svg, .project-row h3 a {
+    transition: transform .28s var(--ease), color .25s, background .25s;
+  }
+  .action:hover { transform: translateY(-2px); }
+  .action:active { transform: scale(.97); }
+  .text-action:hover svg { transform: translateX(4px); }
+  .project-row:is(:hover,:focus-within) .project-open svg { transform: translate(4px,-4px); }
+  .project-row .project-art > * { transition: transform .62s var(--ease); }
+  .project-row:is(:hover,:focus-within) .project-art > * { transform: scale(1.05) translateY(-2%); }
+  @supports (animation-timeline: view()) {
+    .project-row .project-art, .project-copy, .experience-entry, .skill-group, .about-content {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    .project-row .project-art { animation-name: float-in; }
+    .night-sky {
+      animation: landscape linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90svh;
+    }
+  }
+}
+@keyframes landscape { to { transform: translateY(12%) scale(1.07); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+  ::view-transition-old(*) { display: none; }
+}

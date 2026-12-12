@@ -10,7 +10,6 @@ export function Hero({ locale }: { locale: Locale }) {
   return (
     <section className="hero" aria-labelledby="intro-title">
       <div className="hero-intro">
-        <p className="hero-location"><MapPin size={17} aria-hidden="true" /> {t.location}</p>
         <h1 id="intro-title">{t.name}</h1>
         <p className="hero-role">{t.role}</p>
         <p className="hero-summary">{t.intro}</p>
@@ -20,6 +19,7 @@ export function Hero({ locale }: { locale: Locale }) {
         </div>
       </div>
       <Workstation locale={locale} />
+      <p className="hero-location"><MapPin size={17} aria-hidden="true" /> {t.location}</p>
     </section>
   );
 }

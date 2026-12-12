@@ -36,7 +36,7 @@ export const copy = {
   },
   vi: {
     name: 'Vũ Việt Dũng', role: 'Kỹ sư AI & Lập trình viên Full Stack', location: 'Hà Nội, Việt Nam',
-    intro: 'Tôi phát triển ứng dụng web và công cụ nội bộ như hệ thống CRM, bot hỗ trợ nhân viên và nền tảng nhắn tin đa kênh. Tôi cũng làm các dự án về RAG và thị giác máy tính.',
+    intro: 'Tôi xây dựng ứng dụng web, CRM và hệ thống nhắn tin đa kênh, từ giao diện đến API và các tính năng AI.',
     projects: 'Dự án', experience: 'Kinh nghiệm', about: 'Giới thiệu', contact: 'Liên hệ',
     download: 'Tải CV tiếng Anh', viewWork: 'Xem dự án', featured: 'Dự án nổi bật',
     navigation: 'Điều hướng', skip: 'Bỏ qua đến nội dung', technical: 'Chi tiết kỹ thuật',

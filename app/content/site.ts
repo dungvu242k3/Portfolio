@@ -11,9 +11,9 @@ export const site: SiteConfig = {
     },
     poster: {
       path: '/images/hero-poster.webp',
-      alt: 'A workspace with Cognitive Atelier on the monitor.',
-      width: 800,
-      height: 620,
+      alt: 'A night workspace with a code editor on the monitor.',
+      width: 1032,
+      height: 693,
     },
     visibility: 'poster',
     motionPreference: 'system',

@@ -1,8 +1,9 @@
-import { useLocation, useParams, type MetaFunction } from 'react-router';
+import { ProjectArt } from '../components/project-art';
+import { Link, useLocation, useParams, type MetaFunction } from 'react-router';
 import { ArrowLeft } from '@phosphor-icons/react/ArrowLeft';
 import { copy, languageOf, localizedPath } from '../content/language';
 import { projects } from '../content/projects';
-import { projectContent } from '../lib/project-content';
+import { portfolioProjects, projectContent } from '../lib/project-content';
 import { notFoundMetadata, pageMetadata } from '../lib/metadata';
 import { ExternalArrow, SiteHeader } from '../components/site-header';
 import { ProjectEvidence } from '../components/project-evidence';
@@ -29,9 +30,19 @@ export default function ProjectPage() {
     <>
       <SiteHeader />
       <main id="main" className="site-frame detail-page" tabIndex={-1}>
-        <a className="text-action" href={`${localizedPath(locale)}#projects`}>
+        <Link viewTransition className="text-action" to={`${localizedPath(locale)}#projects`}>
           <ArrowLeft size={18} aria-hidden="true" />{t.back}
-        </a>
+        </Link>
+        <nav className="project-tabs" aria-label={locale === 'vi' ? 'Chuyển dự án' : 'Switch project'}>
+          {portfolioProjects.map(item => (
+            <Link viewTransition key={item.slug} to={localizedPath(locale, '/projects/' + item.slug)}
+              aria-current={item.slug === slug ? 'page' : undefined}>
+              {projectContent(item, locale).title}
+              {item.slug === slug && <span className="tab-line" aria-hidden="true" />}
+            </Link>
+          ))}
+        </nav>
+        <div className="detail-intro">
         <header className="detail-header">
           <p className="secondary">{project.category}</p>
           <h1>{project.title}</h1>
@@ -48,6 +59,8 @@ export default function ProjectPage() {
             <a className="text-action" href="#evidence">{t.evidence}</a>
           </div>
         </header>
+        <ProjectArt slug={original.slug} />
+        </div>
         <div className="case-grid">
           <section id="contribution" className="case-contribution" tabIndex={-1} aria-labelledby="contribution-heading">
             <h2 id="contribution-heading">{t.contribution}</h2>

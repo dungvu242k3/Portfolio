@@ -6,14 +6,8 @@ import { ProjectSummary } from '../components/project-summary';
 import { AboutSection, ExperienceSection, SkillsSection } from '../components/profile-sections';
 import { copy, languageOf } from '../content/language';
 import { profile } from '../content/profile';
-import { projects } from '../content/projects';
-import { projectContent } from '../lib/project-content';
-import type { ProjectSlug } from '../lib/content-types';
+import { portfolioProjects, projectContent } from '../lib/project-content';
 import { pageMetadata } from '../lib/metadata';
-
-const order = [
-  'customer-support-crm', 'cognitive-atelier', 'cf-chat', 'multi-camera-tracking',
-] satisfies ProjectSlug[];
 
 export const meta: MetaFunction = ({ location }) => {
   const locale = languageOf(location.pathname);
@@ -25,15 +19,14 @@ export default function Home() {
   const { pathname } = useLocation();
   const locale = languageOf(pathname);
   const t = copy[locale];
-  const visibleProjects = order.flatMap((slug) => projects.filter((project) => project.slug === slug))
-    .map((project) => projectContent(project, locale));
+  const visibleProjects = portfolioProjects.map((project) => projectContent(project, locale));
 
   return (
     <>
       <SiteHeader />
-      <main id="main" className="site-frame" tabIndex={-1}>
+      <main id="main" className="home-page" tabIndex={-1}>
         <Hero locale={locale} />
-
+        <div className="site-frame">
         <section id="projects" className="content-section" tabIndex={-1} aria-labelledby="projects-heading">
           <h2 id="projects-heading">{t.featured}</h2>
           <div className="project-list">
@@ -62,6 +55,7 @@ export default function Home() {
             <a className="text-action" href={profile.linkedin}>LinkedIn <ExternalArrow /></a>
           </div>
         </footer>
+        </div>
       </main>
     </>
   );
