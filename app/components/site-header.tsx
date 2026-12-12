@@ -66,11 +66,13 @@ export function SiteMenu() {
         );
       })}
       <a className="language-switch" href={localizedPath(other, pathname) + hash}
-        lang={other} hrefLang={other} aria-label={`${languageLabel} (${languageCode})`} title={languageLabel}
+        lang={other} hrefLang={other} title={languageLabel}
         onClick={event => { event.currentTarget.hash = window.location.hash; }}>
         <GlobeSimple size={21} aria-hidden="true" />
         <span className="menu-label">{languageLabel}</span>
-        <span className="menu-short" aria-hidden="true">{languageCode}</span>
+        <span className="menu-short">
+          {languageCode}<span className="sr-only"> ({languageLabel})</span>
+        </span>
       </a>
       <a href={profile.cvPath} aria-label={labels.download} title={labels.download} download>
         <DownloadSimple size={21} aria-hidden="true" />

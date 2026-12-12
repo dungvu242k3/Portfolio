@@ -73,7 +73,7 @@ test('WebGL unavailability leaves the poster, CV and language links usable', asy
   await expectPoster(page);
   await expect(page.locator('.hero-actions').getByRole('link', { name: 'Tải CV tiếng Anh' }))
     .toHaveAttribute('href', '/resume/vu-viet-dung-cv.pdf');
-  await page.getByRole('link', { name: 'English (EN)', exact: true }).click();
+  await page.getByRole('link', { name: /English/ }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
