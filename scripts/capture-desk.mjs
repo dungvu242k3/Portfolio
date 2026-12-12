@@ -1,4 +1,4 @@
-import { chromium } from '@playwright/test';
+import { chromium } from 'playwright';
 import { writeFile } from 'node:fs/promises';
 import { site } from '../app/content/site.ts';
 
@@ -25,7 +25,6 @@ try {
   if (bytes.length < 7000) throw Error('Empty workstation frame');
   await writeFile(`public${site.scene.poster.path}`, bytes);
   console.log(frame.width, frame.height, bytes.length);
-  await page.screenshot({ path: 'work/hero.png', scale: 'css' });
 } finally {
   await browser.close();
 }

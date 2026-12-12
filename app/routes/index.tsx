@@ -1,11 +1,11 @@
-import { ArrowDown } from '@phosphor-icons/react/ArrowDown';
 import { useLocation, type MetaFunction } from 'react-router';
-import { ExternalArrow, SiteMenu } from '../components/site-header';
+import { SiteMenu } from '../components/site-header';
 import { Hero } from '../components/hero';
 import { ProjectSummary } from '../components/project-summary';
 import { AboutSection, ExperienceSection, SkillsSection } from '../components/profile-sections';
 import { copy, languageOf } from '../content/language';
-import { profile } from '../content/profile';
+import { ContactSection, ProjectShowcase } from '../components/chapter-showcases';
+import { ChapterDirector } from '../components/scene/chapter-stage';
 import { portfolioProjects, projectContent } from '../lib/project-content';
 import { pageMetadata } from '../lib/metadata';
 
@@ -24,11 +24,13 @@ export default function Home() {
   return (
     <>
       <SiteMenu />
+      <ChapterDirector>
       <main id="main" className="home-page" tabIndex={-1}>
         <Hero locale={locale} />
         <div className="site-frame">
         <section id="projects" className="content-section" tabIndex={-1} aria-labelledby="projects-heading">
           <h2 id="projects-heading">{t.featured}</h2>
+          <ProjectShowcase projects={visibleProjects} locale={locale} />
           <div className="project-list">
             {visibleProjects.filter((project) => project.featured).map((project) => (
               <ProjectSummary key={project.slug} project={project} locale={locale} />
@@ -46,17 +48,10 @@ export default function Home() {
         <SkillsSection locale={locale} />
         <AboutSection locale={locale} />
 
-        <footer id="contact" className="content-section contact" tabIndex={-1} aria-labelledby="contact-heading">
-          <h2 id="contact-heading">{t.contact}</h2>
-          <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
-          <div className="socials">
-            <a className="text-action" href={profile.cvPath} download>{t.download}<ArrowDown size={17} aria-hidden="true" /></a>
-            <a className="text-action" href={profile.github}>GitHub <ExternalArrow /></a>
-            <a className="text-action" href={profile.linkedin}>LinkedIn <ExternalArrow /></a>
-          </div>
-        </footer>
+        <ContactSection locale={locale} />
         </div>
       </main>
+      </ChapterDirector>
     </>
   );
 }

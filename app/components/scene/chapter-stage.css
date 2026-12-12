@@ -1,0 +1,186 @@
+.chapter-stage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.52;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #96c7ee32;
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(ellipse at 60% 28%, #36648b70, transparent 64%),
+    linear-gradient(150deg,#0e1b2c,#070f1b);
+}
+.chapter-canvas,
+.chapter-fallback,
+.chapter-environment {
+  position: absolute;
+  inset: 0;
+}
+.chapter-environment {
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+.chapter-environment img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
+}
+.chapter-environment::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,#050c17ab,transparent 40%),
+    radial-gradient(ellipse at 50% 54%,transparent 28%,#07111d4d 100%);
+}
+.chapter-canvas {
+  opacity: 0;
+  transition: opacity .36s ease;
+}
+.chapter-canvas[data-ready=true] { opacity: 1; }
+.chapter-canvas canvas { touch-action: pan-y pinch-zoom; }
+.chapter-fallback {
+  display: grid;
+  place-items: center;
+  transition: opacity .36s ease;
+  pointer-events: none;
+}
+.chapter-stage:has(.chapter-canvas[data-ready=true]) .chapter-fallback { opacity: 0; }
+.chapter-fallback .chapter-fallback-cover {
+  width: min(57%, 26rem);
+  aspect-ratio: 1.62;
+  object-fit: cover;
+  object-position: center 24%;
+  border-radius: .6rem;
+  border: 1px solid #b4daf180;
+  outline: .2rem solid #243951c7;
+  box-shadow: 0 16px 38px #03080cc2;
+  transform: perspective(550px) rotateY(-12deg) rotateX(5deg);
+}
+.chapter-fallback span {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1;
+  transform: perspective(720px) rotateX(49deg) rotateZ(var(--fallback-yaw, -38deg)) translateY(var(--layer, 0px));
+  transition: transform .4s cubic-bezier(.2,.82,.3,1);
+  background: linear-gradient(140deg, #33577b, #162b40);
+  border: 1px solid #addcff77;
+  border-radius: 20%;
+  box-shadow: 0 10px 27px #060d1acc;
+}
+.chapter-fallback span:first-child { --layer: 3.25rem; }
+.chapter-fallback span:nth-child(2) { --layer: .5rem; }
+.chapter-fallback span:last-child { --layer: -2.25rem; }
+[data-scene-chapter=about] .chapter-fallback span { border-radius: 50%; }
+[data-scene-chapter=about][data-scene-selection="1"] .chapter-fallback { --fallback-yaw: 34deg; }
+[data-scene-chapter=contact] .chapter-fallback span { width: 39%; aspect-ratio: 1.75; }
+[data-scene-chapter=contact][data-scene-selection="1"] .chapter-fallback span:last-child {
+  --layer: -5rem;
+  background: linear-gradient(135deg,#b2d6f1,#6d9ec9);
+}
+.chapter-stage-embedded {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: .88rem;
+  aspect-ratio: auto;
+  background: transparent;
+}
+.chapter-stage-embedded .chapter-environment::after {
+  background: radial-gradient(ellipse at center,#0b1b2e15 21%,#0a152755 95%);
+}
+.chapter-stage-embedded,
+.chapter-stage-embedded .chapter-canvas { pointer-events: none; }
+.orbit-stage:has(.chapter-canvas[data-ready=true]) .orbit-sphere { opacity: 0; }
+.chapter-switch {
+  position: absolute;
+  z-index: 24;
+  right: .65rem;
+  bottom: .6rem;
+  pointer-events: auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .42rem .76rem;
+  color: #d9efff;
+  background: #101e30ed;
+  border: 1px solid #b9ddff46;
+  border-radius: .7rem;
+  font-size: .76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chapter-switch:hover { background: #294865; }
+.chapter-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.chapter-stage-embedded .chapter-switch { bottom: .45rem; right: .4rem; }
+.chapter-projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.7rem);
+  margin-top: clamp(1.2rem, 3vw, 2.1rem);
+}
+.chapter-projects .chapter-stage { aspect-ratio: 1.78; }
+.chapter-project-controls {
+  display: grid;
+  gap: .5rem;
+}
+.chapter-project-controls button,
+.chapter-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  min-height: 46px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  text-align: left;
+  font-size: .87rem;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.chapter-project-controls button[aria-pressed=true] { border-color: #8dbee8; background: #234360; color: #e1f5ff; }
+.chapter-project-controls button:hover,
+.chapter-action:hover { background: var(--blue-field); }
+.chapter-project-controls button:focus-visible,
+.chapter-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.chapter-current-project { margin-top: .4rem; }
+.chapter-profile { margin-top: 1rem; }
+.chapter-links { display: flex; flex-wrap: wrap; margin-top: .5rem; column-gap: .8rem; }
+.chapter-links a { min-height: 44px; display: flex; align-items: center; font-size: .83rem; color: var(--accent); }
+.chapter-links a:hover { text-decoration: underline; }
+.chapter-contact {
+  display: grid;
+  grid-template-columns: minmax(0,1.45fr) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+.chapter-contact .email { font-size: clamp(1.1rem, 3.9vw, 3.75rem); }
+.chapter-action { margin-top: .6rem; width: fit-content; }
+@media (max-width: 48rem) {
+  .chapter-projects, .chapter-contact { grid-template-columns: minmax(0, 1fr); }
+  .chapter-project-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .chapter-current-project { grid-column: 1 / -1; }
+  .chapter-stage-embedded .chapter-switch { font-size: .72rem; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-canvas, .chapter-fallback, .chapter-fallback span { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .chapter-environment img {
+      animation: chapter-environment-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes chapter-environment-drift {
+  from { transform: scale(1.09) translateY(1.5%); }
+  to { transform: scale(1.145) translateY(-2%); }
+}

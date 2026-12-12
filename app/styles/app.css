@@ -47,6 +47,9 @@ html {
 body { padding-top: var(--menu-top); }
 body:has(.home-page) { background: var(--page); }
 .site-menu {
+  --menu-gap: 5px;
+  --menu-inset: 6px;
+  --menu-cell: calc((100% - 2 * var(--menu-inset) - 6 * var(--menu-gap)) / 7);
   position: sticky;
   top: var(--menu-top);
   z-index: 5;
@@ -55,14 +58,40 @@ body:has(.home-page) { background: var(--page); }
   width: min(66rem, 96%);
   height: var(--menu-height);
   margin-inline: auto;
-  padding: 6px;
-  gap: 5px;
+  padding: var(--menu-inset);
+  gap: var(--menu-gap);
   border-radius: 1.22rem;
-  background: #111d29ee;
-  box-shadow: inset 0 0 0 1px #afd4fa2e, 0 6px 24px #080e1655;
+  isolation: isolate;
+  background: linear-gradient(165deg,#1b2b40f5,#0a131dee 65%);
+  box-shadow: inset 0 1px 0 #e4f6ff2c, inset 0 0 0 1px #9dbbe13d, 0 16px 42px #03080d91;
   backdrop-filter: blur(18px);
 }
+.site-menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(155px 66px at var(--menu-pointer, 50%) 0%, #97daff38, transparent 90%);
+  pointer-events: none;
+  z-index: -1;
+}
+.site-menu::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--menu-inset);
+  left: var(--menu-inset);
+  width: var(--menu-cell);
+  z-index: -1;
+  pointer-events: none;
+  border-radius: .88rem;
+  background: linear-gradient(145deg,#397299,#25455f 61%,#20364c);
+  box-shadow: inset 0 1px 0 #c4eeff86, inset 0 -1px 0 #80c9ff54, 0 2px 14px #47b7ff34;
+  transform: translateX(calc(var(--menu-index) * (100% + var(--menu-gap))));
+  opacity: 0;
+}
+.site-menu[data-has-active=true]::after { opacity: 1; }
 .site-menu a {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -72,14 +101,18 @@ body:has(.home-page) { background: var(--page); }
   font-weight: 610;
   line-height: 1.2;
   color: var(--ink);
-  background: #ffffff06;
+  background: #e9f2ff08;
   white-space: nowrap;
 }
 .site-menu svg { flex-shrink: 0; }
 .site-menu a:hover { background: #ffffff12; }
-.site-menu a[aria-current] { background: #243b50; color: var(--ink); }
-.site-menu a[aria-current] svg { color: var(--accent); }
-.site-menu a[download] { color: var(--on-accent); background: var(--accent); }
+.site-menu a[aria-current] { background: #ffffff0b; color: var(--ink); }
+.site-menu a[aria-current] svg { color: #d1f2ff; filter: drop-shadow(0 0 5px #71c7fd66); }
+.site-menu a[download] {
+  color: var(--on-accent);
+  background: linear-gradient(145deg,#e7f7ff,var(--accent) 85%);
+  box-shadow: inset 0 1px 0 #ffffffa0, 0 4px 12px #84cfff25;
+}
 .site-menu a[download]:hover { background: var(--accent-dark); }
 .site-menu a:active { transform: scale(.96); }
 .site-menu a:focus-visible { outline-offset: 1px; }
@@ -91,15 +124,19 @@ body:has(.home-page) { background: var(--page); }
   html { --menu-top: .6rem; --menu-height: 3.75rem; }
   .site-menu {
     width: min(100%, max(320px, 100% - 1rem));
-    gap: 3px;
-    padding: 5px;
+    --menu-gap: 3px;
+    --menu-inset: 5px;
   }
   .site-menu a { font-size: .91rem; }
   .site-menu .menu-label, .language-switch svg, .site-menu a[download] svg { display: none; }
   .menu-short { display: inline; }
 }
 @media (max-width: 22rem) {
-  .site-menu { width: 100%; gap: 1px; padding: 5px 3px; }
+  .site-menu { width: 100%; --menu-gap: 1px; padding-inline: 3px; }
+  .site-menu::after {
+    left: 3px;
+    width: calc((100% - 6px - 6 * var(--menu-gap)) / 7);
+  }
 }
 .action, .text-action {
   display: inline-flex;
@@ -125,7 +162,9 @@ body:has(.home-page) { background: var(--page); }
 .hero {
   position: relative;
   isolation: isolate;
-  min-height: max(38rem, calc(100svh - var(--menu-space)));
+  min-height: max(calc(38rem + var(--menu-space)), 100svh);
+  margin-top: calc(-1 * var(--menu-space));
+  padding-top: var(--menu-space);
   overflow: clip;
   text-align: center;
   background: var(--page);
@@ -272,7 +311,7 @@ body:has(.home-page) { background: var(--page); }
 .project-evidence figcaption { margin-top: .5rem; color: var(--secondary); }
 
 @media (max-width: 48rem) {
-  .hero { min-height: max(33.5rem, calc(100svh - var(--menu-space))); }
+  .hero { min-height: max(calc(33.5rem + var(--menu-space)), 100svh); }
   .hero-intro { padding-top: clamp(2rem, 5.6svh, 4rem); }
   .hero h1 { font-size: clamp(2.8rem, 12.3vw, 4.5rem); }
   .hero-role { max-width: 27ch; margin-inline: auto; font-size: clamp(1.12rem,4.8vw,1.38rem); text-wrap: balance; }

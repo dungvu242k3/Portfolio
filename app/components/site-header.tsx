@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useLocation } from 'react-router';
 import { House } from '@phosphor-icons/react/House';
 import { SquaresFour } from '@phosphor-icons/react/SquaresFour';
@@ -43,13 +43,23 @@ export function SiteMenu() {
   const labels = copy[locale];
   const home = localizedPath(locale);
   const atHome = (pathname.replace(/\/+$/, '') || '/') === home;
+  const activeIndex = sections.findIndex(item => item === active) + 1;
 
   const homeLabel = locale === 'vi' ? 'Trang chủ' : 'Home';
   const languageLabel = other === 'vi' ? 'Tiếng Việt' : 'English';
   const languageCode = other.toUpperCase();
 
   return (
-    <nav className="site-menu" aria-label={labels.navigation}>
+    <nav className="site-menu" aria-label={labels.navigation}
+      data-has-active={atHome || activeIndex > 0}
+      style={{ '--menu-index': activeIndex } as CSSProperties}
+      onPointerMove={event => {
+        if (event.pointerType !== 'mouse') return;
+        const menu = event.currentTarget;
+        const bounds = menu.getBoundingClientRect();
+        menu.style.setProperty('--menu-pointer', `${event.clientX - bounds.left}px`);
+      }}
+    >
       <a href={home} aria-label={homeLabel} title={homeLabel}
         aria-current={atHome && !active ? 'page' : undefined}>
         <House size={21} aria-hidden="true" />

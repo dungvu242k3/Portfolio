@@ -1,7 +1,7 @@
 import type { Locale } from '../content/language';
 import type { ProjectSlug } from '../lib/content-types';
 
-const covers = {
+export const projectCovers = {
   'customer-support-crm': {
     src: '/images/projects/crm-headset-illustrated.webp',
     label: { vi: 'Ảnh minh họa AI', en: 'AI illustration' },
@@ -25,7 +25,7 @@ export function ProjectArt({ slug, locale, priority = false }: {
   locale: Locale;
   priority?: boolean;
 }) {
-  const { src, label } = covers[slug];
+  const { src, label } = projectCovers[slug];
   return (
     <figure className={`project-art art-${slug}`} style={{ viewTransitionName: `cover-${slug}` }}>
       <img src={src} alt="" loading={priority ? 'eager' : 'lazy'}

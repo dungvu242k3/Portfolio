@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Cube } from '@phosphor-icons/react/Cube';
+import { Lamp } from '@phosphor-icons/react/Lamp';
+import { Monitor } from '@phosphor-icons/react/Monitor';
 import { Pause } from '@phosphor-icons/react/Pause';
 import { Play } from '@phosphor-icons/react/Play';
 import { type Locale } from '../../content/language';
@@ -14,12 +16,14 @@ const strings = {
     title: 'Góc làm việc 3D',
     show: 'Xem 3D', pause: 'Tạm dừng', resume: 'Tiếp tục',
     loading: 'Đang tải 3D', fallback: 'Đang hiển thị ảnh tĩnh',
+    lamp: 'Đèn bàn', monitor: 'Xem dự án qua màn hình',
     alt: 'Góc làm việc minh họa với màn hình máy tính, bàn phím và đèn bàn.',
   },
   en: {
     title: '3D workspace',
     show: 'View 3D', pause: 'Pause', resume: 'Resume',
     loading: 'Loading 3D', fallback: 'Showing the static image',
+    lamp: 'Desk lamp', monitor: 'View projects on the monitor',
     alt: 'Illustrated workspace with a monitor, a keyboard and a desk lamp.',
   },
 };
@@ -27,6 +31,7 @@ const strings = {
 export function Workstation({ locale }: { locale: Locale }) {
   const t = strings[locale];
   const stage = useRef<HTMLDivElement>(null);
+  const projectLink = useRef<HTMLAnchorElement>(null);
   const hydrated = useHydrated();
   const { desktop, reduced, foreground, saveData, inView } = useSceneConditions(stage);
   const [manual, setManual] = useState(false);
@@ -34,6 +39,7 @@ export function Workstation({ locale }: { locale: Locale }) {
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [lampOn, setLampOn] = useState(true);
   const poster = site.scene?.poster;
 
   useEffect(() => {
@@ -56,10 +62,10 @@ export function Workstation({ locale }: { locale: Locale }) {
   const ControlIcon = !mounted ? Cube : paused ? Play : Pause;
 
   return (
-    <figure className="workstation" data-scene-state={state}>
+    <figure className="workstation" data-scene-state={state} data-lamp={lampOn ? 'on' : 'off'}>
       <picture className="night-sky" aria-hidden="true">
-        <source media="(max-width: 48rem)" srcSet="/images/twilight-lake-illustrated-mobile.webp" />
-        <img src="/images/twilight-lake-illustrated.webp" alt="" width={1600} height={900} fetchPriority="high" />
+        <source media="(max-width: 48rem)" srcSet="/images/environments/landing-mobile.webp" />
+        <img src="/images/environments/landing.webp" alt="" width={1600} height={900} fetchPriority="high" />
       </picture>
       <div className="workstation-stage" ref={stage}>
         <img
@@ -77,6 +83,9 @@ export function Workstation({ locale }: { locale: Locale }) {
                 <HeroScene
                   playing={running}
                   compact={!desktop}
+                  lampOn={lampOn}
+                  onLamp={() => setLampOn(on => !on)}
+                  onMonitor={() => projectLink.current?.click()}
                   onReady={() => setReady(true)}
                   onUnavailable={() => setFailed(true)}
                 />
@@ -87,6 +96,15 @@ export function Workstation({ locale }: { locale: Locale }) {
       </div>
       <figcaption className="workstation-caption">
         <span className="sr-only">{t.title}</span>
+        {showingScene && <>
+          <a className="workstation-control" href="#projects" aria-label={t.monitor} title={t.monitor} ref={projectLink}>
+            <Monitor size={18} aria-hidden="true" />
+          </a>
+          <button className="workstation-control" type="button" aria-label={t.lamp} aria-pressed={lampOn}
+            title={t.lamp} onClick={() => setLampOn(on => !on)}>
+            <Lamp size={18} aria-hidden="true" />
+          </button>
+        </>}
         {hydrated && !reduced && !failed && (
           <button
             className="workstation-control"

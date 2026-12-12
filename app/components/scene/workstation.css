@@ -1,6 +1,7 @@
 .workstation {
   position: absolute;
   inset: 0;
+  top: var(--menu-space);
   margin: 0;
   pointer-events: none;
   color: var(--accent);
@@ -14,14 +15,16 @@
 }
 .night-sky {
   display: block;
+  top: calc(-1 * var(--menu-space));
+  height: calc(100% + var(--menu-space));
   mask-image: linear-gradient(black 84%, transparent 100%);
 }
-.night-sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
+.night-sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 69%; }
 .night-sky::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #080f1acc, #080f1aa8 40%, #080f1a16 76%);
+  background: linear-gradient(180deg, #080f1a95, #080f1a82 41%, #080f1a08 73%, #0b111960);
 }
 .workstation-stage {
   position: absolute;
@@ -40,6 +43,10 @@
 }
 .workstation-canvas, .workstation-poster { transition: opacity .32s ease; }
 .workstation-canvas[data-visible=false], .workstation-poster[data-hidden=true] { opacity: 0; }
+.workstation-canvas[data-visible=true], .workstation-canvas[data-visible=true] canvas {
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+}
 .workstation-caption {
   position: absolute;
   bottom: 1.6rem;
@@ -47,6 +54,7 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
+  gap: .45rem;
 }
 .workstation-control {
   display: inline-flex;
@@ -64,6 +72,7 @@
 }
 .workstation-control:has(span:not(.sr-only)) { padding-inline: .9rem; }
 .workstation-control:hover { background: var(--blue-field); }
+.workstation-control[aria-pressed=true] { color: #ffcf9e; }
 .workstation-control:focus-visible { outline: solid var(--focus) 2px; outline-offset: 3px; }
 .workstation-notice { position: absolute; right: calc(var(--gutter) + 3.6rem); bottom: 2.3rem; font-size: .8rem; color: var(--secondary); }
 @media (min-width:48.01rem) and (max-height:50rem) {
@@ -72,7 +81,7 @@
 @media(max-width:48rem) {
   .workstation-stage { inset: 47% 0 10%; }
   .workstation-caption { bottom: 1rem; }
-  .night-sky img { object-position: 50% 72%; }
+  .night-sky img { object-position: 50% 74%; }
   .workstation-notice { bottom: 4.2rem; right: var(--gutter); background: var(--page); padding-inline: .4rem; }
 }
 @media (max-width:48rem) and (max-height:46rem) {

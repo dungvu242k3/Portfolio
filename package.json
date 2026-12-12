@@ -9,7 +9,6 @@
     "preview": "node scripts/serve-preview.mjs",
     "typecheck": "react-router typegen && tsc --noEmit",
     "lint": "eslint app",
-    "test:e2e": "playwright test",
     "check:content": "node scripts/validate-content.ts"
   },
   "engines": {
@@ -21,6 +20,7 @@
     "@radix-ui/react-dialog": "latest",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
+    "gsap": "3.15.1",
     "motion": "latest",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -28,9 +28,7 @@
     "three": "0.187.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "latest",
-    "@playwright/test": "latest",
     "@react-router/dev": "8.5.4",
     "@tailwindcss/vite": "latest",
     "@types/node": "latest",
@@ -39,6 +37,7 @@
     "@types/three": "0.187.0",
     "eslint": "latest",
     "eslint-plugin-react-hooks": "latest",
+    "playwright": "1.66.0",
     "tailwindcss": "latest",
     "typescript": "latest",
     "typescript-eslint": "latest",

@@ -34,7 +34,7 @@
 .skill-group h3 { color: var(--ink); }
 .skill-inventory { color: var(--secondary); }
 @media (min-width: 48.01rem) and (min-height: 36rem) {
-  :is(#experience, #skills) > div:first-child { position: sticky; top: 9rem; align-self: start; }
+  #experience > div:first-child { position: sticky; top: 9rem; align-self: start; }
 }
 .experience-entry[id] { scroll-margin-top: 1.1rem; }
 :is(#experience, #skills, #about, #contact, .experience-entry):focus { outline: none; }
@@ -67,6 +67,7 @@
 }
 .profile-link svg { flex-shrink: 0; }
 .skills-intro { margin-top: .75rem; max-width: 37ch; }
+#skills > .skill-groups { margin-top: 1.5rem; }
 .skill-inventory { margin-top: .4rem; overflow-wrap: anywhere; }
 .skill-evidence { display: grid; margin-top: .65rem; }
 .skill-evidence li {

@@ -1,12 +1,35 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei/core/RoundedBox.js';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Color, Object3D, PCFShadowMap, SRGBColorSpace, TextureLoader,
-  type Group, type InstancedMesh, type OrthographicCamera,
+  type Group, type InstancedMesh, type MeshStandardMaterial,
+  type OrthographicCamera, type PointLight, type ShaderMaterial,
 } from 'three';
 
 const SCREEN_IMAGE = '/images/twilight-lake-mobile-screen.webp';
+const PROJECT_IMAGE = '/images/projects/crm-headset-illustrated.webp';
+const screenVertex = `
+  varying vec2 vDeskUv;
+  void main() {
+    vDeskUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const screenFragment = `
+  uniform sampler2D uProject;
+  uniform float uReveal;
+  varying vec2 vDeskUv;
+  void main() {
+    float line = uReveal * 1.22 - vDeskUv.x * .82 - vDeskUv.y * .16;
+    float alpha = smoothstep(0.0, .10, line);
+    float light = (1.0 - smoothstep(.014, .12, abs(line - .043))) * alpha;
+    vec3 image = texture2D(uProject, vDeskUv).rgb;
+    gl_FragColor = vec4(image + light * vec3(.27,.58,.89), alpha);
+  }
+`;
 const colors = {
   navy: '#16212e',
   graphite: '#36485a',
@@ -63,18 +86,42 @@ function Keyboard() {
   );
 }
 
-function Monitor() {
-  const texture = useLoader(TextureLoader, SCREEN_IMAGE);
+function useHotspot(activate: () => void) {
+  const canvas = useThree(state => state.gl.domElement);
+  useEffect(() => () => { canvas.style.removeProperty('cursor'); }, [canvas]);
+  return {
+    onPointerOver: () => canvas.style.setProperty('cursor', 'pointer'),
+    onPointerOut: () => canvas.style.removeProperty('cursor'),
+    onClick: (event: ThreeEvent<MouseEvent>) => {
+      event.stopPropagation();
+      if (event.delta < 8) activate();
+    },
+  };
+}
+
+function Monitor({ reveal, onSelect }: { reveal: React.RefObject<number>; onSelect: () => void }) {
+  const [texture, project] = useLoader(TextureLoader, [SCREEN_IMAGE, PROJECT_IMAGE]);
+  const preview = useRef<ShaderMaterial>(null);
+  const uniforms = useMemo(() => ({ uProject: { value: project }, uReveal: { value: 0 } }), [project]);
+  const hotspot = useHotspot(onSelect);
+  useFrame(() => {
+    if (preview.current) preview.current.uniforms.uReveal.value = Math.max(0, Math.min(1, (reveal.current - .18) / .66));
+  });
 
   return (
     <group position={[-0.33, 0, -0.68]} rotation={[0, 0.10, 0]}>
       <Box size={[1.12, 0.09, 0.64]} at={[0, 0.19, 0]} color={colors.graphite} metalness={0.15} />
       <Box size={[0.22, 0.72, 0.23]} at={[0, 0.57, -0.04]} color={colors.graphite} metalness={0.2} />
-      <group position={[0, 1.65, -0.01]} rotation={[-0.09, 0, 0]}>
+      <group position={[0, 1.65, -0.01]} rotation={[-0.09, 0, 0]} {...hotspot}>
         <Box size={[3.16, 2.04, 0.11]} color={colors.navy} radius={0.085} />
         <mesh position={[0, 0.035, 0.063]}>
           <planeGeometry args={[3, 1.875]} />
           <meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace} map-anisotropy={4} toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0.035, 0.065]}>
+          <planeGeometry args={[3, 1.875]} />
+          <shaderMaterial ref={preview} vertexShader={screenVertex} fragmentShader={screenFragment}
+            uniforms={uniforms} transparent depthWrite={false} toneMapped={false} />
         </mesh>
         <mesh position={[0, -0.955, 0.064]}>
           <circleGeometry args={[0.023, 12]} />
@@ -85,10 +132,27 @@ function Monitor() {
   );
 }
 
-function Lamp() {
+function Lamp({ lampOn, onSelect }: { lampOn: boolean; onSelect: () => void }) {
+  const light = useRef<PointLight>(null);
+  const bulb = useRef<MeshStandardMaterial>(null);
+  const invalidate = useThree(state => state.invalidate);
+  const hotspot = useHotspot(onSelect);
+  useEffect(() => { invalidate(); }, [lampOn, invalidate]);
+  useFrame((_, delta) => {
+    const point = light.current;
+    if (!point) return;
+    const target = lampOn ? 6.4 : 0;
+    if (Math.abs(point.intensity - target) < .015) {
+      point.intensity = target;
+    } else {
+      point.intensity += (target - point.intensity) * (1 - Math.exp(-12 * Math.min(delta, .05)));
+      invalidate();
+    }
+    if (bulb.current) bulb.current.emissiveIntensity = point.intensity / 6.4 * 1.9;
+  });
   return (
-    <group position={[1.86, 0.16, -0.77]}>
-      <pointLight color="#ff9350" position={[-.28,.9,.16]} intensity={3.7} distance={2.6} />
+    <group position={[1.86, 0.16, -0.77]} {...hotspot}>
+      <pointLight ref={light} color="#ff9350" position={[-.28,.9,.16]} intensity={6.4} distance={3.2} />
       <mesh position={[0, 0.06, 0]} castShadow>
         <cylinderGeometry args={[0.32, 0.36, 0.12, 32]} />
         <meshStandardMaterial color={colors.navy} roughness={0.55} />
@@ -104,7 +168,7 @@ function Lamp() {
         </mesh>
         <mesh position={[0, -0.153, 0]}>
           <cylinderGeometry args={[0.275, 0.275, 0.012, 28]} />
-          <meshStandardMaterial color="#ffebcd" emissive="#ffe9ae" emissiveIntensity={0.64} />
+          <meshStandardMaterial ref={bulb} color="#ccad86" emissive="#ffe1ac" emissiveIntensity={1.9} />
         </mesh>
       </group>
     </group>
@@ -133,9 +197,11 @@ function Plant() {
   );
 }
 
-function DeskModel({ playing }: { playing: boolean }) {
+function DeskModel({ playing, compact, lampOn, onMonitor, onLamp }: Pick<SceneProps, 'playing' | 'compact' | 'lampOn' | 'onMonitor' | 'onLamp'>) {
   const group = useRef<Group>(null);
   const elapsed = useRef(0);
+  const progress = useRef(0);
+  const canvas = useThree(state => state.gl.domElement);
 
   const aim = useRef({ x: 0, y: 0, depth: 0 });
   useEffect(() => {
@@ -145,28 +211,35 @@ function DeskModel({ playing }: { playing: boolean }) {
       aim.current.x = event.clientX / innerWidth * 2 - 1;
       aim.current.y = event.clientY / innerHeight * 2 - 1;
     };
-    const scroll = () => { aim.current.depth = Math.min(1, scrollY / (innerHeight * .58)); };
-    scroll();
+    const hero = canvas.closest('.hero');
+    gsap.registerPlugin(ScrollTrigger);
+    const shot = hero ? gsap.fromTo(aim.current, { depth: 0 }, {
+      depth: 1,
+      ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top+=12% top', end: 'bottom-=18% top', scrub: .25 },
+    }) : undefined;
     window.addEventListener('pointermove', pointer);
-    window.addEventListener('scroll', scroll, { passive: true });
     return () => {
       window.removeEventListener('pointermove', pointer);
-      window.removeEventListener('scroll', scroll);
+      shot?.scrollTrigger?.kill();
+      shot?.kill();
     };
-  }, [playing]);
+  }, [playing, canvas]);
 
-  useFrame(({ invalidate }, delta) => {
+  useFrame(({ invalidate, camera, size }, delta) => {
     const desk = group.current;
     if (!playing || !desk) return;
     const dt = Math.min(delta, .05);
     elapsed.current += dt;
     const { x, y, depth } = aim.current;
     const smooth = 1 - Math.exp(-6 * dt);
-    const yaw = -.13 + Math.sin(elapsed.current * .7) * .09 + x * .31 + depth * .52;
+    progress.current = depth;
+    const travel = progress.current * (compact ? .45 : 1);
+    const yaw = -.13 + (Math.sin(elapsed.current * .7) * .08 + x * .24) * (1 - travel);
     desk.rotation.y += (yaw - desk.rotation.y) * smooth;
-    desk.rotation.x += (y * .09 - desk.rotation.x) * smooth;
-    desk.position.y = Math.sin(elapsed.current * 1.1) * .052;
-    desk.scale.setScalar(desk.scale.x + (1 + depth * .05 - desk.scale.x) * smooth);
+    desk.rotation.x += (y * .08 * (1 - travel) - desk.rotation.x) * smooth;
+    desk.position.y = Math.sin(elapsed.current * 1.1) * .047 * (1 - travel);
+    frameDesk(camera as OrthographicCamera, size.width, size.height, travel);
     invalidate();
   });
 
@@ -178,7 +251,7 @@ function DeskModel({ playing }: { playing: boolean }) {
       <RoundedBox args={[4.91, .075, 3.01]} radius={.035} smoothness={2} position={[0, -.006, 0]}>
         <meshBasicMaterial color="#8cb5d4" />
       </RoundedBox>
-      <Monitor />
+      <Monitor reveal={progress} onSelect={onMonitor} />
       <Keyboard />
       <RoundedBox args={[0.29, 0.10, 0.40]} radius={0.052} smoothness={3} position={[0.88, 0.22, 0.52]} rotation={[0, 0.08, 0]} castShadow>
         <meshStandardMaterial color={colors.white} roughness={0.52} />
@@ -189,15 +262,16 @@ function DeskModel({ playing }: { playing: boolean }) {
         <Box size={[0.80, 0.027, 0.62]} at={[0, 0.078, 0]} color={colors.blue} radius={0.014} />
       </group>
       <Plant />
-      <Lamp />
+      <Lamp lampOn={lampOn} onSelect={onLamp} />
     </group>
   );
 }
 
-function frameDesk(camera: OrthographicCamera, width: number, height: number) {
-  camera.zoom = Math.min(width / 6.36, height / 4.38);
-  camera.position.set(4.55, 4.6, 8.5);
-  camera.lookAt(0, 1.06, 0);
+function frameDesk(camera: OrthographicCamera, width: number, height: number, travel = 0) {
+  const closeup = travel * travel;
+  camera.zoom = Math.min(width / 6.36, height / 4.38) * (1 + travel * .54 + closeup * .97);
+  camera.position.set(4.55 - travel * 4.2, 4.6 - travel * 2.6, 8.5 - travel * 1.4);
+  camera.lookAt(-.33 * travel, 1.06 + .61 * travel, -.59 * travel);
   camera.updateProjectionMatrix();
 }
 
@@ -232,12 +306,17 @@ function CameraAndLifecycle({ playing, onReady, onUnavailable }: {
   return null;
 }
 
-export default function HeroScene({ playing, compact, onReady, onUnavailable }: {
+type SceneProps = {
   playing: boolean;
   compact: boolean;
+  lampOn: boolean;
+  onLamp: () => void;
+  onMonitor: () => void;
   onReady: () => void;
   onUnavailable: () => void;
-}) {
+};
+
+export default function HeroScene({ playing, compact, lampOn, onLamp, onMonitor, onReady, onUnavailable }: SceneProps) {
   return (
     <Canvas
       orthographic
@@ -261,7 +340,7 @@ export default function HeroScene({ playing, compact, onReady, onUnavailable }: 
         shadow-normalBias={0.035}
       />
       <directionalLight position={[4, 2.8, -3]} intensity={3.6} color="#ffc68f" />
-      <DeskModel playing={playing} />
+      <DeskModel playing={playing} compact={compact} lampOn={lampOn} onMonitor={onMonitor} onLamp={onLamp} />
       <CameraAndLifecycle playing={playing} onReady={onReady} onUnavailable={onUnavailable} />
     </Canvas>
   );

@@ -23,6 +23,11 @@
   :root { --ease: cubic-bezier(.2,.75,.25,1); }
   html:not(:active-view-transition) { scroll-behavior: smooth; }
   .site-menu { view-transition-name: masthead; }
+  .site-menu::after {
+    transition: transform .56s cubic-bezier(.18,1.38,.43,1), opacity .28s ease;
+  }
+  .site-menu svg { transition: transform .35s cubic-bezier(.18,1.4,.5,1), color .28s ease; }
+  .site-menu a:is(:hover, :focus-visible) svg { transform: translateY(-3px) scale(1.12) rotate(-7deg); }
   .project-tabs { view-transition-name: switcher; }
   .tab-line { view-transition-name: active-project; }
   .detail-intro .project-art { view-transition-class: project-face; }
@@ -52,12 +57,22 @@
   .project-row .project-art img { transition: transform .62s var(--ease); }
   .project-row:is(:hover,:focus-within) .project-art img { transform: scale(1.045); }
   @supports (animation-timeline: view()) {
-    .project-row .project-art, .project-copy, .experience-entry, .skill-group, .about-content {
+    .project-copy, .experience-entry, .skill-group, .about-content {
       animation: settle linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
     }
-    .project-row .project-art { animation-name: float-in; }
+    .project-row .project-art {
+      animation: project-passage linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    .hero { view-timeline-name: --hero-exit; }
+    .workstation-poster[data-hidden=false] {
+      animation: poster-passage linear both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 10% exit 90%;
+    }
     .night-sky {
       animation: landscape linear both;
       animation-timeline: scroll(root);
@@ -65,7 +80,16 @@
     }
   }
 }
-@keyframes landscape { to { transform: translateY(12%) scale(1.07); } }
+@keyframes landscape { to { transform: translateY(4.2%) scale(1.13); } }
+@keyframes poster-passage {
+  from { transform: scale(1); }
+  to { transform: scale(1.22) translateY(-6%); }
+}
+@keyframes project-passage {
+  0% { opacity: .22; transform: translateY(2.6rem) scale(.95) rotateX(8deg); }
+  28%, 73% { opacity: 1; transform: none; }
+  100% { opacity: .48; transform: translateY(-1.7rem) scale(.98); }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   ::view-transition-old(*) { display: none; }
