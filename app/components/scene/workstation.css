@@ -13,8 +13,15 @@
   pointer-events: none;
 }
 .night-sky {
-  background: url('/images/twilight.svg') center / 100% 100% no-repeat;
+  display: block;
   mask-image: linear-gradient(black 84%, transparent 100%);
+}
+.night-sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
+.night-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #080f1acc, #080f1aa8 40%, #080f1a16 76%);
 }
 .workstation-stage {
   position: absolute;
@@ -48,15 +55,15 @@
   gap: .45rem;
   min-height: 44px;
   min-width: 44px;
-  border: 1px solid #ffffff32;
-  background: #171427cc;
+  border: 1px solid var(--line);
+  background: var(--surface);
   color: var(--ink);
   border-radius: 3rem;
   font-size: .84rem;
   cursor: pointer;
 }
 .workstation-control:has(span:not(.sr-only)) { padding-inline: .9rem; }
-.workstation-control:hover { background: #39304f; }
+.workstation-control:hover { background: var(--blue-field); }
 .workstation-control:focus-visible { outline: solid var(--focus) 2px; outline-offset: 3px; }
 .workstation-notice { position: absolute; right: calc(var(--gutter) + 3.6rem); bottom: 2.3rem; font-size: .8rem; color: var(--secondary); }
 @media (min-width:48.01rem) and (max-height:50rem) {
@@ -65,7 +72,7 @@
 @media(max-width:48rem) {
   .workstation-stage { inset: 47% 0 10%; }
   .workstation-caption { bottom: 1rem; }
-  .night-sky { background-size: 160% 100%; }
+  .night-sky img { object-position: 50% 72%; }
   .workstation-notice { bottom: 4.2rem; right: var(--gutter); background: var(--page); padding-inline: .4rem; }
 }
 @media (max-width:48rem) and (max-height:46rem) {

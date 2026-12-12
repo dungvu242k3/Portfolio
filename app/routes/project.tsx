@@ -59,7 +59,7 @@ export default function ProjectPage() {
             <a className="text-action" href="#evidence">{t.evidence}</a>
           </div>
         </header>
-        <ProjectArt slug={original.slug} />
+        <ProjectArt slug={original.slug} locale={locale} priority />
         </div>
         <div className="case-grid">
           <section id="contribution" className="case-contribution" tabIndex={-1} aria-labelledby="contribution-heading">

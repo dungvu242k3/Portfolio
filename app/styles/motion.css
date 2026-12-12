@@ -49,8 +49,8 @@
   .action:active { transform: scale(.97); }
   .text-action:hover svg { transform: translateX(4px); }
   .project-row:is(:hover,:focus-within) .project-open svg { transform: translate(4px,-4px); }
-  .project-row .project-art > * { transition: transform .62s var(--ease); }
-  .project-row:is(:hover,:focus-within) .project-art > * { transform: scale(1.05) translateY(-2%); }
+  .project-row .project-art img { transition: transform .62s var(--ease); }
+  .project-row:is(:hover,:focus-within) .project-art img { transform: scale(1.045); }
   @supports (animation-timeline: view()) {
     .project-row .project-art, .project-copy, .experience-entry, .skill-group, .about-content {
       animation: settle linear both;

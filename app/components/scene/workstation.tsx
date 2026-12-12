@@ -14,13 +14,13 @@ const strings = {
     title: 'Góc làm việc 3D',
     show: 'Xem 3D', pause: 'Tạm dừng', resume: 'Tiếp tục',
     loading: 'Đang tải 3D', fallback: 'Đang hiển thị ảnh tĩnh',
-    alt: 'Góc làm việc minh họa với màn hình lập trình, bàn phím và đèn bàn.',
+    alt: 'Góc làm việc minh họa với màn hình máy tính, bàn phím và đèn bàn.',
   },
   en: {
     title: '3D workspace',
     show: 'View 3D', pause: 'Pause', resume: 'Resume',
     loading: 'Loading 3D', fallback: 'Showing the static image',
-    alt: 'Illustrated workspace with a code editor on the monitor, a keyboard and a desk lamp.',
+    alt: 'Illustrated workspace with a monitor, a keyboard and a desk lamp.',
   },
 };
 
@@ -57,7 +57,10 @@ export function Workstation({ locale }: { locale: Locale }) {
 
   return (
     <figure className="workstation" data-scene-state={state}>
-      <div className="night-sky" aria-hidden="true" />
+      <picture className="night-sky" aria-hidden="true">
+        <source media="(max-width: 48rem)" srcSet="/images/twilight-lake-illustrated-mobile.webp" />
+        <img src="/images/twilight-lake-illustrated.webp" alt="" width={1600} height={900} fetchPriority="high" />
+      </picture>
       <div className="workstation-stage" ref={stage}>
         <img
           src={poster?.path ?? '/images/projects/cognitive-roadmap.jpg'}
@@ -65,7 +68,7 @@ export function Workstation({ locale }: { locale: Locale }) {
           width={poster?.width ?? 1440}
           height={poster?.height ?? 900}
           className="workstation-poster" data-hidden={showingScene}
-          fetchPriority="high"
+          decoding="async"
         />
         {prepared && (
           <div className="workstation-canvas" data-visible={showingScene} aria-hidden="true">

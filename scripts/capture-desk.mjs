@@ -1,5 +1,6 @@
 import { chromium } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
+import { site } from '../app/content/site.ts';
 
 const browser = await chromium.launch({
   channel: process.env.PORTFOLIO_BROWSER_CHANNEL,
@@ -22,7 +23,7 @@ try {
   }));
   const bytes = Buffer.from(frame.data.split(',')[1], 'base64');
   if (bytes.length < 7000) throw Error('Empty workstation frame');
-  await writeFile('public/images/hero-poster.webp', bytes);
+  await writeFile(`public${site.scene.poster.path}`, bytes);
   console.log(frame.width, frame.height, bytes.length);
   await page.screenshot({ path: 'work/hero.png', scale: 'css' });
 } finally {

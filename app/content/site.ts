@@ -10,8 +10,8 @@ export const site: SiteConfig = {
       license: 'Original geometry created for this portfolio.',
     },
     poster: {
-      path: '/images/hero-poster.webp',
-      alt: 'A night workspace with a code editor on the monitor.',
+      path: '/images/hero-poster-twilight.webp',
+      alt: 'An illustrated workspace with a monitor and a desk lamp at dusk.',
       width: 1032,
       height: 693,
     },

@@ -6,16 +6,16 @@ import {
   type Group, type InstancedMesh, type OrthographicCamera,
 } from 'three';
 
-const SCREEN_IMAGE = '/images/night-shift.svg';
+const SCREEN_IMAGE = '/images/twilight-lake-mobile-screen.webp';
 const colors = {
-  navy: '#17132c',
-  graphite: '#514774',
-  blue: '#a697ff',
-  mat: '#272047',
-  desk: '#645787',
-  edge: '#2d2448',
-  white: '#f1f4ff',
-  leaves: '#22cbac',
+  navy: '#16212e',
+  graphite: '#36485a',
+  blue: '#6e9ec0',
+  mat: '#192637',
+  desk: '#364c5e',
+  edge: '#202d3a',
+  white: '#dce8f1',
+  leaves: '#379976',
 };
 
 type Point = [number, number, number];
@@ -45,7 +45,7 @@ function Keyboard() {
         key.updateMatrix();
         mesh.setMatrixAt(row * columns + column, key.matrix);
         mesh.setColorAt(row * columns + column, color.set(
-          column === 0 || column === 11 ? '#ddabfb' : (row + column) % 4 ? '#9688e8' : '#e8dfff',
+          column === 0 || column === 11 ? '#b8d3e2' : (row + column) % 4 ? '#7899b7' : '#e0eaf1',
         ));
       }
     }
@@ -100,7 +100,7 @@ function Lamp() {
       <group position={[-0.16, 1.19, 0.05]} rotation={[0.14, 0, -0.38]}>
         <mesh castShadow>
           <cylinderGeometry args={[0.19, 0.33, 0.30, 36]} />
-          <meshStandardMaterial color="#ed8870" roughness={0.4} />
+          <meshStandardMaterial color="#bd773e" roughness={0.4} />
         </mesh>
         <mesh position={[0, -0.153, 0]}>
           <cylinderGeometry args={[0.275, 0.275, 0.012, 28]} />
@@ -126,7 +126,7 @@ function Plant() {
           scale={[0.078, 0.188 + (index % 2) * 0.045, 0.04]}
         >
           <sphereGeometry args={[1, 10, 8]} />
-          <meshStandardMaterial color={index % 2 ? colors.leaves : '#75f7d5'} roughness={0.88} />
+          <meshStandardMaterial color={index % 2 ? colors.leaves : '#8bc8a4'} roughness={0.88} />
         </mesh>
       ))}
     </group>
@@ -176,7 +176,7 @@ function DeskModel({ playing }: { playing: boolean }) {
       <Box size={[4.97, 0.12, 3.06]} at={[0, 0.08, 0]} color={colors.desk} radius={0.055} />
       <Box size={[2.72, 0.028, 1.31]} at={[-0.28, 0.145, 0.55]} color={colors.mat} radius={0.025} />
       <RoundedBox args={[4.91, .075, 3.01]} radius={.035} smoothness={2} position={[0, -.006, 0]}>
-        <meshBasicMaterial color="#ba88ff" />
+        <meshBasicMaterial color="#8cb5d4" />
       </RoundedBox>
       <Monitor />
       <Keyboard />
@@ -246,12 +246,12 @@ export default function HeroScene({ playing, compact, onReady, onUnavailable }: 
       shadows={compact ? false : { type: PCFShadowMap }}
       gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
     >
-      <ambientLight intensity={1.04} color="#baaaf1" />
-      <pointLight color="#914dff" position={[-1, 1, .55]} intensity={4} distance={3.8} />
-      <directionalLight position={[-3, 2, -2]} intensity={4.2} color="#a084ff" />
+      <ambientLight intensity={1.04} color="#c8dded" />
+      <pointLight color="#6cafff" position={[-1, 1, .55]} intensity={4} distance={3.8} />
+      <directionalLight position={[-3, 2, -2]} intensity={4.2} color="#9cc0ee" />
       <directionalLight
         position={[-3.4, 6.6, 4]}
-        intensity={1.85} color="#cbc2ff"
+        intensity={1.85} color="#d7e9fd"
         castShadow={!compact}
         shadow-mapSize={[512, 512]}
         shadow-camera-left={-4}
@@ -260,7 +260,7 @@ export default function HeroScene({ playing, compact, onReady, onUnavailable }: 
         shadow-camera-bottom={-4}
         shadow-normalBias={0.035}
       />
-      <directionalLight position={[4, 2.8, -3]} intensity={3.6} color="#ff95ee" />
+      <directionalLight position={[4, 2.8, -3]} intensity={3.6} color="#ffc68f" />
       <DeskModel playing={playing} />
       <CameraAndLifecycle playing={playing} onReady={onReady} onUnavailable={onUnavailable} />
     </Canvas>

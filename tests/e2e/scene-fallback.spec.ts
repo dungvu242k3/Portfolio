@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { site } from '../../app/content/site';
 
 const sceneModule = /hero-scene\.client-[\w-]+\.js/;
 const stage = (page: Page) => page.locator('.workstation');
 
 function expectPoster(page: Page) {
-  return expect(stage(page).getByRole('img')).toHaveAttribute('src', '/images/hero-poster.webp');
+  return expect(stage(page).getByRole('img')).toHaveAttribute('src', site.scene!.poster.path);
 }
 
 test.use({
