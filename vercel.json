@@ -3,6 +3,16 @@
   "buildCommand": "npm run build",
   "outputDirectory": "build/client",
   "routes": [
+    {
+      "src": "/assets/(.*)",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+      "continue": true
+    },
+    {
+      "src": "/images/(.*)",
+      "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },
+      "continue": true
+    },
     { "src": "/en/404(?:/index\\.html|\\.html|/)?$", "status": 404, "dest": "/en/404.html" },
     { "src": "/404(?:/index\\.html|\\.html|/)?$", "status": 404, "dest": "/404.html" },
     { "handle": "filesystem" },

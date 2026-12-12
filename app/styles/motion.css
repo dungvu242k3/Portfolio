@@ -50,6 +50,7 @@
   .hero-intro > :is(h1, .hero-role) { animation: settle .4s var(--ease) backwards; }
   .hero-role { animation-delay: .06s; }
   .hero-word { animation: hero-word-in .18s ease-out var(--word-delay) backwards; }
+  .hero-summary { animation: settle .28s var(--ease) backwards; }
   .workstation-stage { animation: float-in .8s var(--ease) backwards; }
   .site-menu a, .action, .text-action svg, .project-open svg, .project-row h3 a {
     transition: transform .28s var(--ease), color .25s, background .25s;
@@ -72,7 +73,7 @@
       animation-range: cover 0% cover 100%;
     }
     .hero { view-timeline-name: --hero-exit; }
-    .workstation-poster[data-hidden=false] {
+    .workstation-stage:not(:has(.workstation-canvas[data-visible=true])) .workstation-poster {
       animation: poster-passage linear both;
       animation-timeline: --hero-exit;
       animation-range: exit 10% exit 90%;

@@ -15,9 +15,9 @@ export function ProjectShowcase({ projects, locale }: { projects: Project[]; loc
   const vi = locale === 'vi';
   return (
     <div className="chapter-projects">
-      <ChapterStage kind="projects" locale={locale} selected={active} onSelect={setActive}
+      <ChapterStage kind="projects" selected={active} onSelect={setActive}
         image={projectCovers[current.slug].src} />
-      <div className="chapter-project-controls" role="group" aria-label={vi ? 'Chọn dự án 3D' : 'Choose a 3D project'}>
+      <div className="chapter-project-controls" role="group" aria-label={vi ? 'Chọn dự án' : 'Choose a project'}>
         {projects.map((project, index) => (
           <button type="button" key={project.slug} aria-pressed={index === active} onClick={() => setActive(index)}>
             {project.title}
@@ -47,7 +47,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div>
-        <ChapterStage kind="contact" locale={locale} selected={opened} onSelect={setOpened} />
+        <ChapterStage kind="contact" selected={opened} onSelect={setOpened} />
         <button className="chapter-action" type="button" aria-pressed={opened === 1}
           onClick={() => setOpened(value => 1 - value)}>
           <EnvelopeSimple size={17} aria-hidden />

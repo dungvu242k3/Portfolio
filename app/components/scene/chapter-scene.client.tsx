@@ -318,9 +318,9 @@ function CameraTrack({ kind, selected, compact, onReady, onUnavailable }: SceneP
 export default function ChapterScene({ kind, selected, angle, compact, onSelect, onReady, onUnavailable }: SceneProps) {
   const [key, fill] = tones[kind];
   return (
-    <Canvas frameloop="demand" dpr={[1, compact ? 1.12 : 1.4]}
+    <Canvas frameloop="demand" dpr={compact ? 1 : [1, 1.4]}
       camera={{ fov: kind === 'skills' ? 37 : 36, position: [3,2.4,7], near:.1, far:36 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}>
+      gl={{ antialias: !compact, alpha: true, powerPreference: 'low-power' }}>
       <ambientLight intensity={1.05} color="#adcae5" />
       <directionalLight position={[-2,5,3]} intensity={3.1} color={key} />
       <pointLight position={[3,2,-3]} color={fill} intensity={16} distance={12} />

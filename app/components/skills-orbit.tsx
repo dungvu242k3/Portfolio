@@ -140,7 +140,7 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
           onPointerLeave={event => { if (!drag.current?.moved) endDrag(event); }}
           onLostPointerCapture={endDrag}
         >
-          <ChapterStage kind="skills" locale={locale} selected={selected} angle={angle} embedded />
+          <ChapterStage kind="skills" selected={selected} angle={angle} embedded />
           <div className="orbit-sphere" aria-hidden="true">
             <i /><i /><i />
           </div>

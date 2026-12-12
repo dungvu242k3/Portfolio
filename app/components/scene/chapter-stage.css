@@ -93,28 +93,6 @@
 .chapter-stage-embedded,
 .chapter-stage-embedded .chapter-canvas { pointer-events: none; }
 .orbit-stage:has(.chapter-canvas[data-ready=true]) .orbit-sphere { opacity: 0; }
-.chapter-switch {
-  position: absolute;
-  z-index: 24;
-  right: .65rem;
-  bottom: .6rem;
-  pointer-events: auto;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-  padding: .42rem .76rem;
-  color: #d9efff;
-  background: #101e30ed;
-  border: 1px solid #b9ddff46;
-  border-radius: .7rem;
-  font-size: .76rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.chapter-switch:hover { background: #294865; }
-.chapter-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.chapter-stage-embedded .chapter-switch { bottom: .45rem; right: .4rem; }
 .chapter-projects {
   display: grid;
   grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr);
@@ -166,7 +144,6 @@
   .chapter-projects, .chapter-contact { grid-template-columns: minmax(0, 1fr); }
   .chapter-project-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .chapter-current-project { grid-column: 1 / -1; }
-  .chapter-stage-embedded .chapter-switch { font-size: .72rem; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chapter-canvas, .chapter-fallback, .chapter-fallback span { transition: none; }

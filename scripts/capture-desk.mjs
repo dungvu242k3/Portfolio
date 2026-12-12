@@ -17,7 +17,7 @@ try {
   page.on('pageerror', error => console.error(error.message));
   await page.goto('http://127.0.0.1:4173/');
   await page.addStyleTag({ content: '.workstation-stage { inset: auto 0 0; width: 765px; height: 514px; }' });
-  await page.locator('[data-scene-state="ready"]').waitFor({ timeout: 15000 });
+  await page.locator('.workstation-canvas[data-visible=true]').waitFor({ timeout: 15000 });
   const frame = await page.locator('.workstation canvas').evaluate(canvas => ({
     data: canvas.toDataURL('image/webp', .93), width: canvas.width, height: canvas.height,
   }));

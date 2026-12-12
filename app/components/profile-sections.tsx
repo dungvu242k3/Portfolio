@@ -9,6 +9,7 @@ import type { ProjectSlug } from '../lib/content-types';
 import { projectContent } from '../lib/project-content';
 import { projectCovers } from './project-art';
 import { ChapterStage } from './scene/chapter-stage';
+import { SceneBoundary } from './scene/scene-boundary';
 import './profile-sections.css';
 
 const SkillsOrbit = lazy(() => import('./skills-orbit'));
@@ -50,7 +51,7 @@ export function ExperienceSection({ locale }: { locale: Locale }) {
         <h2 id="experience-heading">{t.experience}</h2>
         <a className="text-action profile-link" href="#skills">{t.skills}<ArrowRight size={16} aria-hidden="true" /></a>
         <div className="chapter-profile">
-          <ChapterStage kind="experience" locale={locale} selected={milestone} onSelect={selectMilestone} />
+          <ChapterStage kind="experience" selected={milestone} onSelect={selectMilestone} />
           <div className="chapter-links">
             {experience.map((job, index) => (
               <a key={job.id} href={`#${job.id}`} onClick={() => setMilestone(index)}>{job.company}</a>
@@ -92,6 +93,7 @@ export function SkillsSection({ locale }: { locale: Locale }) {
   const interactive = useSyncExternalStore(subscribeToSkillMotion, allowSkillMotion, () => false);
   const section = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!interactive || !section.current || seen) return;
     if (typeof IntersectionObserver === 'undefined') return;
@@ -150,13 +152,17 @@ export function SkillsSection({ locale }: { locale: Locale }) {
             : 'Technologies from my CV, with projects and work that show where I used them.'}
         </p>
       </div>
-      {interactive && seen ? <Suspense fallback={allSkills}>
-        <SkillsOrbit locale={locale} groups={groups} />
-        <details className="skill-reference">
-          <summary>{vi ? 'Xem toàn bộ kỹ năng' : 'View all skills'}</summary>
-          {allSkills}
-        </details>
-      </Suspense> : allSkills}
+      {interactive && seen && !failed ? (
+        <SceneBoundary onUnavailable={() => setFailed(true)}>
+          <Suspense fallback={allSkills}>
+            <SkillsOrbit locale={locale} groups={groups} />
+            <details className="skill-reference">
+              <summary>{vi ? 'Xem toàn bộ kỹ năng' : 'View all skills'}</summary>
+              {allSkills}
+            </details>
+          </Suspense>
+        </SceneBoundary>
+      ) : allSkills}
     </section>
   );
 }
@@ -182,7 +188,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
       <div>
         <h2 id="about-heading">{t.about}</h2>
         <div className="chapter-profile">
-          <ChapterStage kind="about" locale={locale} selected={view} onSelect={setView} />
+          <ChapterStage kind="about" selected={view} onSelect={setView} />
           <button className="chapter-action" type="button" onClick={() => setView(value => 1 - value)}>
             {vi ? 'Đổi góc nhìn' : 'Change viewpoint'}
           </button>

@@ -10,7 +10,7 @@ import {
 } from 'three';
 
 const SCREEN_IMAGE = '/images/twilight-lake-mobile-screen.webp';
-const PROJECT_IMAGE = '/images/projects/crm-headset-illustrated.webp';
+const PROJECT_IMAGE = '/images/projects/crm-headset-illustrated.compact.webp';
 const screenVertex = `
   varying vec2 vDeskUv;
   void main() {
@@ -201,13 +201,19 @@ function DeskModel({ playing, compact, lampOn, onMonitor, onLamp }: Pick<ScenePr
   const group = useRef<Group>(null);
   const elapsed = useRef(0);
   const progress = useRef(0);
-  const canvas = useThree(state => state.gl.domElement);
+  const { gl, invalidate } = useThree();
+  const canvas = gl.domElement;
+  const lastInput = useRef(0);
+  const idleFrame = useRef<number | undefined>(undefined);
 
   const aim = useRef({ x: 0, y: 0, depth: 0 });
   useEffect(() => {
     if (!playing) return;
+    lastInput.current = performance.now();
     const pointer = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
+      lastInput.current = performance.now();
+      invalidate();
       aim.current.x = event.clientX / innerWidth * 2 - 1;
       aim.current.y = event.clientY / innerHeight * 2 - 1;
     };
@@ -216,21 +222,24 @@ function DeskModel({ playing, compact, lampOn, onMonitor, onLamp }: Pick<ScenePr
     const shot = hero ? gsap.fromTo(aim.current, { depth: 0 }, {
       depth: 1,
       ease: 'none',
+      onUpdate: () => invalidate(),
       scrollTrigger: { trigger: hero, start: 'top+=12% top', end: 'bottom-=18% top', scrub: .25 },
     }) : undefined;
     window.addEventListener('pointermove', pointer);
     return () => {
+      window.clearTimeout(idleFrame.current);
       window.removeEventListener('pointermove', pointer);
       shot?.scrollTrigger?.kill();
       shot?.kill();
     };
-  }, [playing, canvas]);
+  }, [playing, canvas, invalidate]);
 
-  useFrame(({ invalidate, camera, size }, delta) => {
+  useFrame(({ camera, size }, delta) => {
     const desk = group.current;
     if (!playing || !desk) return;
     const dt = Math.min(delta, .05);
-    elapsed.current += dt;
+    const idle = performance.now() - lastInput.current;
+    elapsed.current += Math.min(delta, .12);
     const { x, y, depth } = aim.current;
     const smooth = 1 - Math.exp(-6 * dt);
     progress.current = depth;
@@ -240,7 +249,11 @@ function DeskModel({ playing, compact, lampOn, onMonitor, onLamp }: Pick<ScenePr
     desk.rotation.x += (y * .08 * (1 - travel) - desk.rotation.x) * smooth;
     desk.position.y = Math.sin(elapsed.current * 1.1) * .047 * (1 - travel);
     frameDesk(camera as OrthographicCamera, size.width, size.height, travel);
-    invalidate();
+    window.clearTimeout(idleFrame.current);
+    if (idle < 550) invalidate();
+    else if (idle < 5000) {
+      idleFrame.current = window.setTimeout(() => invalidate(), compact ? 50 : 30);
+    }
   });
 
   return (
@@ -321,9 +334,9 @@ export default function HeroScene({ playing, compact, lampOn, onLamp, onMonitor,
     <Canvas
       orthographic
       frameloop="demand"
-      dpr={compact ? [1, 1.15] : [1, 1.35]}
+      dpr={compact ? 1 : [1, 1.35]}
       shadows={compact ? false : { type: PCFShadowMap }}
-      gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
+      gl={{ alpha: true, antialias: !compact, powerPreference: 'low-power' }}
     >
       <ambientLight intensity={1.04} color="#c8dded" />
       <pointLight color="#6cafff" position={[-1, 1, .55]} intensity={4} distance={3.8} />

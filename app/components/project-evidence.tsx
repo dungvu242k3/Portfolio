@@ -54,7 +54,9 @@ export function ProjectEvidence({ project, locale }: { project: Project; locale:
             <a className="evidence-image-link" href={item.asset} aria-label={`${t.fullImage} · ${item.label}`}>
               <img
                 className={item.kind === 'design-artboard' ? 'artboard-preview' : undefined}
-                src={item.asset}
+                src={item.asset.replace(/\.(jpg|png)$/, '.compact.webp')}
+                decoding="async"
+                fetchPriority="low"
                 alt={item.label}
                 loading="lazy"
                 width={item.width}

@@ -1,5 +1,4 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
-import '@fontsource-variable/inter';
 import { copy, languageOf } from './content/language';
 import './styles/app.css';
 // Reserve the illustration's height before the router restores #projects.
