@@ -52,13 +52,8 @@ export function SiteMenu() {
   return (
     <nav className="site-menu" aria-label={labels.navigation}
       data-has-active={atHome || activeIndex > 0}
+      data-on-hero={atHome && !active}
       style={{ '--menu-index': activeIndex } as CSSProperties}
-      onPointerMove={event => {
-        if (event.pointerType !== 'mouse') return;
-        const menu = event.currentTarget;
-        const bounds = menu.getBoundingClientRect();
-        menu.style.setProperty('--menu-pointer', `${event.clientX - bounds.left}px`);
-      }}
     >
       <a href={home} aria-label={homeLabel} title={homeLabel}
         aria-current={atHome && !active ? 'page' : undefined}>
@@ -84,7 +79,7 @@ export function SiteMenu() {
           {languageCode}<span className="sr-only"> ({languageLabel})</span>
         </span>
       </a>
-      <a href={profile.cvPath} aria-label={labels.download} title={labels.download} download>
+      <a className="cv-action" href={profile.cvPath} aria-label={labels.download} title={labels.download} download>
         <DownloadSimple size={21} aria-hidden="true" />
         <span className="menu-label">{locale === 'vi' ? 'Tải CV' : 'Download CV'}</span>
         <span className="menu-short" aria-hidden="true">CV</span>

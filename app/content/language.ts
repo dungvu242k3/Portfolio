@@ -15,6 +15,12 @@ export function localizedPath(locale: Locale, path = '/') {
 export const copy = {
   en: {
     name: profile.name, role: profile.role, location: profile.location, intro: profile.summary,
+    introLead: 'I build tools for operations teams and develop AI systems that find and process information.',
+    introDetails: [
+      'At Edmicro, I build a customer support CRM with React and TypeScript, integrating APIs for ticket assignment, status updates, and email replies. I also work on bots that help staff receive tasks and on a real-time inbox that brings together Zalo and exam support chat.',
+      'At Vinsmartfuture, I designed RAG and LLM agent pipelines for automated retrieval. I experimented with prompts and fine-tuning language and vision-language models in PyTorch, evaluated retrieval quality, and proposed Qdrant changes to improve precision and latency.',
+      'At Vccorp, I built image preprocessing pipelines and trained PyTorch models to classify images. I also tested OCR for text extraction and evaluated LLM and NLP workflows for internal document processing.',
+    ],
     projects: 'Projects', experience: 'Experience', about: 'About', contact: 'Contact',
     download: 'Download CV', viewWork: 'View projects', featured: 'Selected projects',
     navigation: 'Navigation', skip: 'Skip to content', technical: 'Technical details',
@@ -37,6 +43,12 @@ export const copy = {
   vi: {
     name: 'Vũ Việt Dũng', role: 'Kỹ sư AI & Lập trình viên Full Stack', location: 'Hà Nội, Việt Nam',
     intro: 'Tôi xây dựng ứng dụng web, CRM và hệ thống nhắn tin đa kênh, từ giao diện đến API và các tính năng AI.',
+    introLead: 'Tôi xây công cụ cho đội ngũ vận hành và phát triển hệ thống AI để tìm kiếm, xử lý thông tin.',
+    introDetails: [
+      'Tại Edmicro, tôi phát triển CRM chăm sóc khách hàng bằng React và TypeScript, tích hợp API để phân công ticket, cập nhật trạng thái và trả lời email. Tôi cũng xây bot hỗ trợ nhân viên nhận việc và phát triển hộp thư hợp nhất Zalo với chat hỗ trợ kỳ thi, cập nhật hội thoại theo thời gian thực.',
+      'Tại Vinsmartfuture, tôi thiết kế pipeline RAG và tác nhân LLM để truy xuất thông tin tự động. Tôi thử nghiệm prompt, tinh chỉnh mô hình ngôn ngữ và mô hình ngôn ngữ–thị giác bằng PyTorch, đánh giá chất lượng truy xuất và đề xuất tối ưu Qdrant để cải thiện độ chính xác và độ trễ.',
+      'Tại Vccorp, tôi xây pipeline giảm nhiễu và chuẩn hóa ảnh, rồi huấn luyện mô hình PyTorch để phân loại ảnh. Tôi cũng thử nghiệm OCR để trích xuất văn bản và đánh giá cách dùng LLM, NLP trong xử lý tài liệu nội bộ.',
+    ],
     projects: 'Dự án', experience: 'Kinh nghiệm', about: 'Giới thiệu', contact: 'Liên hệ',
     download: 'Tải CV tiếng Anh', viewWork: 'Xem dự án', featured: 'Dự án nổi bật',
     navigation: 'Điều hướng', skip: 'Bỏ qua đến nội dung', technical: 'Chi tiết kỹ thuật',

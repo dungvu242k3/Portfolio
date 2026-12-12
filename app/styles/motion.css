@@ -8,6 +8,10 @@
 @keyframes settle {
   from { opacity: .1; transform: translateY(18px); }
 }
+@keyframes hero-word-in {
+  from { opacity: 0; transform: translateY(.26em); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @keyframes float-in {
   from { opacity: .2; transform: perspective(1100px) translateY(20px) rotateX(10deg) scale(.96); }
 }
@@ -23,8 +27,9 @@
   :root { --ease: cubic-bezier(.2,.75,.25,1); }
   html:not(:active-view-transition) { scroll-behavior: smooth; }
   .site-menu { view-transition-name: masthead; }
+  .site-menu::before { transition: opacity .24s ease; }
   .site-menu::after {
-    transition: transform .56s cubic-bezier(.18,1.38,.43,1), opacity .28s ease;
+    transition: transform .43s cubic-bezier(.23,.84,.33,1), opacity .23s ease;
   }
   .site-menu svg { transition: transform .35s cubic-bezier(.18,1.4,.5,1), color .28s ease; }
   .site-menu a:is(:hover, :focus-visible) svg { transform: translateY(-3px) scale(1.12) rotate(-7deg); }
@@ -42,10 +47,9 @@
   ::view-transition-old(masthead) { display: none; }
   ::view-transition-new(masthead) { animation: none; }
   ::view-transition-group(masthead) { z-index: 2; }
-  .hero-intro > * { animation: settle .55s var(--ease) backwards; }
+  .hero-intro > :is(h1, .hero-role) { animation: settle .4s var(--ease) backwards; }
   .hero-role { animation-delay: .06s; }
-  .hero-summary { animation-delay: .11s; }
-  .hero-actions { animation-delay: .16s; }
+  .hero-word { animation: hero-word-in .18s ease-out var(--word-delay) backwards; }
   .workstation-stage { animation: float-in .8s var(--ease) backwards; }
   .site-menu a, .action, .text-action svg, .project-open svg, .project-row h3 a {
     transition: transform .28s var(--ease), color .25s, background .25s;
