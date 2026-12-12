@@ -1,0 +1,16 @@
+.agents/
+.specify/
+.taste-skill/
+.react-router/
+build/
+work/
+docs/
+specs/
+design-system/
+tests/
+test-results/
+playwright-report/
+coverage/
+.env*
+*.log
+scripts/capture-*.mjs

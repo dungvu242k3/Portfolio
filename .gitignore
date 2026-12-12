@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+.react-router/
+.vercel/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+.taste-skill/inspect/
+.taste-skill/scenes/
+work/
+*.log
