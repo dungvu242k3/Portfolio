@@ -109,8 +109,8 @@
     min-height: 100svh;
   }
   .home-page .hero-intro { padding-top: clamp(1rem, 3svh, 3rem); }
-  .home-page .hero-copy { max-width: min(62rem, 90vw); }
-  .home-page .hero-copy .hero-summary { max-width: 90ch; line-height: 1.48; }
+  .home-page .hero-lead { max-width: min(62rem, 90vw); }
+  .home-page .hero-copy .hero-summary { line-height: 1.48; }
   .home-page #projects { padding-top: 0; }
   .home-page :is(.projects-overview, .project-row, #experience, #skills, #about, #contact) {
     min-height: var(--stage-height);
