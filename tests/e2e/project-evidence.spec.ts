@@ -57,7 +57,7 @@ for (const item of cases) {
       await expect(evidence.getByText(/CRM chăm sóc khách hàng dùng trong nội bộ/)).toBeVisible();
     }
 
-    await page.getByRole('link', { name: 'English', exact: true }).click();
+    await page.getByRole('link', { name: 'English (EN)', exact: true }).click();
     await expect(page).toHaveURL(`/projects/${item.slug}#contribution`);
     await expect(page.getByRole('heading', { name: item.en, level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'My contribution' })).toBeInViewport();

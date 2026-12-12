@@ -72,7 +72,7 @@ test('missing projects return localized 404 pages with usable navigation and CV'
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('link[rel=canonical], script')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
-    const cv = page.locator('.header-actions a[download]');
+    const cv = page.locator('.site-menu a[download]');
     await expect(cv).toBeInViewport();
     expect((await cv.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(page.locator('main .action')).toHaveAttribute('href', base || '/');

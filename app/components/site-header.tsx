@@ -1,25 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
-import { ArrowDown } from '@phosphor-icons/react/ArrowDown';
+import { House } from '@phosphor-icons/react/House';
+import { SquaresFour } from '@phosphor-icons/react/SquaresFour';
+import { Briefcase } from '@phosphor-icons/react/Briefcase';
+import { User } from '@phosphor-icons/react/User';
+import { EnvelopeSimple } from '@phosphor-icons/react/EnvelopeSimple';
+import { DownloadSimple } from '@phosphor-icons/react/DownloadSimple';
 import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight';
 import { GlobeSimple } from '@phosphor-icons/react/GlobeSimple';
 import { copy, languageOf, localizedPath } from '../content/language';
-import type { Locale } from '../content/language';
 import { profile } from '../content/profile';
 
 const sections = ['projects', 'experience', 'about', 'contact'] as const;
 
-function SectionNavigation({ locale, className, active }: { active: string; locale: Locale; className: string }) {
-  const labels = copy[locale];
-  const home = localizedPath(locale);
-  return (
-    <nav className={`header-nav ${className}`} aria-label={labels.navigation}>
-      {sections.map((section) => <a key={section} aria-current={active === section ? 'location' : undefined} href={`${home}#${section}`}>{labels[section]}</a>)}
-    </nav>
-  );
-}
+const icons = { projects: SquaresFour, experience: Briefcase, about: User, contact: EnvelopeSimple };
 
-export function SiteHeader() {
+export function SiteMenu() {
   const { pathname, hash } = useLocation();
   const [section, setSection] = useState('');
   const active = pathname.includes('/projects/') ? 'projects' : section;
@@ -46,39 +42,42 @@ export function SiteHeader() {
   const other = locale === 'en' ? 'vi' : 'en';
   const labels = copy[locale];
   const home = localizedPath(locale);
+  const atHome = (pathname.replace(/\/+$/, '') || '/') === home;
+
+  const homeLabel = locale === 'vi' ? 'Trang chủ' : 'Home';
+  const languageLabel = other === 'vi' ? 'Tiếng Việt' : 'English';
+  const languageCode = other.toUpperCase();
 
   return (
-    <header className="site-header">
-      <div className="site-frame header-layout">
-        <a className="wordmark" href={home}>
-          <svg aria-hidden="true" viewBox="0 0 36 36" width="32" height="32">
-            <path d="M1 8 9 4 18 24 27 4 35 8 22 33H14Z" fill="#bda4ff"/>
-            <path d="M1 8 9 4 22 33H14Z" fill="#9070ec"/>
-            <path d="M13 4H23L18 15Z" fill="#f6eeff"/>
-          </svg>
-          {labels.name}</a>
-        <SectionNavigation active={active} locale={locale} className="desktop-nav" />
-        <div className="header-actions">
-          <a
-            className="language-switch"
-            href={localizedPath(other, pathname) + hash}
-            lang={other}
-            hrefLang={other}
-            onClick={(event) => {
-              event.currentTarget.hash = window.location.hash;
-            }}
-          >
-            <GlobeSimple size={17} aria-hidden="true" />
-            {other === 'vi' ? 'Tiếng Việt' : 'English'}
+    <nav className="site-menu" aria-label={labels.navigation}>
+      <a href={home} aria-label={homeLabel} title={homeLabel}
+        aria-current={atHome && !active ? 'page' : undefined}>
+        <House size={21} aria-hidden="true" />
+        <span className="menu-label">{homeLabel}</span>
+      </a>
+      {sections.map(id => {
+        const Icon = icons[id];
+        return (
+          <a key={id} href={`${home}#${id}`} aria-label={labels[id]} title={labels[id]}
+            aria-current={active === id ? 'location' : undefined}>
+            <Icon size={21} aria-hidden="true" />
+            <span className="menu-label">{labels[id]}</span>
           </a>
-          <a className="action button-small" href={profile.cvPath} aria-label={labels.download} download>
-            {locale === 'vi' ? 'CV tiếng Anh' : 'Download CV'}
-            <ArrowDown size={16} aria-hidden="true" />
-          </a>
-        </div>
-        <SectionNavigation active={active} locale={locale} className="mobile-nav" />
-      </div>
-    </header>
+        );
+      })}
+      <a className="language-switch" href={localizedPath(other, pathname) + hash}
+        lang={other} hrefLang={other} aria-label={`${languageLabel} (${languageCode})`} title={languageLabel}
+        onClick={event => { event.currentTarget.hash = window.location.hash; }}>
+        <GlobeSimple size={21} aria-hidden="true" />
+        <span className="menu-label">{languageLabel}</span>
+        <span className="menu-short" aria-hidden="true">{languageCode}</span>
+      </a>
+      <a href={profile.cvPath} aria-label={labels.download} title={labels.download} download>
+        <DownloadSimple size={21} aria-hidden="true" />
+        <span className="menu-label">{locale === 'vi' ? 'Tải CV' : 'Download CV'}</span>
+        <span className="menu-short" aria-hidden="true">CV</span>
+      </a>
+    </nav>
   );
 }
 

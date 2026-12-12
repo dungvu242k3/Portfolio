@@ -9,7 +9,17 @@ test('mobile pages remain accessible and usable in both languages', async ({ pag
       const response = await page.goto(language, { waitUntil: 'networkidle' });
       expect(response?.status()).toBe(200);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      for (const selector of ['.hero-actions .action', '.header-actions .action']) {
+      const buttons = await page.locator('.site-menu a').evaluateAll(links =>
+        links.map(link => link.getBoundingClientRect().toJSON()));
+      expect(buttons).toHaveLength(7);
+      for (const button of buttons) {
+        expect(button.top).toBe(buttons[0].top);
+        expect(button.height).toBe(buttons[0].height);
+        expect(Math.abs(button.width - buttons[0].width)).toBeLessThan(1);
+        expect(button.width).toBeGreaterThanOrEqual(44);
+        expect(button.height).toBeGreaterThanOrEqual(44);
+      }
+      for (const selector of ['.hero-actions .action', '.site-menu [download]']) {
         const cv = page.locator(selector);
         await expect(cv).toBeInViewport();
         const box = await cv.boundingBox();

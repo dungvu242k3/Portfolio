@@ -5,7 +5,7 @@ import { copy, languageOf, localizedPath } from '../content/language';
 import { projects } from '../content/projects';
 import { portfolioProjects, projectContent } from '../lib/project-content';
 import { notFoundMetadata, pageMetadata } from '../lib/metadata';
-import { ExternalArrow, SiteHeader } from '../components/site-header';
+import { ExternalArrow, SiteMenu } from '../components/site-header';
 import { ProjectEvidence } from '../components/project-evidence';
 import './project.css';
 import NotFound from './not-found';
@@ -28,7 +28,7 @@ export default function ProjectPage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteMenu />
       <main id="main" className="site-frame detail-page" tabIndex={-1}>
         <Link viewTransition className="text-action" to={`${localizedPath(locale)}#projects`}>
           <ArrowLeft size={18} aria-hidden="true" />{t.back}

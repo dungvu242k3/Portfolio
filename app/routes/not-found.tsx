@@ -1,5 +1,5 @@
 import { useLocation, type MetaFunction } from 'react-router';
-import { SiteHeader } from '../components/site-header';
+import { SiteMenu } from '../components/site-header';
 import { copy, languageOf, localizedPath } from '../content/language';
 import { notFoundMetadata } from '../lib/metadata';
 
@@ -10,7 +10,7 @@ export default function NotFound() {
   const t = copy[locale];
   return (
     <>
-      <SiteHeader />
+      <SiteMenu />
       <main id="main" className="site-frame detail-page" tabIndex={-1}>
         <header className="detail-header">
           <p className="secondary">404</p>

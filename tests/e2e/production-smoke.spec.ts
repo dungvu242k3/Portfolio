@@ -34,7 +34,7 @@ for (const lang of ['vi', 'en']) {
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.screenshot({ path: info.outputPath(`${lang}-${width}.png`) });
-      const cv = page.locator(width === 320 ? '.header-actions' : '.hero-actions')
+      const cv = page.locator(width === 320 ? '.site-menu' : '.hero-actions')
         .getByRole('link', { name: cvName, exact: true });
       await expect(cv).toBeInViewport({ ratio: 1 });
       expect((await cv.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -47,7 +47,7 @@ for (const lang of ['vi', 'en']) {
     await page.locator('.language-switch').tap();
     await expect(page).toHaveURL(vi ? '/projects/cf-chat' : '/vi/projects/cf-chat');
     await expect(page.locator('#contribution h2')).toHaveText(vi ? 'My contribution' : 'Phần tôi thực hiện');
-    await page.locator('.mobile-nav a[href$="#contact"]').tap();
+    await page.locator('.site-menu a[href$="#contact"]').tap();
     await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
   });
 }

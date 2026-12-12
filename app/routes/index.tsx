@@ -1,6 +1,6 @@
 import { ArrowDown } from '@phosphor-icons/react/ArrowDown';
 import { useLocation, type MetaFunction } from 'react-router';
-import { ExternalArrow, SiteHeader } from '../components/site-header';
+import { ExternalArrow, SiteMenu } from '../components/site-header';
 import { Hero } from '../components/hero';
 import { ProjectSummary } from '../components/project-summary';
 import { AboutSection, ExperienceSection, SkillsSection } from '../components/profile-sections';
@@ -23,7 +23,7 @@ export default function Home() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteMenu />
       <main id="main" className="home-page" tabIndex={-1}>
         <Hero locale={locale} />
         <div className="site-frame">

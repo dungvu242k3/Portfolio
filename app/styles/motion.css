@@ -22,7 +22,7 @@
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease: cubic-bezier(.2,.75,.25,1); }
   html:not(:active-view-transition) { scroll-behavior: smooth; }
-  .site-header { view-transition-name: masthead; }
+  .site-menu { view-transition-name: masthead; }
   .project-tabs { view-transition-name: switcher; }
   .tab-line { view-transition-name: active-project; }
   .detail-intro .project-art { view-transition-class: project-face; }
@@ -42,7 +42,7 @@
   .hero-summary { animation-delay: .11s; }
   .hero-actions { animation-delay: .16s; }
   .workstation-stage { animation: float-in .8s var(--ease) backwards; }
-  .header-nav a::after, .action, .text-action svg, .project-open svg, .project-row h3 a {
+  .site-menu a, .action, .text-action svg, .project-open svg, .project-row h3 a {
     transition: transform .28s var(--ease), color .25s, background .25s;
   }
   .action:hover { transform: translateY(-2px); }
