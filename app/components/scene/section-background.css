@@ -94,10 +94,15 @@
   }
   .project-row .painting {
     height: 53%;
-    mask-image: linear-gradient(black 70%, transparent);
   }
   .section-background[data-environment=multi-camera-tracking] .painting {
-    mask-image: linear-gradient(black 81%, transparent);
+    --fade-start: 81%;
+  }
+  .project-row .painting::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent var(--fade-start, 70%), #071425);
   }
   .project-row .scene-window::after {
     background: linear-gradient(transparent 32%, #071425ac 46%, transparent 65%);

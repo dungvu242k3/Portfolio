@@ -1,7 +1,9 @@
 import type { Artwork } from './section-background';
 import type { Painter } from './illustration';
 import { bridgeTrain, trackingTrain } from './paint-trains';
-import { messengers, storybook } from './paint-fables';
+import { messengers, prepareBook, storybook } from './paint-fables';
+import { canPrefetch } from './scene-motion';
+import { isChangingSection } from './section-motion';
 import { airship, garden, lake, lighthouse, observatory, switchboard } from './paint-landscapes';
 import { archive, greenhouse, junction, relay } from './paint-details';
 
@@ -30,14 +32,47 @@ const scenes: Record<Artwork, Scene> = {
   'camera-junction': { draw: junction, bounds: [148, 56, 1672, 941] },
 };
 
-async function loadArt(file: string) {
+const decoded = new Map<string, Promise<HTMLImageElement>>();
+
+function loadArt(file: string) {
+  const existing = decoded.get(file);
+  if (existing) return existing;
   const image = new Image();
   image.decoding = 'async';
   image.fetchPriority = 'low';
   image.alt = '';
   image.src = `/images/environments/${file}.webp`;
-  await image.decode();
-  return image;
+  const ready = image.decode()
+    .then(() => image)
+    .catch(error => {
+      if (decoded.get(file) === ready) decoded.delete(file);
+      throw error;
+    });
+  // Only the current and adjacent plates and sprite sheets need to stay decoded.
+  if (decoded.size >= 4) decoded.delete(decoded.keys().next().value!);
+  decoded.set(file, ready);
+  return ready;
+}
+
+function layers(name: Artwork, small: boolean) {
+  const scene = scenes[name];
+  return Promise.all([
+    scene.plate ? loadArt(`${name}-plate${small ? '.compact' : ''}`) : undefined,
+    scene.cels ? loadArt(`${scene.cels}-cels`) : undefined,
+  ]);
+}
+
+function warmNext(frame: HTMLElement, small: boolean, signal: AbortSignal) {
+  if (signal.aborted || isChangingSection() || !canPrefetch()) return;
+  const paintings = Array.from(document.querySelectorAll<HTMLElement>('.home-page [data-painting]'));
+  const index = paintings.indexOf(frame);
+  const next = paintings[index + 1];
+  if (index <= 0 || !next) return;
+  const name = next.dataset.painting as Artwork;
+  const image = next.querySelector('picture img');
+  if (image instanceof HTMLImageElement) image.loading = 'eager';
+  if (name === 'atelier-book') prepareBook(signal);
+  void layers(name, small).catch(() => {});
 }
 
 export async function animatePainting(frame: HTMLElement, name: Artwork, signal: AbortSignal) {
@@ -52,25 +87,30 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
   const small = matchMedia('(pointer: coarse), (max-width: 48rem)').matches;
 
   // Keep the original illustration visible until every layer has decoded.
-  const [plate, cels] = await Promise.all([
-    scene.plate ? loadArt(`${name}-plate${small ? '.compact' : ''}`) : undefined,
-    scene.cels ? loadArt(`${scene.cels}-cels`) : undefined,
-  ]);
+  const [plate, cels] = await layers(name, small);
   if (signal.aborted) return;
   const assets = { plate, cels };
-  if (plate) overlay.append(plate);
+  if (plate) {
+    plate.removeAttribute('style');
+    overlay.append(plate);
+  }
   overlay.append(canvas);
   frame.append(overlay);
 
-  const limited = navigator.hardwareConcurrency <= 4;
-  const fps = limited ? 24 : small ? 30 : 48;
-  const budget = limited ? 320000 : small ? 540000 : 950000;
-  const interval = 1000 / fps;
+  const limited = (navigator.hardwareConcurrency || 4) <= 4;
+  const budget = limited ? 260000 : small ? 420000 : 950000;
+  const baseDensity = small ? (name === 'career-viaduct' ? 1 : 1.25) : 1.6;
+  let densityLimit = baseDensity;
+  let fps = limited ? 24 : 30;
   let nextFrame = 0;
   let nextPaint = performance.now();
   let last = nextPaint;
   let elapsed = 0;
   let drawable = false;
+  let sampleStart = last;
+  let samples = 0;
+  let stable = 0;
+  let slow = 0;
 
   function resize() {
     const width = frame.clientWidth;
@@ -87,9 +127,11 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
     drawable = w > 0 && h > 0;
     canvas.hidden = !drawable;
     if (!drawable) return;
-    const density = Math.min(devicePixelRatio, 1.6, Math.sqrt(budget / (w * h)));
-    canvas.width = Math.ceil(w * density);
-    canvas.height = Math.ceil(h * density);
+    const density = Math.min(devicePixelRatio, densityLimit, Math.sqrt(budget / (w * h)));
+    const pixelWidth = Math.ceil(w * density);
+    const pixelHeight = Math.ceil(h * density);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     Object.assign(canvas.style, {
       left: left + 'px',
       top: top + 'px',
@@ -97,7 +139,6 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
       height: h + 'px',
     });
     ctx.setTransform(scale * density, 0, 0, scale * density, (originX - left) * density, (originY - top) * density);
-    paint();
   }
 
   function paint() {
@@ -109,27 +150,61 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
   }
 
   function tick(now: number) {
-    if (now >= nextPaint) {
+    nextFrame = requestAnimationFrame(tick);
+    if (isChangingSection() || !drawable) {
+      sampleStart = last = nextPaint = now;
+      samples = 0;
+      return;
+    }
+    // Measure display callbacks, including frames skipped by our own FPS cap.
+    samples++;
+    const duration = now - sampleStart;
+    if (duration >= 600) {
+      const hz = samples * 1000 / duration;
+      stable = hz >= 52 ? stable + 1 : 0;
+      slow = hz < 32 ? slow + 1 : 0;
+      const previous = densityLimit;
+      if (slow >= 2) {
+        fps = limited || hz < 25 ? 24 : 30;
+        densityLimit = Math.max(.95, densityLimit - .2);
+        slow = 0;
+      } else if (hz < 48) {
+        fps = limited ? 24 : 30;
+      } else if (stable >= 1) {
+        if (!limited) fps = 60;
+        if (stable >= 3) densityLimit = Math.min(baseDensity, densityLimit + .1);
+      }
+      if (previous !== densityLimit) {
+        resize();
+        nextPaint = now;
+      }
+      sampleStart = now;
+      samples = 0;
+    }
+    if (now + 1 >= nextPaint) {
+      const interval = 1000 / fps;
       elapsed += Math.min((now - last) / 1000, 0.1);
       last = now;
-      nextPaint += interval;
-      if (nextPaint < now) nextPaint = now + interval;
+      // Advance past missed deadlines while retaining the fractional remainder.
+      nextPaint += interval * (1 + Math.floor((now + 1 - nextPaint) / interval));
       paint();
     }
-    nextFrame = requestAnimationFrame(tick);
   }
 
   const observer = new ResizeObserver(resize);
+  const warmup = window.setTimeout(() => warmNext(frame, small, signal), 800);
   signal.addEventListener(
     'abort',
     () => {
       cancelAnimationFrame(nextFrame);
+      window.clearTimeout(warmup);
       observer.disconnect();
       overlay.remove();
     },
     { once: true },
   );
   resize();
+  paint();
   observer.observe(frame);
   if (scene.plate) overlay.animate({ opacity: [0, 1] }, { duration: 230 });
   nextFrame = requestAnimationFrame(tick);

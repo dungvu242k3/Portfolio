@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Artwork } from './section-background';
+import { connection } from './scene-motion';
+import { isChangingSection, onSectionMotion } from './section-motion';
 
 export function Painting({ name, priority = false }: { name: Artwork; priority?: boolean }) {
   const frame = useRef<HTMLSpanElement>(null);
@@ -9,21 +11,21 @@ export function Painting({ name, priority = false }: { name: Artwork; priority?:
     const node = frame.current;
     if (!node || !window.IntersectionObserver || !window.ResizeObserver) return;
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-    const network = (
-      navigator as Navigator & {
-        connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
-      }
-    ).connection;
+    const reducedData = matchMedia('(prefers-reduced-data: reduce)');
+    const network = connection();
     let visible = false;
     let controller: AbortController | undefined;
 
     function update() {
+      if (isChangingSection() && !document.hidden) return;
       if (
         !visible ||
         document.hidden ||
         !motion.matches ||
+        reducedData.matches ||
         network?.saveData ||
-        network?.effectiveType?.endsWith('2g')
+        network?.effectiveType?.endsWith('2g') ||
+        (network?.downlink ?? Infinity) < 1
       ) {
         controller?.abort();
         controller = undefined;
@@ -47,13 +49,17 @@ export function Painting({ name, priority = false }: { name: Artwork; priority?:
       { threshold: 0.5 },
     );
     observer.observe(node.parentElement ?? node);
+    const unsubscribe = onSectionMotion(update);
     motion.addEventListener('change', update);
+    reducedData.addEventListener('change', update);
     network?.addEventListener?.('change', update);
     document.addEventListener('visibilitychange', update);
     return () => {
+      unsubscribe();
       controller?.abort();
       observer.disconnect();
       motion.removeEventListener('change', update);
+      reducedData.removeEventListener('change', update);
       network?.removeEventListener?.('change', update);
       document.removeEventListener('visibilitychange', update);
     };

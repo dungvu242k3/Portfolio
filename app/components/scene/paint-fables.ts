@@ -1,4 +1,5 @@
 import { glow, smooth, spark, tau, type Brush, type Painter, type Point } from './illustration';
+import { isChangingSection } from './section-motion';
 
 // The poses are registered to the eyes so flapping never shifts the head.
 const poses = [
@@ -133,11 +134,14 @@ function leaf(ctx: Brush, angle: number, radius: number, bend: number, bound = f
       const u = i / 5;
       spark(ctx, edge * u, 44 + lift * u + curve * 3 * u * (1 - u), i === 3 ? 8 : 3);
     }
-    for (let i = 10; i > 0; i--) {
-      sheet(i * 2.7);
-      ctx.fillStyle = i % 2 ? '#e6cb9d' : '#9b775e';
-      ctx.fill();
-    }
+    sheet(27);
+    ctx.fillStyle = '#e6cb9d';
+    ctx.fill();
+    ctx.beginPath();
+    for (let i = 1; i <= 5; i++) edgePath(i * 5.4);
+    ctx.lineWidth = 2.7;
+    ctx.strokeStyle = '#9b775e';
+    ctx.stroke();
   }
   const paper = ctx.createLinearGradient(0, 0, edge, lift);
   paper.addColorStop(0, '#d59759');
@@ -195,6 +199,69 @@ function illuminate(ctx: Brush, time: number) {
   }
 }
 
+// Reuse the same gilded covers in reverse when closing. The bounded cache
+// is populated during idle time or on demand on a direct jump to the book.
+const coverCount = 42;
+const covers = new Map<number, HTMLCanvasElement>();
+
+function getCover(index: number) {
+  const cached = covers.get(index);
+  if (cached) return cached;
+  const open = index / (coverCount - 1);
+  const frame = document.createElement('canvas');
+  const scale = matchMedia('(max-width: 48rem)').matches ? .5 : .75;
+  frame.width = 688 * scale;
+  frame.height = 504 * scale;
+  const ctx = frame.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(scale, scale);
+  ctx.translate(-856, -164);
+  ctx.translate(1168, 549 + 28 * (1 - open));
+  ctx.rotate(0.11 * (1 - open));
+  leaf(ctx, Math.PI - (1.42 - open * 1.21), 271, 63, true);
+  leaf(ctx, 1.42 - open * 1.13, 333, 57, true);
+  const spine = ctx.createLinearGradient(-20, 0, 26, 0);
+  spine.addColorStop(0, '#112039');
+  spine.addColorStop(0.5, '#385380');
+  spine.addColorStop(1, '#0d2139');
+  ctx.fillStyle = spine;
+  ctx.beginPath();
+  ctx.moveTo(-18, 9);
+  ctx.quadraticCurveTo(0, 20, 19, 9);
+  ctx.lineTo(28, 54);
+  ctx.quadraticCurveTo(6, 81, -12, 54);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#eaba69';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  spark(ctx, 5, 39, 10);
+  for (let j = 1; j <= 3; j++) {
+    const fan = 1.44 - open * (1.19 - j * 0.105);
+    leaf(ctx, Math.PI - fan, 274 - j * 9, 65);
+    leaf(ctx, fan + 0.05, 320 - j * 9, 56);
+  }
+  glow(ctx, 0, -78, 186, '#ffcb6caa');
+
+  covers.set(index, frame);
+  return frame;
+}
+
+export function prepareBook(signal: AbortSignal) {
+  if (covers.size === coverCount) return;
+  let index = 0;
+  function batch(deadline?: IdleDeadline) {
+    if (signal.aborted || isChangingSection()) return;
+    // WebKit may lack idle callbacks. Prepare just one pose per frame there.
+    const end = Math.min(coverCount, index + (deadline ? 3 : 1));
+    while (index < end && (!deadline || deadline.timeRemaining() > 5)) getCover(index++);
+    if (index === coverCount) return;
+    if (window.requestIdleCallback) window.requestIdleCallback(batch);
+    else requestAnimationFrame(() => batch());
+  }
+  batch();
+}
+
 export const storybook: Painter = (ctx, time, { plate }) => {
   if (!plate) return;
   const beat = time % 13;
@@ -203,44 +270,19 @@ export const storybook: Painter = (ctx, time, { plate }) => {
   // staircase during the reading pose, including all its hand-painted light.
   const reading = smooth((beat - 1.53) / 0.69) * smooth((11.5 - beat) / 0.63);
   // Reveal the stairs upwards only after the covers are fully open.
-  const revealY = 337 - reading * 372;
-  const mask = reading > 0 && reading < 1
-    ? `linear-gradient(black ${(revealY - 30) / 9.41}%, transparent ${(revealY + 30) / 9.41}%)`
-    : '';
-  if (plate.style.maskImage !== mask) plate.style.maskImage = mask;
   if (reading === 0) {
-    ctx.save();
     if (plate.style.opacity !== '1') plate.style.opacity = '1';
-    ctx.translate(1168, 549 + 28 * (1 - open));
-    ctx.rotate(0.11 * (1 - open));
-    leaf(ctx, Math.PI - (1.42 - open * 1.21), 271, 63, true);
-    leaf(ctx, 1.42 - open * 1.13, 333, 57, true);
-    const spine = ctx.createLinearGradient(-20, 0, 26, 0);
-    spine.addColorStop(0, '#112039');
-    spine.addColorStop(0.5, '#385380');
-    spine.addColorStop(1, '#0d2139');
-    ctx.fillStyle = spine;
-    ctx.beginPath();
-    ctx.moveTo(-18, 9);
-    ctx.quadraticCurveTo(0, 20, 19, 9);
-    ctx.lineTo(28, 54);
-    ctx.quadraticCurveTo(6, 81, -12, 54);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#eaba69';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    spark(ctx, 5, 39, 10);
-    for (let j = 1; j <= 3; j++) {
-      const fan = 1.44 - open * (1.19 - j * 0.105);
-      leaf(ctx, Math.PI - fan, 274 - j * 9, 65);
-      leaf(ctx, fan + 0.05, 320 - j * 9, 56);
-    }
-    glow(ctx, 0, -78, 186, '#ffcb6caa');
-    ctx.restore();
+    const frame = getCover(Math.round(open * (coverCount - 1)));
+    if (frame) ctx.drawImage(frame, 856, 164, 688, 504);
+    else plate.style.opacity = '0';
   } else {
-    const opacity = reading === 1 ? '0' : '1';
-    if (plate.style.opacity !== opacity) plate.style.opacity = opacity;
+    if (plate.style.opacity !== '0') plate.style.opacity = '0';
+    // Crop just the staircase in the canvas instead of changing a full-screen
+    // image mask on every frame of the reveal.
+    if (reading < 1) {
+      const height = (1 - reading) * 337;
+      ctx.drawImage(plate, 0, 0, plate.naturalWidth, plate.naturalHeight * height / 941, 0, 0, 1672, height);
+    }
     ctx.save();
     ctx.globalAlpha = smooth((beat - 2.22) / 0.45) * smooth((10.87 - beat) / 0.45);
     illuminate(ctx, time);

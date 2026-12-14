@@ -3,6 +3,7 @@ import {
 } from 'react';
 import { SceneBoundary } from './scene-boundary';
 import { useSceneQuality } from './scene-motion';
+import { isChangingSection, onSectionMotion } from './section-motion';
 import './chapter-stage.css';
 
 const ChapterScene = lazy(() => import('./chapter-scene.client'));
@@ -38,8 +39,13 @@ export function ChapterDirector({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (quality === 'poster' || typeof IntersectionObserver === 'undefined') return;
     let timer: number | undefined;
-    let current: string | null = null;
+    let current: string | null | undefined;
     const select = () => {
+      if (isChangingSection()) {
+        window.clearTimeout(timer);
+        current = undefined;
+        return;
+      }
       let nearest: string | null = null;
       let best = Infinity;
       if (!document.hidden) {
@@ -58,13 +64,15 @@ export function ChapterDirector({ children }: { children: ReactNode }) {
       window.clearTimeout(timer);
       setActive(null);
       // Avoid creating a WebGL context for each section during a quick swipe.
-      if (nearest) timer = window.setTimeout(() => setActive(nearest), 130);
+      if (nearest) timer = window.setTimeout(() => setActive(nearest), 90);
     };
     const watcher = new IntersectionObserver(select, { threshold: [0, .15, .35, .55, .75, 1] });
     observer.current = watcher;
     stages.current.forEach(stage => watcher.observe(stage));
     document.addEventListener('visibilitychange', select);
+    const unsubscribe = onSectionMotion(select);
     return () => {
+      unsubscribe();
       window.clearTimeout(timer);
       observer.current = null;
       watcher.disconnect();

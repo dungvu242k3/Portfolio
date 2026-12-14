@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { isChangingSection, onSectionMotion } from './section-motion';
 import type { Locale } from '../../content/language';
 import { site } from '../../content/site';
 import { SceneBoundary } from './scene-boundary';
@@ -44,8 +45,15 @@ function LiveDesk({ visible, compact }: { visible: boolean; compact: boolean }) 
 
   useEffect(() => {
     if (!visible || prepared) return;
-    const timer = window.setTimeout(() => setPrepared(true), 120);
-    return () => window.clearTimeout(timer);
+    const prepare = () => {
+      if (!isChangingSection() && !document.hidden) setPrepared(true);
+    };
+    const frame = requestAnimationFrame(prepare);
+    const unsubscribe = onSectionMotion(prepare);
+    return () => {
+      cancelAnimationFrame(frame);
+      unsubscribe();
+    };
   }, [prepared, visible]);
 
   if (!prepared || failed) return null;

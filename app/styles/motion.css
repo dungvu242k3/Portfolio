@@ -71,11 +71,16 @@
       animation-timeline: --hero-exit;
       animation-range: exit 10% exit 90%;
     }
-    .night-sky {
-      animation: landscape linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 90svh;
+    @media (pointer: fine) {
+      .night-sky {
+        animation: landscape linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 90svh;
+      }
     }
+  }
+  @media (pointer: coarse) {
+    .site-menu::before { transition: none; }
   }
 }
 @keyframes landscape { to { transform: translateY(4.2%) scale(1.13); } }

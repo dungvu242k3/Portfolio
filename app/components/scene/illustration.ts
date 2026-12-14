@@ -16,12 +16,24 @@ export function ellipse(ctx: Brush, x: number, y: number, rx: number, ry: number
   ctx.fill();
 }
 
+const lights = new Map<string, HTMLCanvasElement>();
+
 export function glow(ctx: Brush, x: number, y: number, radius: number, color: string) {
-  const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  light.addColorStop(0, color);
-  light.addColorStop(1, color.slice(0, 7) + '00');
-  ctx.fillStyle = light;
-  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  if (radius <= 0) return;
+  let sprite = lights.get(color);
+  if (!sprite) {
+    sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 96;
+    const brush = sprite.getContext('2d');
+    if (!brush) return;
+    const light = brush.createRadialGradient(48, 48, 0, 48, 48, 48);
+    light.addColorStop(0, color);
+    light.addColorStop(1, color.slice(0, 7) + '00');
+    brush.fillStyle = light;
+    brush.fillRect(0, 0, 96, 96);
+    lights.set(color, sprite);
+  }
+  ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
 }
 
 export function polygon(ctx: Brush, color: string | CanvasGradient, ...points: Point[]) {

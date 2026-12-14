@@ -370,7 +370,7 @@ body:has(.home-page) { background: var(--page); }
     justify-content: flex-end;
     padding-top: clamp(12rem, 36svh, 25rem);
     padding-bottom: 1.5rem;
-    min-height: calc(100svh - var(--menu-space));
+    min-height: var(--stage-height, calc(100svh - var(--menu-space) - .5rem));
   }
   .project-copy { width: 100%; gap: .72rem; }
   .project-row h3 { font-size: clamp(1.85rem,8vw,2.5rem); }

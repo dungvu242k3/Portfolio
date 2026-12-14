@@ -9,6 +9,19 @@ type Connection = EventTarget & {
 type Device = Navigator & { deviceMemory?: number; connection?: Connection };
 type Quality = 'poster' | 'compact' | 'full';
 
+export function connection() {
+  return (navigator as Device).connection;
+}
+
+export function canPrefetch() {
+  const network = connection();
+  return !document.hidden && navigator.onLine && !network?.saveData &&
+    (!network?.effectiveType || network.effectiveType === '4g') &&
+    !slowTransfer() &&
+    (network?.downlink ?? Infinity) >= 3 && (network?.rtt ?? 0) < 300 &&
+    !matchMedia('(prefers-reduced-data: reduce)').matches;
+}
+
 function slowTransfer() {
   // NetworkInformation can be missing or stale. Check the entry bundle as well.
   const entry = performance.getEntriesByType('resource').find(resource =>
@@ -53,8 +66,8 @@ export function useSceneQuality() {
       }
       if (document.readyState !== 'complete' || document.hidden) return;
       const start = () => setQuality(next);
-      if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 1600 });
-      else timer = window.setTimeout(start, 350);
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 350 });
+      else timer = window.setTimeout(start, 40);
     };
     const sources = [compact, reduced, device.connection];
     sources.forEach(source => source?.addEventListener?.('change', update));

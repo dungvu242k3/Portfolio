@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { setChangingSection } from './scene/section-motion';
 
 const sectionMotion = '(min-height: 320px) and (prefers-reduced-motion: no-preference)';
 const nativeControls = 'textarea, select, input, [contenteditable="true"], [role="dialog"]';
@@ -14,21 +15,22 @@ const layers = [
 ].join(', ');
 
 function reveal(section: HTMLElement, direction: number) {
+  const compact = matchMedia('(pointer: coarse)').matches;
   section.querySelectorAll<HTMLElement>(layers).forEach((element, index) => {
     const visual = element.matches('.chapter-stage, .orbit-visual, .workstation-stage');
     if (element.matches('.project-row .scene-window')) {
       element.animate({ opacity: [.35, 1] }, { duration: 420, easing: 'ease-out' });
       return;
     }
-    const start = visual
+    const start = visual && !compact
       ? `perspective(1100px) translateY(${direction * 54}px) rotateY(${direction * -9}deg) scale(.91)`
       : `translateY(${direction * 34}px)`;
     element.animate([
       { opacity: 0, transform: start },
       { opacity: 1, transform: 'none' },
     ], {
-      duration: visual ? 620 : 460,
-      delay: Math.min(index, 6) * 48,
+      duration: compact ? 340 : visual ? 620 : 460,
+      delay: Math.min(index, 6) * (compact ? 28 : 48),
       easing: 'cubic-bezier(.18,.8,.22,1)',
       fill: 'backwards',
     });
@@ -62,7 +64,13 @@ function scrollStops(steps: HTMLElement[]) {
 
 function enableSectionScroll(home: HTMLElement) {
   const steps = Array.from(home.querySelectorAll<HTMLElement>(sections));
-  let moving = false;
+  let destination: number | undefined;
+  let settledTimer = 0;
+  let stops: number[] | undefined;
+  const geometry = new ResizeObserver(() => { stops = undefined; });
+  steps.forEach(step => geometry.observe(step));
+  const invalidate = () => { stops = undefined; };
+  window.addEventListener('resize', invalidate);
   let lastWheel = -Infinity;
   let lastDirection = 0;
   let timeout = 0;
@@ -84,18 +92,34 @@ function enableSectionScroll(home: HTMLElement) {
   home.dataset.sectionScroll = 'true';
 
   function unlock() {
+    window.clearTimeout(settledTimer);
     window.clearTimeout(timeout);
-    moving = false;
+    destination = undefined;
+    setChangingSection(false);
+  }
+
+  function onScroll() {
+    if (destination === undefined) return;
+    window.clearTimeout(settledTimer);
+    // Some mobile browsers omit scrollend after an interrupted gesture.
+    settledTimer = window.setTimeout(unlock, 120);
+  }
+
+  function onEnd() {
+    if (destination !== undefined && Math.abs(scrollY - destination) <= 3) unlock();
   }
 
   function advance(direction: number) {
-    if (moving) return;
-    const stops = scrollStops(steps);
-    if (direction < 0) stops.reverse();
-    const top = stops.find(position => (position - scrollY) * direction > 3);
+    if (destination !== undefined) return;
+    stops ??= scrollStops(steps);
+    const y = scrollY;
+    const top = direction < 0
+      ? stops.slice().reverse().find(position => position < y - 3)
+      : stops.find(position => position > y + 3);
     if (top === undefined) return;
 
-    moving = true;
+    destination = top;
+    setChangingSection(true);
     timeout = window.setTimeout(unlock, 950);
     window.scrollTo({ top, behavior: 'smooth' });
   }
@@ -151,15 +175,19 @@ function enableSectionScroll(home: HTMLElement) {
   window.addEventListener('touchend', onTouchEnd, { passive: true });
   window.addEventListener('touchcancel', cancelSwipe);
   window.addEventListener('wheel', onWheel, { passive: false });
-  window.addEventListener('scrollend', unlock);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scrollend', onEnd);
   return () => {
     unlock();
+    geometry.disconnect();
+    window.removeEventListener('resize', invalidate);
     window.removeEventListener('touchstart', onTouchStart);
     window.removeEventListener('touchmove', onTouchMove);
     window.removeEventListener('touchend', onTouchEnd);
     window.removeEventListener('touchcancel', cancelSwipe);
     window.removeEventListener('wheel', onWheel);
-    window.removeEventListener('scrollend', unlock);
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('scrollend', onEnd);
     observer.disconnect();
     delete home.dataset.sectionScroll;
   };
@@ -168,7 +196,7 @@ function enableSectionScroll(home: HTMLElement) {
 export function useSectionScroll() {
   useEffect(() => {
     const home = document.querySelector<HTMLElement>('.home-page');
-    if (!home || typeof IntersectionObserver === 'undefined') return;
+    if (!home || !window.IntersectionObserver || !window.ResizeObserver) return;
     const query = matchMedia(sectionMotion);
     let cleanup: (() => void) | undefined;
     const update = () => {

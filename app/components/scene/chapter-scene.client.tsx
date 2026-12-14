@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
-import { RoundedBox } from '@react-three/drei/core/RoundedBox.js';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { RoundedMesh } from './rounded-mesh.client';
+import { isChangingSection, onSectionMotion } from './section-motion';
 import {
   DoubleSide, MathUtils, Shape, SRGBColorSpace, TextureLoader, Vector3,
   type Group, type Texture,
@@ -61,9 +60,9 @@ function LitBox({ size, at, color, radius = .08 }: {
   radius?: number;
 }) {
   return (
-    <RoundedBox args={size} radius={radius} smoothness={2} position={at}>
+    <RoundedMesh args={size} radius={radius} position={at}>
       <meshStandardMaterial color={color} metalness={.36} roughness={.3} />
-    </RoundedBox>
+    </RoundedMesh>
   );
 }
 
@@ -73,10 +72,10 @@ function Turntable({ target, children }: { target: number; children: ReactNode }
     const group = object.current;
     if (!group) return;
     const turn = MathUtils.euclideanModulo(target - group.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
-    if (Math.abs(turn) > .001) {
-      group.rotation.y += turn * (1 - Math.exp(-8 * Math.min(delta, .05)));
+    if (Math.abs(turn) > .002) {
+      group.rotation.y += turn * (1 - Math.exp(-11 * Math.min(delta, .07)));
       invalidate();
-    }
+    } else group.rotation.y += turn;
   });
   return <group ref={object}>{children}</group>;
 }
@@ -267,7 +266,8 @@ function Envelope({ selected = 0, onSelect }: Pick<SceneProps, 'selected' | 'onS
 
 function CameraTrack({ kind, selected, compact, onReady, onUnavailable }: SceneProps) {
   const { camera, gl, invalidate } = useThree();
-  const progress = useRef({ t: .5 });
+  const progress = useRef(.5);
+  const target = useRef(.5);
   const opened = useRef(false);
   const onReadyRef = useRef(onReady);
   const onUnavailableRef = useRef(onUnavailable);
@@ -279,24 +279,31 @@ function CameraTrack({ kind, selected, compact, onReady, onUnavailable }: SceneP
   useEffect(() => {
     const host = gl.domElement.closest('[data-scene-chapter]');
     if (!host) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const motion = gsap.fromTo(progress.current, { t: 0 }, {
-      t: 1,
-      ease: 'none',
-      onUpdate: () => invalidate(),
-      scrollTrigger: { trigger: host, start: 'top bottom', end: 'bottom top', scrub: .45 },
-    });
+    const track = () => {
+      if (compact && isChangingSection()) return;
+      const { top, height } = host.getBoundingClientRect();
+      target.current = MathUtils.clamp((innerHeight - top) / (innerHeight + height), 0, 1);
+      if (compact && !opened.current) progress.current = target.current;
+      invalidate();
+    };
+    track();
+    const unsubscribe = onSectionMotion(track);
+    window.addEventListener('scroll', track, { passive: true });
+    window.addEventListener('resize', track);
     const onLost = () => onUnavailableRef.current();
     gl.domElement.addEventListener('webglcontextlost', onLost);
     return () => {
-      motion.scrollTrigger?.kill();
-      motion.kill();
+      unsubscribe();
+      window.removeEventListener('scroll', track);
+      window.removeEventListener('resize', track);
       gl.domElement.removeEventListener('webglcontextlost', onLost);
     };
-  }, [gl, invalidate]);
+  }, [gl, invalidate, compact]);
 
-  useFrame(() => {
-    const t = progress.current.t;
+  useFrame((_, delta) => {
+    const t = MathUtils.damp(progress.current, target.current, 10, delta);
+    progress.current = t;
+    if (Math.abs(t - target.current) > .001) invalidate();
     const sweep = (t - .5) * (compact ? .42 : 1.16);
     const zoom = Math.sin(t * Math.PI) * (kind === 'skills' ? .94 : 1.65);
     const radius = kind === 'skills' ? 6.4

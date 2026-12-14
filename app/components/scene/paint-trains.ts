@@ -176,19 +176,52 @@ function carriage(ctx: Brush, sheet: HTMLImageElement, engine: boolean, gold: bo
 }
 
 function train(points: Station[], count: number, speed: number, start: (point: Station) => boolean): Painter {
-  const route = rails(points);
   const gold = points === arcade;
   const spacing = gold ? 89 : 82;
-  const interval = Math.round(route.length * (gold ? 0.52 : 0.62));
-  const offset = route.findIndex(start);
+  let route: Station[];
+  let headings: Float32Array;
+  // Pack all headings into a single texture to avoid rebinding a separate
+  // canvas for each coach on a bend. Only fill cells that actually get used.
+  const density = gold ? 1.5 : 1;
+  const cell = 104 * density;
+  const views = new Set<number>();
+  let atlas: Brush | null | undefined;
+  function drawCar(ctx: Brush, sheet: HTMLImageElement, yaw: number) {
+    if (atlas === undefined) {
+      const image = document.createElement('canvas');
+      image.width = cell * 12;
+      image.height = cell * 8;
+      atlas = image.getContext('2d');
+    }
+    if (!atlas) return carriage(ctx, sheet, false, gold, yaw);
+    const view = (Math.round(yaw * 48 / Math.PI) + 96) % 96;
+    const left = (view % 12) * cell;
+    const top = Math.floor(view / 12) * cell;
+    if (!views.has(view)) {
+      atlas.setTransform(density, 0, 0, density, left + 52 * density, top + 76 * density);
+      carriage(atlas, sheet, false, gold, view * Math.PI / 48);
+      views.add(view);
+    }
+    ctx.drawImage(atlas.canvas, left, top, cell, cell, -52, -76, 104, 104);
+  }
+  let interval: number;
+  let offset: number;
+  function prepareTrack() {
+    route = rails(points);
+    interval = Math.round(route.length * (gold ? 0.52 : 0.62));
+    offset = route.findIndex(start);
+    headings = new Float32Array(route.length);
+    for (let i = 0; i < route.length; i++) {
+      const from = route[Math.max(0, Math.floor(i - spacing / 2))];
+      const to = route[Math.min(route.length - 1, Math.floor(i + spacing / 2))];
+      headings[i] = Math.atan2((to[1] - from[1]) / elevation, to[0] - from[0]);
+    }
+  }
   function drawTrain(ctx: Brush, sheet: HTMLImageElement, time: number, head: number) {
     for (let i = count - 1; i >= 0; i--) {
       const index = Math.round(head - spacing * i);
       if (index < 0 || index >= route.length) continue;
       const [x, y, scale] = route[index];
-      const from = route[Math.max(0, Math.floor(index - spacing / 2))];
-      const to = route[Math.min(route.length - 1, Math.floor(index + spacing / 2))];
-      const yaw = Math.atan2((to[1] - from[1]) / elevation, to[0] - from[0]);
       ctx.save();
       ctx.globalAlpha = smooth(index / 85) * smooth((route.length - index) / 95);
       ctx.translate(x, y);
@@ -197,7 +230,8 @@ function train(points: Station[], count: number, speed: number, start: (point: S
         ellipse(ctx, 0, 7, 41, 10, '#ffb34135');
         glow(ctx, 0, 4, 54, '#ffae423d');
       }
-      carriage(ctx, sheet, i === 0, gold, yaw);
+      if (i === 0) carriage(ctx, sheet, true, gold, headings[index]);
+      else drawCar(ctx, sheet, headings[index]);
       ctx.restore();
     }
     // Each puff rises from where the chimney was when it released the steam.
@@ -215,6 +249,7 @@ function train(points: Station[], count: number, speed: number, start: (point: S
   }
   return (ctx, time, { cels }) => {
     if (!cels) return;
+    if (!route) prepareTrack();
     const first = (time * speed + offset) % interval;
     for (let head = first; head < route.length + count * spacing; head += interval) {
       drawTrain(ctx, cels, time, head);
