@@ -23,7 +23,7 @@
   flex-wrap: wrap;
   gap: .35rem 1.25rem;
 }
-.case-actions .action { margin: 0; }
+.project-facts:last-child { margin-bottom: 0; }
 .case-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);

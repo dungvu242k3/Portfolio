@@ -27,7 +27,7 @@ export const copy = {
     contribution: 'My contribution', challenge: 'The problem', decision: 'Technical decision',
     result: 'Current outcome', evidence: 'Project evidence', education: 'Education', skills: 'Skills',
     roleLabel: 'My role', statusLabel: 'Project status', stackLabel: 'Technology',
-    moreProjects: 'More projects', fullImage: 'Open full image', contributionLink: 'See my contribution',
+    moreProjects: 'More projects', fullImage: 'Open full image',
     evidenceTypes: {
       'app-capture': 'Application screenshot',
       'design-artboard': 'Design reference',
@@ -64,7 +64,7 @@ export const copy = {
     contribution: 'Phần tôi thực hiện', challenge: 'Bài toán', decision: 'Quyết định kỹ thuật',
     result: 'Kết quả hiện tại', evidence: 'Bằng chứng dự án', education: 'Học vấn', skills: 'Kỹ năng',
     roleLabel: 'Vai trò của tôi', statusLabel: 'Trạng thái dự án', stackLabel: 'Công nghệ',
-    moreProjects: 'Dự án khác', fullImage: 'Mở ảnh đầy đủ', contributionLink: 'Xem phần tôi thực hiện',
+    moreProjects: 'Dự án khác', fullImage: 'Mở ảnh đầy đủ',
     evidenceTypes: {
       'app-capture': 'Ảnh giao diện ứng dụng',
       'design-artboard': 'Ảnh bản thiết kế',

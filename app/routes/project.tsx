@@ -44,13 +44,13 @@ export default function ProjectPage() {
             <div><dt>{t.roleLabel}</dt><dd>{project.role}</dd></div>
             <div><dt>{t.statusLabel}</dt><dd>{project.status}</dd></div>
           </dl>
-          <div className="case-actions">
-            <a className="action" href="#contribution">{t.contributionLink}</a>
-            {project.links.map((link) => (
-              <a key={link.url} className="text-action" href={link.url}>{link.label}<ExternalArrow /></a>
-            ))}
-            <a className="text-action" href="#evidence">{t.evidence}</a>
-          </div>
+          {project.links.length > 0 && (
+            <div className="case-actions">
+              {project.links.map((link) => (
+                <a key={link.url} className="text-action" href={link.url}>{link.label}<ExternalArrow /></a>
+              ))}
+            </div>
+          )}
         </header>
         <ProjectArt slug={original.slug} locale={locale} priority />
         </div>
