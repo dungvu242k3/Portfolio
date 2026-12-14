@@ -126,7 +126,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
           <ContactMethod locale={locale} type="phone" />
         </div>
         <div className="contact-links">
-          <a href={profile.cvPath} download aria-label={t.download}>
+          <a href={profile.cvPath[locale]} download={`Vu-Viet-Dung-CV-${locale.toUpperCase()}.pdf`} aria-label={t.download} title={t.download}>
             <DownloadSimple size={20} aria-hidden />{vi ? 'Tải CV' : 'Download CV'}
           </a>
           <a href={profile.github} target="_blank" rel="noopener noreferrer">

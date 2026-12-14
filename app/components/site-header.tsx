@@ -93,7 +93,8 @@ export function SiteMenu() {
           {languageCode}<span className="sr-only"> ({languageLabel})</span>
         </span>
       </a>
-      <a className="cv-action" href={profile.cvPath} aria-label={labels.download} title={labels.download} download>
+      <a className="cv-action" href={profile.cvPath[locale]} aria-label={labels.download} title={labels.download}
+        download={`Vu-Viet-Dung-CV-${locale.toUpperCase()}.pdf`}>
         <DownloadSimple size={21} aria-hidden="true" />
         <span className="menu-label">{locale === 'vi' ? 'Tải CV' : 'Download CV'}</span>
         <span className="menu-short" aria-hidden="true">CV</span>

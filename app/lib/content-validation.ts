@@ -50,10 +50,14 @@ export function validateContent(
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
     errors.push('Profile.email must be a valid email address.');
   }
-  if (!profile.cvPath.toLowerCase().endsWith('.pdf')) {
-    errors.push('Profile.cvPath must point to a PDF.');
+  if (profile.cvPath.vi === profile.cvPath.en) {
+    errors.push('Vietnamese and English CVs must use separate files.');
   }
-  checkAsset(profile.cvPath, 'Profile.cvPath');
+  for (const locale of ['vi', 'en'] as const) {
+    const path = profile.cvPath[locale];
+    if (!path.toLowerCase().endsWith('.pdf')) errors.push(`Profile.cvPath.${locale} must point to a PDF.`);
+    checkAsset(path, `Profile.cvPath.${locale}`);
+  }
   for (const link of [profile.github, profile.linkedin]) {
     if (!httpsUrl(link)) errors.push('Profile links must use HTTPS.');
   }

@@ -17,7 +17,7 @@ export type Profile = {
   summary: string;
   email: string;
   phone: string;
-  cvPath: string;
+  cvPath: Record<Locale, string>;
   github: string;
   linkedin: string;
   education: { institution: string; degree: string; period: string };
