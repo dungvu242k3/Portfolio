@@ -25,11 +25,13 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease: cubic-bezier(.2,.75,.25,1); }
-  html:not(:active-view-transition) { scroll-behavior: smooth; }
+  /* Menu jumps must not scroll through every intermediate scene. Wheel and
+     swipe navigation already request smooth scrolling for each single step. */
+  html:not(:active-view-transition):has(.detail-page) { scroll-behavior: smooth; }
   .site-menu { view-transition-name: masthead; }
   .site-menu::before { transition: opacity .24s ease; }
   .site-menu::after {
-    transition: transform .43s cubic-bezier(.23,.84,.33,1), opacity .23s ease;
+    transition: transform .2s cubic-bezier(.23,.84,.33,1), opacity .16s ease;
   }
   .site-menu svg { transition: transform .35s cubic-bezier(.18,1.4,.5,1), color .28s ease; }
   .site-menu a:is(:hover, :focus-visible) svg { transform: translateY(-3px) scale(1.12) rotate(-7deg); }

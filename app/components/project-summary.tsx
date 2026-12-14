@@ -7,7 +7,7 @@ import { SectionBackground } from './scene/section-background';
 export function ProjectSummary({ project, locale }: { project: Project; locale: Locale }) {
   const t = copy[locale];
   return (
-    <article className="project-row">
+    <article className="project-row" id={project.slug}>
       <SectionBackground scene={project.slug} />
       <div className="project-copy">
         <p className="project-category">{project.category}</p>
