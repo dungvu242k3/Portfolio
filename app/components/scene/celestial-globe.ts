@@ -2,6 +2,7 @@ import { ellipse, glow, line, spark, tau, type Brush } from './illustration';
 import { observatory } from './paint-landscapes';
 
 export const skillStep = tau / 6;
+const globeRadius = 100;
 const gold = '#ffd28a';
 const ice = '#90edff';
 const tilt = -0.22;
@@ -47,7 +48,7 @@ function glass(ctx: Brush) {
   face.addColorStop(0.91, '#0d3862');
   face.addColorStop(0.977, '#237cb0');
   face.addColorStop(1, '#a6f5ff');
-  ellipse(ctx, 0, 0, 100, 100, face);
+  ellipse(ctx, 0, 0, globeRadius, globeRadius, face);
   ctx.save();
   ctx.clip();
   glow(ctx, -63, -81, 82, '#52e3ff99');
@@ -185,6 +186,7 @@ export function createGlobe(stage: HTMLElement, canvas: HTMLCanvasElement) {
     width = stage.clientWidth;
     height = stage.clientHeight;
     unit = Math.min(width / 329, height / 241);
+    stage.style.setProperty('--globe-diameter', `${2 * globeRadius * unit}px`);
     const density = Math.min(window.devicePixelRatio, width < 470 ? 1.25 : 1.6);
     const scale = density * unit;
     canvas.width = Math.round(width * density);

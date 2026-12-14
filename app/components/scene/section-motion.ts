@@ -3,6 +3,12 @@
 let moving = false;
 const listeners = new Set<() => void>();
 
+// Touch browsers can retarget a near miss to a neighbouring button.
+// Use the actual contact point for both rotation and page navigation.
+export function touchesGlobe(x: number, y: number) {
+  return !!document.elementFromPoint(x, y)?.closest('[data-globe-drag]');
+}
+
 export function isChangingSection() {
   return moving;
 }

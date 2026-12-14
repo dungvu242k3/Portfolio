@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { setChangingSection } from './scene/section-motion';
+import { setChangingSection, touchesGlobe } from './scene/section-motion';
 
 const sectionMotion = '(min-height: 320px) and (prefers-reduced-motion: no-preference)';
 const nativeControls = 'textarea, select, input, [contenteditable="true"], [role="dialog"]';
@@ -147,6 +147,8 @@ function enableSectionScroll(home: HTMLElement) {
     if (event.touches.length !== 1 || event.defaultPrevented || (window.visualViewport?.scale ?? 1) > 1) return;
     if (event.target instanceof Element && event.target.closest(nativeControls)) return;
     const touch = event.touches[0];
+    // The gesture belongs to its starting surface, even if it crosses the globe's edge.
+    if (touchesGlobe(touch.clientX, touch.clientY)) return;
     swipe = { x: touch.clientX, y: touch.clientY, vertical: false };
   }
 

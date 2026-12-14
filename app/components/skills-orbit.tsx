@@ -11,7 +11,7 @@ import { Plus } from '@phosphor-icons/react/Plus';
 import type { Locale } from '../content/language';
 import { createGlobe, skillStep } from './scene/celestial-globe';
 import { tau } from './scene/illustration';
-import { isChangingSection } from './scene/section-motion';
+import { isChangingSection, touchesGlobe } from './scene/section-motion';
 import './skills-orbit.css';
 
 const icons = [Code, BracketsCurly, Cpu, Scan, Graph, Database];
@@ -28,7 +28,7 @@ const strings = {
   vi: {
     rotateLeft: 'Xoay khối cầu sang trái',
     rotateRight: 'Xoay khối cầu sang phải',
-    guide: 'Kéo ngang để xoay 360° · Chạm để xem',
+    guide: 'Kéo cầu theo mọi hướng · Vuốt bên ngoài để chuyển màn',
     mouseGuide: 'Giữ chuột trái và kéo hoặc lăn chuột để xoay 360°',
     short: ['Ngôn ngữ', 'Full Stack', 'AI', 'Thị giác', 'LLM', 'Dữ liệu'],
     groups: 'Chọn nhóm kỹ năng',
@@ -37,7 +37,7 @@ const strings = {
   en: {
     rotateLeft: 'Rotate the sphere left',
     rotateRight: 'Rotate the sphere right',
-    guide: 'Swipe sideways to rotate 360° · Tap to explore',
+    guide: 'Drag in any direction · Swipe outside to change sections',
     mouseGuide: 'Drag in any direction or scroll over the globe to rotate 360°',
     short: ['Languages', 'Full Stack', 'AI', 'Vision', 'LLM', 'Data'],
     groups: 'Choose a skill group',
@@ -162,11 +162,11 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
 
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0) return;
+    const origin = event.target as Element;
+    if (event.pointerType === 'touch' && !touchesGlobe(event.clientX, event.clientY)) return;
     hold();
-    if (event.pointerType === 'mouse') {
-      const button = (event.target as Element).closest('button');
-      (button ?? event.currentTarget).setPointerCapture(event.pointerId);
-    }
+    const button = origin.closest('button');
+    (button ?? event.currentTarget).setPointerCapture(event.pointerId);
     drag.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
       lastX: event.clientX, lastY: event.clientY, t: performance.now(),
@@ -215,7 +215,6 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     if (!pointer.moved) {
       const dx = Math.abs(event.clientX - pointer.x);
       const dy = Math.abs(event.clientY - pointer.y);
-      if (event.pointerType === 'touch' && dy > 8 && dy > dx) { drag.current = null; return; }
       if (Math.max(dx, dy) < 5) return;
       event.currentTarget.setPointerCapture(event.pointerId);
       tap.current = null;
@@ -226,7 +225,7 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     const now = performance.now();
     const diameter = Math.min(event.currentTarget.clientWidth, event.currentTarget.clientHeight);
     const yaw = (event.clientX - pointer.lastX) * tau / diameter;
-    const vertical = event.pointerType === 'touch' ? 0 : (event.clientY - pointer.lastY) * tau / diameter;
+    const vertical = (event.clientY - pointer.lastY) * tau / diameter;
     const elapsed = Math.max(12, now - pointer.t) / 1000;
     pointer.velocity.yaw = Math.max(-7, Math.min(7, yaw / elapsed));
     pointer.velocity.pitch = Math.max(-7, Math.min(7, vertical / elapsed));
@@ -284,10 +283,12 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
           }}
         >
           <canvas className="orbit-globe" ref={canvas} aria-hidden="true" />
+          <div className="orbit-hit" data-globe-drag="" aria-hidden="true" />
           {groups.map(({ label }, index) => {
             const Icon = icons[index];
             return <button
               className="orbit-node"
+              data-globe-drag=""
               key={label}
               type="button"
               style={{ '--orb-color': colors[index] } as CSSProperties}
