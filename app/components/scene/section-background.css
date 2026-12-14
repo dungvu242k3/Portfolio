@@ -52,9 +52,6 @@
   background: linear-gradient(180deg, #08111e94, transparent 23%, transparent 74%, #08111ead), var(--shade);
 }
 
-#contact .section-background {
-  --shade: linear-gradient(90deg, #06101daa, #06101dc9 34%, #06101d49 67%, #06101d1a);
-}
 .projects-overview .section-background,
 #skills .section-background {
   --shade: linear-gradient(110deg, #06101d8c, #06101d48 52%, #06101d75);
@@ -76,9 +73,6 @@
   .section-background[data-environment=contact] { --focus-x: 80%; }
   .projects-overview .section-background {
     --shade: linear-gradient(180deg, #06101d59, #06101d21 50%, #06101da6 78%);
-  }
-  #contact .section-background {
-    --shade: linear-gradient(180deg, #06101d99 10%, #06101db8 37%, #06101d33 75%);
   }
 }
 

@@ -1,181 +1,65 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { RoundedMesh } from './rounded-mesh.client';
-import { isChangingSection, onSectionMotion } from './section-motion';
-import {
-  DoubleSide, MathUtils, Shape, Vector3,
-  type Group,
-} from 'three';
-import type { ChapterKind } from './chapter-stage';
+import { useEffect, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { DoubleSide, MathUtils, type Group } from 'three';
 
-type SceneProps = {
-  kind: ChapterKind;
-  selected?: number;
-  compact: boolean;
-  onSelect?: (index: number) => void;
-  onReady: () => void;
-  onUnavailable: () => void;
-};
+type SceneProps = { compact: boolean; onReady: () => void; onUnavailable: () => void };
 
-const tones = {
-  contact: ['#b9c7ff', '#315b95'],
-} as const;
+// The wings meet at a creased keel. Its depth stays visible as the plane banks.
+const nose = [1.62, .89, 0];
+const farWing = [-1.57, .32, -.78];
+const farFold = [-.63, -.21, -.09];
+const keel = [-.58, -1.02, 0];
+const nearFold = [-.23, -.48, .15];
+const nearWing = [.43, -1.06, 1.05];
+const faces = [
+  [farWing, farFold, '#fff4d5'],
+  [farFold, keel, '#ce8b45'],
+  [keel, nearFold, '#f3b864'],
+  [nearFold, nearWing, '#ffe0a3'],
+] as const;
 
-const camAim = new Vector3(0, .28, 0);
-const shadowVertex = `
-  varying vec2 vShadow;
-  void main() {
-    vShadow = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-const shadowFragment = `
-  varying vec2 vShadow;
-  void main() {
-    float distanceToCenter = length((vShadow - .5) * 2.0);
-    float shadow = (1.0 - smoothstep(.04, .98, distanceToCenter)) * .43;
-    gl_FragColor = vec4(.018, .032, .057, shadow);
-  }
-`;
+function PaperPlane({ onReady, onUnavailable }: Omit<SceneProps, 'compact'>) {
+  const model = useRef<Group>(null);
+  const { gl } = useThree();
+  const progress = useRef(0);
 
-function GroundShadow() {
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0,-1.02,0]}>
-    <planeGeometry args={[7,4.6]} />
-    <shaderMaterial vertexShader={shadowVertex} fragmentShader={shadowFragment} transparent depthWrite={false} toneMapped={false} />
-  </mesh>;
-}
-
-function LitBox({ size, at, color, radius = .08 }: {
-  size: [number, number, number];
-  at?: [number, number, number];
-  color: string;
-  radius?: number;
-}) {
-  return (
-    <RoundedMesh args={size} radius={radius} position={at}>
-      <meshStandardMaterial color={color} metalness={.36} roughness={.3} />
-    </RoundedMesh>
-  );
-}
-
-function pick(event: ThreeEvent<MouseEvent>, callback: ((index: number) => void) | undefined, index: number) {
-  event.stopPropagation();
-  if (event.delta < 8) callback?.(index);
-}
-
-function Envelope({ selected = 0, onSelect }: Pick<SceneProps, 'selected' | 'onSelect'>) {
-  const flap = useRef<Group>(null);
-  const note = useRef<Group>(null);
-  const triangle = useMemo(() => {
-    const shape = new Shape();
-    shape.moveTo(-1.25, 0); shape.lineTo(1.25, 0); shape.lineTo(0,-.83); shape.closePath();
-    return shape;
-  }, []);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    canvas.addEventListener('webglcontextlost', onUnavailable);
+    return () => canvas.removeEventListener('webglcontextlost', onUnavailable);
+  }, [gl, onUnavailable]);
 
   useFrame(({ invalidate }, delta) => {
-    const fold = flap.current;
-    const page = note.current;
-    if (!fold || !page) return;
-    const targetFold = selected ? -Math.PI * .89 : 0;
-    const targetPage = selected ? .77 : -.23;
-    if (Math.abs(fold.rotation.x - targetFold) + Math.abs(page.position.y - targetPage) > .002) {
-      fold.rotation.x = MathUtils.damp(fold.rotation.x, targetFold, 7, delta);
-      page.position.y = MathUtils.damp(page.position.y, targetPage, 6, delta);
-      invalidate();
-    }
+    if (!model.current) return;
+    if (!progress.current) onReady();
+    progress.current = Math.min(1, progress.current + Math.min(delta, .05) / 1.35);
+    const t = progress.current;
+    model.current.rotation.x = MathUtils.lerp(.54, -.06, t) + .18 * Math.sin(t * Math.PI * 2);
+    model.current.rotation.y = -.32 * (1 - t);
+    model.current.rotation.z = -.15 * Math.sin(Math.PI * t);
+    if (t < 1) invalidate();
   });
-
   return (
-    <group rotation={[-.12,-.17,-.08]} onClick={event => pick(event, onSelect, selected ? 0 : 1)}>
-      <group ref={note} position={[0,-.23,.015]}>
-        <LitBox size={[1.84,.93,.055]} color="#cbe8ff" />
-        {[.14,-.03,-.2].map((y,index) => <mesh key={y} position={[-.19,y,.033]}>
-          <planeGeometry args={[index === 1 ? 1.04 : .78,.028]} />
-          <meshBasicMaterial color="#326288" />
-        </mesh>)}
-      </group>
-      <LitBox size={[2.56,1.26,.16]} at={[0,-.2,.16]} color="#436895" />
-      <group ref={flap} position={[0,.42,.246]}>
-        <mesh>
-          <shapeGeometry args={[triangle]} />
-          <meshStandardMaterial color="#88bde9" metalness={.3} roughness={.38} side={DoubleSide} />
+    <group ref={model}>
+      {faces.map(([a, b, color]) => (
+        <mesh key={color}>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position"
+              args={[new Float32Array([...nose, ...a, ...b]), 3]} />
+          </bufferGeometry>
+          <meshBasicMaterial side={DoubleSide} color={color} toneMapped={false} />
         </mesh>
-      </group>
-      <mesh position={[0,-.28,.25]}>
-        <circleGeometry args={[.16,28]} />
-        <meshBasicMaterial color="#bdefff" />
-      </mesh>
+      ))}
     </group>
   );
 }
 
-function CameraTrack({ kind, selected, compact, onReady, onUnavailable }: SceneProps) {
-  const { camera, gl, invalidate } = useThree();
-  const progress = useRef(.5);
-  const target = useRef(.5);
-  const opened = useRef(false);
-  const onReadyRef = useRef(onReady);
-  const onUnavailableRef = useRef(onUnavailable);
-  useEffect(() => {
-    onReadyRef.current = onReady;
-    onUnavailableRef.current = onUnavailable;
-  }, [onReady, onUnavailable]);
-
-  useEffect(() => {
-    const host = gl.domElement.closest('[data-scene-chapter]');
-    if (!host) return;
-    const track = () => {
-      if (compact && isChangingSection()) return;
-      const { top, height } = host.getBoundingClientRect();
-      target.current = MathUtils.clamp((innerHeight - top) / (innerHeight + height), 0, 1);
-      if (compact && !opened.current) progress.current = target.current;
-      invalidate();
-    };
-    track();
-    const unsubscribe = onSectionMotion(track);
-    window.addEventListener('scroll', track, { passive: true });
-    window.addEventListener('resize', track);
-    const onLost = () => onUnavailableRef.current();
-    gl.domElement.addEventListener('webglcontextlost', onLost);
-    return () => {
-      unsubscribe();
-      window.removeEventListener('scroll', track);
-      window.removeEventListener('resize', track);
-      gl.domElement.removeEventListener('webglcontextlost', onLost);
-    };
-  }, [gl, invalidate, compact]);
-
-  useFrame((_, delta) => {
-    const t = MathUtils.damp(progress.current, target.current, 10, delta);
-    progress.current = t;
-    if (Math.abs(t - target.current) > .001) invalidate();
-    const sweep = (t - .5) * (compact ? .42 : 1.16);
-    const zoom = Math.sin(t * Math.PI) * 1.65;
-    const radius = 6.65;
-    const close = kind === 'contact' && selected ? .35 : 0;
-    camera.position.set(Math.sin(sweep) * 3.8, 2.45 - t * 1.57, radius - zoom - close);
-    camera.lookAt(camAim);
-    if (!opened.current) {
-      opened.current = true;
-      onReadyRef.current();
-    }
-  }, -1);
-  return null;
-}
-
-export default function ChapterScene({ kind, selected, compact, onSelect, onReady, onUnavailable }: SceneProps) {
-  const [key, fill] = tones[kind];
+export default function ChapterScene({ compact, ...callbacks }: SceneProps) {
   return (
-    <Canvas frameloop="demand" dpr={compact ? 1 : [1, 1.4]}
-      camera={{ fov: 36, position: [3,2.4,7], near:.1, far:36 }}
-      gl={{ antialias: !compact, alpha: true, powerPreference: 'low-power' }}>
-      <ambientLight intensity={1.05} color="#adcae5" />
-      <directionalLight position={[-2,5,3]} intensity={3.1} color={key} />
-      <pointLight position={[3,2,-3]} color={fill} intensity={16} distance={12} />
-      <directionalLight position={[3,3,1]} intensity={1.65} color="#ffe1c4" />
-      <GroundShadow />
-      {kind === 'contact' && <Envelope selected={selected} onSelect={onSelect} />}
-      <CameraTrack {...{ kind, selected, compact, onReady, onUnavailable }} />
+    <Canvas frameloop="demand" dpr={compact ? 1 : [1, 1.5]}
+      camera={{ fov: 36, position: [0, 0, 5], near: .1, far: 15 }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}>
+      <PaperPlane {...callbacks} />
     </Canvas>
   );
 }

@@ -84,31 +84,20 @@ export function ChapterDirector({ children }: { children: ReactNode }) {
   return <SceneContext.Provider value={{ active, bind, quality }}>{children}</SceneContext.Provider>;
 }
 
-type ViewProps = {
-  kind: ChapterKind;
-  selected?: number;
-  onSelect?: (index: number) => void;
-  compact: boolean;
-};
-
-function LiveChapter({ onError, ...scene }: ViewProps & { onError: () => void }) {
+function LiveChapter({ compact, onError }: { compact: boolean; onError: () => void }) {
   const [ready, setReady] = useState(false);
   return (
     <div className="chapter-canvas" data-ready={ready} aria-hidden="true">
       <SceneBoundary onUnavailable={onError}>
         <Suspense fallback={null}>
-          <ChapterScene {...scene} onReady={() => setReady(true)} onUnavailable={onError} />
+          <ChapterScene compact={compact} onReady={() => setReady(true)} onUnavailable={onError} />
         </Suspense>
       </SceneBoundary>
     </div>
   );
 }
 
-export function ChapterStage({ kind, selected, onSelect }: {
-  kind: ChapterKind;
-  selected?: number;
-  onSelect?: (index: number) => void;
-}) {
+export function ChapterStage({ kind }: { kind: ChapterKind }) {
   const id = useId();
   const director = useContext(SceneContext);
   const bind = director?.bind;
@@ -116,14 +105,15 @@ export function ChapterStage({ kind, selected, onSelect }: {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div ref={ref} data-scene-chapter={kind} data-scene-selection={selected ?? 0}
-      className="chapter-stage">
-      {kind === 'contact' && <div className="chapter-fallback" aria-hidden="true">
-        <span className="letter"><span /></span>
-      </div>}
+    <div ref={ref} data-scene-chapter={kind} className="chapter-stage" aria-hidden="true">
+      <svg className="chapter-fallback" viewBox="0 0 120 90" fill="none">
+        <path d="M15 38 106 20 42 51Z" fill="#fff4d5" />
+        <path d="M42 51 106 20 44 73Z" fill="#ce8b45" />
+        <path d="M44 73 106 20 53 58Z" fill="#f3b864" />
+        <path d="M53 58 106 20 75 80Z" fill="#ffe0a3" />
+      </svg>
       {!failed && director?.active === id && director.quality !== 'poster' && (
-        <LiveChapter kind={kind} selected={selected} onSelect={onSelect}
-          compact={director.quality === 'compact'} onError={() => setFailed(true)} />
+        <LiveChapter compact={director.quality === 'compact'} onError={() => setFailed(true)} />
       )}
     </div>
   );

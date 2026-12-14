@@ -267,27 +267,6 @@ body:has(.home-page) { background: var(--page); }
   border-radius: .35rem;
   font-size: .75rem;
 }
-.contact {
-  border-top: 0;
-  padding-block: clamp(3rem, 8vw, 7rem);
-}
-.contact .email {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  width: fit-content;
-  margin-block: 1rem;
-  color: var(--accent);
-  font-size: clamp(1.12rem,4.9vw,4.5rem);
-  font-weight: 590;
-  letter-spacing: -.045em;
-  overflow-wrap: anywhere;
-}
-.contact .email:hover { color: var(--ink); }
-.contact .socials { gap: .5rem 1.5rem; }
-.contact .text-action { color: var(--ink); }
-.socials { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .45rem; }
-
 .detail-page { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
 .detail-header h1 { margin-block: .45rem 1rem; }
 .detail-lede { margin-bottom: 1rem; font-size: var(--type-lead); max-width: 54ch; }
@@ -314,10 +293,6 @@ body:has(.home-page) { background: var(--page); }
     background: linear-gradient(var(--page) 90%, transparent);
   }
   .hero-actions { column-gap: .65rem; }
-}
-@media (max-width: 23rem) {
-  .contact .socials { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 1.25rem; }
-  .contact .socials [download] { grid-column: span 2; }
 }
 @media (min-width: 48.01rem) and (max-height: 50rem) {
   .hero-intro { padding-top: 1.5rem; }
