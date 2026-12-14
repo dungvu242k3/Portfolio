@@ -3,7 +3,7 @@ import { Link, useLocation, useParams, type MetaFunction } from 'react-router';
 import { ArrowLeft } from '@phosphor-icons/react/ArrowLeft';
 import { copy, languageOf, localizedPath } from '../content/language';
 import { projects } from '../content/projects';
-import { portfolioProjects, projectContent } from '../lib/project-content';
+import { projectContent } from '../lib/project-content';
 import { notFoundMetadata, pageMetadata } from '../lib/metadata';
 import { ExternalArrow, SiteMenu } from '../components/site-header';
 import { ProjectEvidence } from '../components/project-evidence';
@@ -35,15 +35,6 @@ export default function ProjectPage() {
         <Link viewTransition className="text-action" to={`${localizedPath(locale)}#projects`}>
           <ArrowLeft size={18} aria-hidden="true" />{t.back}
         </Link>
-        <nav className="project-tabs" aria-label={locale === 'vi' ? 'Chuyển dự án' : 'Switch project'}>
-          {portfolioProjects.map(item => (
-            <Link viewTransition key={item.slug} to={localizedPath(locale, '/projects/' + item.slug)}
-              aria-current={item.slug === slug ? 'page' : undefined}>
-              {projectContent(item, locale).title}
-              {item.slug === slug && <span className="tab-line" aria-hidden="true" />}
-            </Link>
-          ))}
-        </nav>
         <div className="detail-intro">
         <header className="detail-header">
           <p className="secondary">{project.category}</p>

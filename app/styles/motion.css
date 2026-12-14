@@ -35,14 +35,9 @@
   }
   .site-menu svg { transition: transform .35s cubic-bezier(.18,1.4,.5,1), color .28s ease; }
   .site-menu a:is(:hover, :focus-visible) svg { transform: translateY(-3px) scale(1.12) rotate(-7deg); }
-  .project-tabs { view-transition-name: switcher; }
-  .tab-line { view-transition-name: active-project; }
   .detail-intro .project-art { view-transition-class: project-face; }
   ::view-transition-new(.project-face):only-child { animation: turn-in .5s var(--ease) both; }
   ::view-transition-old(.project-face):only-child { animation: turn-out .28s ease-in both; }
-  ::view-transition-group(active-project) { z-index: 3; }
-  .project-tabs a { transition: color .2s; }
-  .project-tabs a:active { color: var(--accent); }
   ::view-transition-group(*) { animation-duration: .46s; animation-timing-function: var(--ease); }
   ::view-transition-old(root) { animation: recede .26s ease-in both; }
   ::view-transition-new(root) { animation: unfold .42s var(--ease) both; }
