@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArrowLeft } from '@phosphor-icons/react/ArrowLeft';
 import { ArrowRight } from '@phosphor-icons/react/ArrowRight';
 import { BracketsCurly } from '@phosphor-icons/react/BracketsCurly';
@@ -17,6 +17,7 @@ const icons = [Code, BracketsCurly, Cpu, Scan, Graph, Database];
 const colors = ['#99d2f0', '#adc3ff', '#f1bd8a', '#a4dece', '#cdbaf8', '#a9cfef'];
 type SkillItem = { label: string; tiles: { label: string; links: ReactNode[] }[] };
 type Drag = { id: number; x: number; y: number; lastX: number; t: number; velocity: number; moved: boolean };
+type Tap = { id: number; x: number; y: number; button: HTMLButtonElement };
 
 const strings = {
   vi: {
@@ -47,7 +48,8 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
   const [dragging, setDragging] = useState(false);
   const drag = useRef<Drag | null>(null);
   const animation = useRef(0);
-  const lastDrag = useRef(-Infinity);
+  const tap = useRef<Tap | null>(null);
+  const ignoreClick = useRef(false);
 
   useEffect(() => () => cancelAnimationFrame(animation.current), []);
 
@@ -73,6 +75,41 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     };
   }
 
+  function beginTap(event: PointerEvent<HTMLDivElement>) {
+    tap.current = null;
+    if (!event.isPrimary || event.button !== 0) return;
+    ignoreClick.current = false;
+    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-skill]');
+    if (!button || event.pointerType === 'mouse') return;
+    cancelAnimationFrame(animation.current);
+    tap.current = { id: event.pointerId, x: event.clientX, y: event.clientY, button };
+  }
+
+  function trackTap(event: PointerEvent<HTMLDivElement>) {
+    const start = tap.current;
+    if (!start || event.pointerId !== start.id) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
+      tap.current = null;
+      ignoreClick.current = true;
+    }
+  }
+
+  function finishTap(event: PointerEvent<HTMLDivElement>) {
+    trackTap(event);
+    const start = tap.current;
+    tap.current = null;
+    if (!start || start.id !== event.pointerId || !start.button.contains(event.target as Node)) return;
+    // A fling can suppress the compatibility click. Commit on release and
+    // consume only this gesture's click, never the next physical press.
+    ignoreClick.current = true;
+    showSkill(Number(start.button.dataset.skill));
+  }
+
+  function clickSkill(event: MouseEvent<HTMLButtonElement>) {
+    if (event.detail !== 0 && ignoreClick.current) return;
+    showSkill(Number(event.currentTarget.dataset.skill));
+  }
+
   function move(event: PointerEvent<HTMLDivElement>) {
     const pointer = drag.current;
     if (!pointer || event.pointerId !== pointer.id) return;
@@ -82,6 +119,8 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
       if (dy > 8 && dy > dx) { drag.current = null; return; }
       if (dx < 7) return;
       event.currentTarget.setPointerCapture(event.pointerId);
+      tap.current = null;
+      ignoreClick.current = true;
       pointer.moved = true;
       setDragging(true);
     }
@@ -99,9 +138,8 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     drag.current = null;
     setDragging(false);
     if (!pointer.moved) return;
-    lastDrag.current = performance.now();
-    if (event.type !== 'pointerup' || lastDrag.current - pointer.t > 100) return;
-    let previousTime = lastDrag.current;
+    let previousTime = performance.now();
+    if (event.type !== 'pointerup' || previousTime - pointer.t > 100) return;
     let velocity = pointer.velocity;
     function glide(now: number) {
       const dt = Math.min(32, now - previousTime);
@@ -128,7 +166,11 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
   const group = groups[selected];
 
   return (
-    <div className="skills-orbit">
+    <div className="skills-orbit"
+      onPointerDownCapture={beginTap}
+      onPointerMoveCapture={trackTap}
+      onPointerUp={finishTap}
+      onPointerCancel={() => { tap.current = null; }}>
       <div className="orbit-visual">
         <div
           className="orbit-stage"
@@ -167,11 +209,8 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
               aria-hidden={!visible || undefined}
               tabIndex={visible ? 0 : -1}
               data-behind={!visible}
-              onClick={event => {
-                if (event.detail === 0 || performance.now() - lastDrag.current > 250) {
-                  showSkill(index);
-                }
-              }}
+              data-skill={index}
+              onClick={clickSkill}
             >
               <Icon size={23} aria-hidden="true" />
               <span>{label}</span>
@@ -198,7 +237,8 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
               aria-controls="skill-tiles"
               aria-pressed={selected === index}
               style={{ '--orb-color': colors[index] } as CSSProperties}
-              onClick={() => showSkill(index)}
+              data-skill={index}
+              onClick={clickSkill}
             >
               <Icon size={17} aria-hidden="true" />
               {label}

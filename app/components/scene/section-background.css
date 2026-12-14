@@ -37,6 +37,10 @@
 }
 .painting { overflow: hidden; }
 .painting-motion canvas { position: absolute; }
+/* Once the replacement artwork has faded in, avoid blending two full
+   opaque images under the animated objects. The book reveals its original. */
+.painting[data-plate-ready] picture { visibility: hidden; }
+.painting[data-painting=atelier-book] picture { clip-path: var(--static-crop, none); }
 .painting img {
   object-fit: cover;
   object-position: var(--focus-x, 50%) 55%;
@@ -101,14 +105,21 @@
   .project-row .painting::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background: linear-gradient(transparent var(--fade-start, 70%), #071425);
+    inset: var(--fade-start, 70%) 0 0;
+    background: linear-gradient(transparent, #071425);
   }
   .project-row .scene-window::after {
-    background: linear-gradient(transparent 32%, #071425ac 46%, transparent 65%);
+    inset-block: 32% 35%;
+    background: linear-gradient(transparent, #071425ac 42.42%, transparent);
   }
   #experience .section-background, #about .section-background {
     --shade: linear-gradient(180deg, #06101d30 12%, #06101d66 35%, #06101dcd 64%, #06101db5);
+  }
+  /* A single gradient follows the same stops as the two overlapping
+     desktop shades, avoiding a second full-height blend on mobile. */
+  #experience .scene-window::after {
+    background: linear-gradient(#08111ea8, #07101e72 12%, #06101d4b 23%, #06101d66 35%,
+      #06101dcd 64%, #06101dc6 74%, #07111ce7);
   }
   #contact .section-background {
     --shade: linear-gradient(180deg, #06101d99 10%, #06101db8 37%, #06101d33 75%);

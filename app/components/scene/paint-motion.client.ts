@@ -1,7 +1,7 @@
 import type { Artwork } from './section-background';
 import type { Painter } from './illustration';
 import { bridgeTrain, trackingTrain } from './paint-trains';
-import { messengers, prepareBook, storybook } from './paint-fables';
+import { isBookOpen, messengers, prepareBook, storybook } from './paint-fables';
 import { canPrefetch } from './scene-motion';
 import { isChangingSection } from './section-motion';
 import { airship, garden, lake, lighthouse, observatory, switchboard } from './paint-landscapes';
@@ -18,14 +18,14 @@ type Scene = {
 const scenes: Record<Artwork, Scene> = {
   'hanoi-twilight': { draw: lake, bounds: [0, 544, 1672, 673] },
   'project-hangar': { draw: airship, bounds: [536, 12, 1510, 418], plate: true },
-  'career-viaduct': { draw: bridgeTrain, bounds: [0, 178, 726, 462], plate: true, cels: 'train' },
+  'career-viaduct': { draw: bridgeTrain, bounds: [0, 238, 677, 451], plate: true, cels: 'train' },
   'skill-orbit': { draw: observatory, bounds: [528, 0, 1672, 485] },
   'about-garden': { draw: garden, bounds: [0, 166, 1050, 849] },
   'contact-beacon': { draw: lighthouse, bounds: [332, 0, 1672, 789] },
   'crm-station': { draw: switchboard, bounds: [0, 243, 981, 891] },
-  'atelier-book': { draw: storybook, bounds: [788, 0, 1590, 710], plate: true },
-  'chat-flight': { draw: messengers, bounds: [50, 82, 825, 618], plate: true, cels: 'courier' },
-  'camera-arcade': { draw: trackingTrain, bounds: [874, 340, 1600, 941], plate: true, cels: 'train' },
+  'atelier-book': { draw: storybook, bounds: [822, 0, 1548, 688], plate: true },
+  'chat-flight': { draw: messengers, bounds: [142, 154, 766, 590], plate: true, cels: 'courier' },
+  'camera-arcade': { draw: trackingTrain, bounds: [906, 415, 1510, 941], plate: true, cels: 'train' },
   'crm-archive': { draw: archive, bounds: [308, 0, 1672, 674] },
   'atelier-canopy': { draw: greenhouse, bounds: [0, 0, 1672, 941] },
   'chat-relay': { draw: relay, bounds: [0, 0, 1672, 324] },
@@ -81,27 +81,31 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
   const overlay = document.createElement('span');
   overlay.className = 'painting-motion';
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
+  const small = matchMedia('(pointer: coarse), (max-width: 48rem)').matches;
+  const flatten = small && !!scene.plate && name !== 'project-hangar';
+  const compositeBook = flatten && name === 'atelier-book';
+  const context = canvas.getContext('2d', { alpha: !flatten });
   if (!context) return;
   const ctx = context;
-  const small = matchMedia('(pointer: coarse), (max-width: 48rem)').matches;
+  const original = frame.querySelector('picture img') as HTMLImageElement;
 
   // Keep the original illustration visible until every layer has decoded.
   const [plate, cels] = await layers(name, small);
+  if (compositeBook) await original.decode();
   if (signal.aborted) return;
   const assets = { plate, cels };
   if (plate) {
     plate.removeAttribute('style');
-    overlay.append(plate);
+    if (!compositeBook) overlay.append(plate);
   }
   overlay.append(canvas);
   frame.append(overlay);
 
   const limited = (navigator.hardwareConcurrency || 4) <= 4;
   const budget = limited ? 260000 : small ? 420000 : 950000;
-  const baseDensity = small ? (scene.cels === 'train' ? 1 : 1.25) : 1.6;
+  const baseDensity = small ? (scene.cels === 'train' || compositeBook ? 1 : 1.25) : 1.6;
   let densityLimit = baseDensity;
-  let fps = limited ? 24 : 30;
+  let fps = limited ? 24 : 60;
   let nextFrame = 0;
   let nextPaint = performance.now();
   let last = nextPaint;
@@ -112,12 +116,18 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
   let stable = 0;
   let slow = 0;
   let nextResize = last + 2400;
+  let backdrop: HTMLCanvasElement | undefined;
+  let bookOpen: HTMLCanvasElement | undefined;
+  let lastSize = '';
 
   function resize() {
     const width = frame.clientWidth;
     const height = frame.clientHeight;
+    const size = `${width}:${height}:${densityLimit}:${devicePixelRatio}`;
+    if (size === lastSize) return;
+    lastSize = size;
     const scale = Math.max(width / 1672, height / 941);
-    const [fx, fy] = getComputedStyle(frame.querySelector('img')!).objectPosition.split(' ').map(parseFloat);
+    const [fx, fy] = getComputedStyle(original).objectPosition.split(' ').map(parseFloat);
     const originX = ((width - scale * 1672) * fx) / 100;
     const originY = ((height - scale * 941) * fy) / 100;
     const [x0, y0, x1, y1] = scene.bounds;
@@ -127,7 +137,11 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
     const h = Math.ceil(Math.min(height, originY + y1 * scale)) - top;
     drawable = w > 0 && h > 0;
     canvas.hidden = !drawable;
-    if (!drawable) return;
+    if (!drawable) {
+      frame.style.removeProperty('--static-crop');
+      plate?.style.removeProperty('clip-path');
+      return;
+    }
     const density = Math.min(devicePixelRatio, densityLimit, Math.sqrt(budget / (w * h)));
     const pixelWidth = Math.ceil(w * density);
     const pixelHeight = Math.ceil(h * density);
@@ -140,11 +154,41 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
       height: h + 'px',
     });
     ctx.setTransform(scale * density, 0, 0, scale * density, (originX - left) * density, (originY - top) * density);
+    if (flatten && plate) {
+      // Rasterize the visible crop once. WebKit can copy it at 1:1 instead
+      // of scaling and blending the images below every moving pixel.
+      const crop = (image: HTMLImageElement) => {
+        const layer = document.createElement('canvas');
+        layer.width = pixelWidth;
+        layer.height = pixelHeight;
+        const brush = layer.getContext('2d', { alpha: false });
+        if (!brush) throw new Error('Canvas unavailable');
+        brush.setTransform(ctx.getTransform());
+        brush.drawImage(image, 0, 0, 1672, 941);
+        return layer;
+      };
+      backdrop = crop(plate);
+      if (compositeBook) bookOpen = crop(original);
+      // Exclude the opaque canvas footprint from the static image layer.
+      // This avoids paying to rescale the same part of the image twice.
+      const right = left + w;
+      const bottom = top + h;
+      const outside = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+        ${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`;
+      if (compositeBook) frame.style.setProperty('--static-crop', outside);
+      else plate.style.clipPath = outside;
+    }
   }
 
   function paint() {
     if (!drawable) return;
     ctx.clearRect(0, 0, 1672, 941);
+    if (backdrop) {
+      ctx.save();
+      ctx.resetTransform();
+      ctx.drawImage(bookOpen && isBookOpen(elapsed) ? bookOpen : backdrop, 0, 0);
+      ctx.restore();
+    }
     ctx.save();
     scene.draw(ctx, elapsed, assets);
     ctx.restore();
@@ -164,17 +208,17 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
     if (duration >= 600) {
       const hz = samples * 1000 / duration;
       stable = hz >= 52 ? stable + 1 : 0;
-      slow = hz < 26 ? slow + 1 : 0;
+      slow = hz < 30 ? slow + 1 : 0;
       const previous = densityLimit;
       if (slow >= 3 && now >= nextResize) {
         fps = 24;
         densityLimit = Math.max(.85, densityLimit - .2);
         slow = 0;
-      } else if (hz < 48) {
-        fps = limited || (fps === 24 && hz < 30) ? 24 : 30;
-      } else if (stable >= 1) {
-        if (!limited) fps = 60;
-        if (stable >= 4 && now >= nextResize) densityLimit = Math.min(baseDensity, densityLimit + .1);
+      } else if (!limited && hz >= 35) {
+        fps = 60;
+      }
+      if (stable >= 4 && now >= nextResize) {
+        densityLimit = Math.min(baseDensity, densityLimit + .1);
       }
       if (previous !== densityLimit) {
         resize();
@@ -194,21 +238,33 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
     }
   }
 
-  const observer = new ResizeObserver(resize);
+  function stop() {
+    cancelAnimationFrame(nextFrame);
+    window.clearTimeout(warmup);
+    observer.disconnect();
+    overlay.remove();
+    frame.style.removeProperty('--static-crop');
+    delete frame.dataset.plateReady;
+  }
+
+  const observer = new ResizeObserver(() => {
+    try {
+      resize();
+    } catch {
+      // Fall back to the full illustration if rotation exceeds the canvas memory limit.
+      stop();
+    }
+  });
   const warmup = window.setTimeout(() => warmNext(frame, small, signal), 800);
-  signal.addEventListener(
-    'abort',
-    () => {
-      cancelAnimationFrame(nextFrame);
-      window.clearTimeout(warmup);
-      observer.disconnect();
-      overlay.remove();
-    },
-    { once: true },
-  );
+  signal.addEventListener('abort', stop, { once: true });
   resize();
   paint();
   observer.observe(frame);
-  if (scene.plate) overlay.animate({ opacity: [0, 1] }, { duration: 230 });
+  if (scene.plate && !compositeBook) {
+    const fade = overlay.animate({ opacity: [0, 1] }, { duration: 230 });
+    fade.onfinish = () => {
+      if (overlay.isConnected && name !== 'atelier-book') frame.dataset.plateReady = '';
+    };
+  }
   nextFrame = requestAnimationFrame(tick);
 }

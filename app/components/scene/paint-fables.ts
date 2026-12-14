@@ -262,6 +262,11 @@ export function prepareBook(signal: AbortSignal) {
   batch();
 }
 
+export function isBookOpen(time: number) {
+  const beat = time % 13;
+  return beat > 1.53 && beat < 11.5;
+}
+
 export const storybook: Painter = (ctx, time, { plate }) => {
   if (!plate) return;
   const beat = time % 13;
@@ -270,7 +275,7 @@ export const storybook: Painter = (ctx, time, { plate }) => {
   // staircase during the reading pose, including all its hand-painted light.
   const reading = smooth((beat - 1.53) / 0.69) * smooth((11.5 - beat) / 0.63);
   // Reveal the stairs upwards only after the covers are fully open.
-  if (reading === 0) {
+  if (!isBookOpen(time)) {
     if (plate.style.opacity !== '1') plate.style.opacity = '1';
     const frame = getCover(Math.round(open * (coverCount - 1)));
     if (frame) ctx.drawImage(frame, 856, 164, 688, 504);
