@@ -9,7 +9,7 @@ const layers = [
   '#projects-heading',
   '#experience-heading',
   '#skills-heading', '.orbit-visual', '.orbit-index', '.skill-ribbon',
-  '#about-heading', '.credential',
+  '#about-heading',
   '#contact h2', '#contact .email', '#contact .socials', '#contact > div:last-child',
 ].join(', ');
 
@@ -25,26 +25,23 @@ function reveal(section: HTMLElement, direction: number) {
       { opacity: 1, transform: 'none' },
     ], {
       duration: compact ? 340 : visual ? 620 : 460,
-      delay: Math.min(index, 6) * (section.id === 'about' ? 140 : compact ? 28 : 48),
+      delay: Math.min(index, 6) * (compact ? 28 : 48),
       easing: 'cubic-bezier(.18,.8,.22,1)',
       fill: 'backwards',
     });
   });
 }
 
-// On short screens, queue each job only when it comes into view. Keep earlier
-// jobs visible until the whole timeline has left the viewport.
-function watchExperience(home: HTMLElement) {
-  const list = home.querySelector<HTMLElement>('.experience-list');
-  if (!list) return;
-  const jobs = Array.from(list.querySelectorAll<HTMLElement>('.experience-entry'));
+// Reveal visible milestones one by one, then reset on leaving the timeline.
+function watchTimeline(list: HTMLElement) {
+  const entries = Array.from(list.querySelectorAll<HTMLElement>(':scope > article'));
   const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const headingSpace = 32;
   let running: HTMLElement | undefined;
   const reset = () => {
     running = undefined;
     list.removeAttribute('data-playing');
-    jobs.forEach(job => job.removeAttribute('data-shown'));
+    entries.forEach(entry => entry.removeAttribute('data-shown'));
   };
 
   const update = () => {
@@ -54,9 +51,9 @@ function watchExperience(home: HTMLElement) {
       return;
     }
     if (running || isChangingSection()) return;
-    running = jobs.find(job => {
-      if (job.hasAttribute('data-shown')) return false;
-      const box = job.getBoundingClientRect();
+    running = entries.find(entry => {
+      if (entry.hasAttribute('data-shown')) return false;
+      const box = entry.getBoundingClientRect();
       return box.bottom > inset && box.top <= innerHeight - headingSpace;
     });
     if (!running) return;
@@ -64,7 +61,7 @@ function watchExperience(home: HTMLElement) {
     running.setAttribute('data-shown', '');
   };
   const advance = (event: AnimationEvent) => {
-    if (event.animationName !== 'show-job' || event.target !== running) return;
+    if (event.animationName !== 'show-milestone' || event.target !== running) return;
     running = undefined;
     update();
   };
@@ -72,7 +69,7 @@ function watchExperience(home: HTMLElement) {
   list.addEventListener('animationend', advance);
   const observer = new IntersectionObserver(update, { rootMargin: `-${inset}px 0px -${headingSpace}px` });
   observer.observe(list);
-  jobs.forEach(job => observer.observe(job));
+  entries.forEach(entry => observer.observe(entry));
   const unsubscribe = onSectionMotion(update);
   update();
   return () => {
@@ -136,7 +133,7 @@ function enableSectionScroll(home: HTMLElement) {
   }, { threshold: .2 });
   steps.forEach(step => observer.observe(step));
   home.dataset.sectionScroll = 'true';
-  const stopExperience = watchExperience(home);
+  const stopTimelines = Array.from(home.querySelectorAll<HTMLElement>('.profile-timeline'), watchTimeline);
 
   function unlock() {
     window.clearTimeout(settledTimer);
@@ -227,7 +224,7 @@ function enableSectionScroll(home: HTMLElement) {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('scrollend', onEnd);
   return () => {
-    stopExperience?.();
+    stopTimelines.forEach(stop => stop());
     unlock();
     geometry.disconnect();
     window.removeEventListener('resize', invalidate);

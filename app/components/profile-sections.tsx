@@ -50,7 +50,7 @@ export function ExperienceSection({ locale }: { locale: Locale }) {
     <section id="experience" className="content-section" tabIndex={-1} aria-labelledby="experience-heading">
       <h2 id="experience-heading">{t.experience}</h2>
       <SectionBackground scene="experience" />
-      <div className="experience-list">
+      <div className="experience-list profile-timeline">
         <span className="career-line" aria-hidden="true" />
         {experience.map((job) => {
           const Icon = milestoneIcons[job.id];
@@ -169,10 +169,11 @@ export function AboutSection({ locale }: { locale: Locale }) {
   return (
     <section id="about" className="content-section" tabIndex={-1} aria-labelledby="about-heading">
       <SectionBackground scene="about" />
-      <div className="education">
-        <h2 id="about-heading">{t.about}</h2>
-        <div className="credential">
-          <GraduationCap size={32} weight="duotone" aria-hidden="true" />
+      <h2 id="about-heading">{t.about}</h2>
+      <div className="education profile-timeline">
+        <span className="career-line" aria-hidden="true" />
+        <article className="credential">
+          <span className="career-marker" aria-hidden="true"><GraduationCap size={24} weight="duotone" /></span>
           <div>
             <div className="credential-meta">
               <span>{vi ? 'Bằng cấp' : 'Degree'}</span>
@@ -181,9 +182,9 @@ export function AboutSection({ locale }: { locale: Locale }) {
             <h3>{t.degree}</h3>
             <p>{t.university}</p>
           </div>
-        </div>
-        <div className="credential">
-          <Certificate size={32} weight="duotone" aria-hidden="true" />
+        </article>
+        <article className="credential">
+          <span className="career-marker" aria-hidden="true"><Certificate size={24} weight="duotone" /></span>
           <div>
             <div className="credential-meta">
               <span>{vi ? 'Chứng chỉ' : 'Certificate'}</span>
@@ -192,15 +193,18 @@ export function AboutSection({ locale }: { locale: Locale }) {
             <h3>AI in Practice</h3>
             <p>Vingroup</p>
           </div>
-        </div>
-        <div className="credential">
-          <Translate size={32} weight="duotone" aria-hidden="true" />
+        </article>
+        <article className="credential">
+          <span className="career-marker" aria-hidden="true"><Translate size={24} weight="duotone" /></span>
           <div>
             <div className="credential-meta">{vi ? 'Ngoại ngữ' : 'Language'}</div>
-            <h3>{vi ? 'Tiếng Anh · Trung cấp' : 'English · Intermediate'}</h3>
+            <h3>
+              {vi ? 'Tiếng Anh' : 'English'}
+              <span className="language-level">{vi ? 'Trung cấp' : 'Intermediate'}</span>
+            </h3>
             <p>{vi ? 'Đọc và viết tài liệu kỹ thuật' : 'Reading and writing technical documentation'}</p>
           </div>
-        </div>
+        </article>
       </div>
     </section>
   );
