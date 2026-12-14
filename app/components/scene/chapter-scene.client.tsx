@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { RoundedMesh } from './rounded-mesh.client';
 import { isChangingSection, onSectionMotion } from './section-motion';
 import {
-  DoubleSide, MathUtils, Shape, SRGBColorSpace, TextureLoader, Vector3,
-  type Group, type Texture,
+  DoubleSide, MathUtils, Shape, Vector3,
+  type Group,
 } from 'three';
-import { portfolioProjects } from '../../lib/project-content';
-import { projectCovers } from '../project-art';
 import type { ChapterKind } from './chapter-stage';
 
 type SceneProps = {
@@ -20,13 +18,11 @@ type SceneProps = {
 };
 
 const tones = {
-  projects: ['#80bcff', '#266989'],
   experience: ['#7ce3d2', '#217187'],
   about: ['#ffd5a7', '#284d74'],
   contact: ['#b9c7ff', '#315b95'],
 } as const;
 
-const projectScreens = portfolioProjects.map(project => projectCovers[project.slug].src);
 const camAim = new Vector3(0, .28, 0);
 const shadowVertex = `
   varying vec2 vShadow;
@@ -81,53 +77,6 @@ function Turntable({ target, children }: { target: number; children: ReactNode }
 function pick(event: ThreeEvent<MouseEvent>, callback: ((index: number) => void) | undefined, index: number) {
   event.stopPropagation();
   if (event.delta < 8) callback?.(index);
-}
-
-function GalleryScreen({ screen, index, active, onSelect }: {
-  screen: Texture;
-  index: number;
-  active: boolean;
-  onSelect?: (index: number) => void;
-}) {
-  const panel = useRef<Group>(null);
-  const turn = index * Math.PI / 2;
-  useFrame(({ invalidate }, delta) => {
-    const group = panel.current;
-    if (!group) return;
-    const height = active ? .65 : .21;
-    const scale = active ? 1.1 : .91;
-    if (Math.abs(group.position.y - height) + Math.abs(group.scale.x - scale) > .002) {
-      group.position.y = MathUtils.damp(group.position.y, height, 8, delta);
-      group.scale.setScalar(MathUtils.damp(group.scale.x, scale, 9, delta));
-      invalidate();
-    }
-  });
-  return (
-    <group ref={panel} position={[Math.sin(turn) * 1.48, .21, Math.cos(turn) * 1.48]} rotation={[0, turn, 0]}
-      onClick={event => pick(event, onSelect, index)}>
-      <LitBox size={[2.25, 1.41, .12]} color={active ? '#487ea9' : '#243e58'} />
-      <mesh position={[0, .02, .068]}>
-        <planeGeometry args={[2.09, 1.24]} />
-        <meshBasicMaterial map={screen} map-colorSpace={SRGBColorSpace} side={DoubleSide}
-          color={active ? '#ffffff' : '#76929f'} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, -.646, .075]}>
-        <boxGeometry args={[active ? 1.1 : .43, .012, .004]} />
-        <meshBasicMaterial color="#86dcff" />
-      </mesh>
-    </group>
-  );
-}
-
-function Projects({ selected = 0, onSelect }: Pick<SceneProps, 'selected' | 'onSelect'>) {
-  const textures = useLoader(TextureLoader, projectScreens);
-  return (
-    <Turntable target={-selected * Math.PI / 2}>
-      {textures.map((screen, index) => (
-        <GalleryScreen key={projectScreens[index]} screen={screen} index={index} active={selected === index} onSelect={onSelect} />
-      ))}
-    </Turntable>
-  );
 }
 
 function Experience({ selected = 0, onSelect }: Pick<SceneProps, 'selected' | 'onSelect'>) {
@@ -275,9 +224,7 @@ function CameraTrack({ kind, selected, compact, onReady, onUnavailable }: SceneP
     if (Math.abs(t - target.current) > .001) invalidate();
     const sweep = (t - .5) * (compact ? .42 : 1.16);
     const zoom = Math.sin(t * Math.PI) * 1.65;
-    const radius = kind === 'projects' ? (compact ? 8.5 : 7.4)
-      : kind === 'about' || kind === 'experience' ? 7.6
-      : 6.65;
+    const radius = kind === 'contact' ? 6.65 : 7.6;
     const close = kind === 'contact' && selected ? .35 : 0;
     camera.position.set(Math.sin(sweep) * 3.8, 2.45 - t * 1.57, radius - zoom - close);
     camera.lookAt(camAim);
@@ -300,7 +247,6 @@ export default function ChapterScene({ kind, selected, compact, onSelect, onRead
       <pointLight position={[3,2,-3]} color={fill} intensity={16} distance={12} />
       <directionalLight position={[3,3,1]} intensity={1.65} color="#ffe1c4" />
       <GroundShadow />
-      {kind === 'projects' && <Projects selected={selected} onSelect={onSelect} />}
       {kind === 'experience' && <Experience selected={selected} onSelect={onSelect} />}
       {kind === 'about' && <About selected={selected} onSelect={onSelect} />}
       {kind === 'contact' && <Envelope selected={selected} onSelect={onSelect} />}

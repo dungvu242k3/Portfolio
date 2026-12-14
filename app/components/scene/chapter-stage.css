@@ -23,17 +23,6 @@
   pointer-events: none;
 }
 .chapter-stage:has(.chapter-canvas[data-ready=true]) .chapter-fallback { opacity: 0; }
-.chapter-fallback .chapter-fallback-cover {
-  width: min(57%, 26rem);
-  aspect-ratio: 1.62;
-  object-fit: cover;
-  object-position: center 24%;
-  border-radius: .6rem;
-  border: 1px solid #b4daf180;
-  outline: .2rem solid #243951c7;
-  box-shadow: 0 16px 38px #03080cc2;
-  transform: perspective(550px) rotateY(-12deg) rotateX(5deg);
-}
 .letter {
   position: relative;
   width: min(39%, 12rem);
@@ -71,19 +60,6 @@
   .letter::after { transition: transform .3s ease; }
   .letter span { transition: translate .3s ease .12s; }
 }
-.chapter-projects {
-  display: grid;
-  grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1rem, 3vw, 2.7rem);
-  margin-top: clamp(1.2rem, 3vw, 2.1rem);
-}
-.chapter-projects .chapter-stage { aspect-ratio: 1.78; }
-.chapter-project-controls {
-  display: grid;
-  gap: .5rem;
-}
-.chapter-project-controls button,
 .chapter-action {
   display: flex;
   align-items: center;
@@ -100,12 +76,8 @@
   color: var(--ink);
   cursor: pointer;
 }
-.chapter-project-controls button[aria-pressed=true] { border-color: #8dbee8; background: #234360; color: #e1f5ff; }
-.chapter-project-controls button:hover,
 .chapter-action:hover { background: var(--blue-field); }
-.chapter-project-controls button:focus-visible,
 .chapter-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.chapter-current-project { margin-top: .4rem; }
 .chapter-profile { margin-top: 1rem; }
 .chapter-links { display: flex; flex-wrap: wrap; margin-top: .5rem; column-gap: .8rem; }
 .chapter-links a { min-height: 44px; display: flex; align-items: center; font-size: .83rem; color: var(--accent); }
@@ -120,9 +92,7 @@
 .chapter-contact .email { font-size: clamp(1.1rem, 7.3cqi, 3.5rem); }
 .chapter-action { margin-top: .6rem; width: fit-content; }
 @media (max-width: 48rem) {
-  .chapter-projects, .chapter-contact { grid-template-columns: minmax(0, 1fr); }
-  .chapter-project-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .chapter-current-project { grid-column: 1 / -1; }
+  .chapter-contact { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .chapter-canvas, .chapter-fallback, .chapter-fallback span { transition: none; }

@@ -6,7 +6,7 @@ const nativeControls = 'textarea, select, input, [contenteditable="true"], [role
 const sections = '.hero, .projects-overview, .project-row, #experience, #skills, #about, #contact';
 const layers = [
   '.hero-intro > *', '.workstation-stage', '.hero-location',
-  '#projects-heading', '.chapter-projects .chapter-stage', '.chapter-project-controls > *',
+  '#projects-heading',
   '.project-row .scene-window', '.project-copy > *',
   '#experience > div:first-child', '.experience-entry',
   '#skills > div:first-child', '.orbit-visual', '.orbit-index', '.skill-board', '.skill-reference',

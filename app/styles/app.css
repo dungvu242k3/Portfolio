@@ -361,7 +361,6 @@ body:has(.home-page) { background: var(--page); }
     height: calc(var(--menu-space) + .5rem);
     background: linear-gradient(var(--page) 90%, transparent);
   }
-  .chapter-project-controls button { text-wrap: balance; }
   .hero-actions { column-gap: .65rem; }
   .split-section { grid-template-columns: minmax(0,1fr); }
   .home-page .project-list .project-row {

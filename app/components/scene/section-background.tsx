@@ -3,9 +3,9 @@ import type { ChapterKind } from './chapter-stage';
 import { Painting } from './painting';
 import './section-background.css';
 
-type Scene = ChapterKind | 'skills' | ProjectSlug | `${ProjectSlug}-detail`;
+type Scene = ChapterKind | 'projects' | 'skills' | ProjectSlug | `${ProjectSlug}-detail`;
 
-const artwork = {
+export const artwork = {
   projects: 'project-hangar',
   experience: 'career-viaduct',
   skills: 'skill-orbit',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowDown } from '@phosphor-icons/react/ArrowDown';
 import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight';
@@ -6,28 +6,41 @@ import { EnvelopeSimple } from '@phosphor-icons/react/EnvelopeSimple';
 import { copy, localizedPath, type Locale } from '../content/language';
 import { profile } from '../content/profile';
 import type { Project } from '../lib/content-types';
-import { projectCovers } from './project-art';
 import { ChapterStage } from './scene/chapter-stage';
-import { SectionBackground } from './scene/section-background';
+import { artwork, SectionBackground } from './scene/section-background';
+import './project-rail.css';
 
 export function ProjectShowcase({ projects, locale }: { projects: Project[]; locale: Locale }) {
-  const [active, setActive] = useState(0);
-  const current = projects[active];
-  const vi = locale === 'vi';
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = rail.current;
+    if (!node || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) node.dataset.reveal = 'waiting';
+      else if (entry.intersectionRatio >= .3) node.dataset.reveal = 'playing';
+    }, { threshold: [0, .3] });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="chapter-projects">
-      <ChapterStage kind="projects" selected={active} onSelect={setActive}
-        image={projectCovers[current.slug].src} />
-      <div className="chapter-project-controls" role="group" aria-label={vi ? 'Chọn dự án' : 'Choose a project'}>
-        {projects.map((project, index) => (
-          <button type="button" key={project.slug} aria-pressed={index === active} onClick={() => setActive(index)}>
-            {project.title}
-          </button>
+    <div className="project-rail" ref={rail}>
+      <span className="rail-line" aria-hidden="true" />
+      <ul aria-labelledby="projects-heading">
+        {projects.map(project => (
+          <li key={project.slug}>
+            <Link viewTransition to={localizedPath(locale, `/projects/${project.slug}`)}>
+              <span className="rail-art">
+                <img src={`/images/environments/${artwork[project.slug]}.compact.webp`}
+                  alt="" loading="lazy" decoding="async" fetchPriority="low" />
+              </span>
+              <span className="rail-caption">
+                <strong>{project.title}</strong>
+                <span>{project.category.split(' · ')[0]}</span>
+              </span>
+            </Link>
+          </li>
         ))}
-        <Link viewTransition className="text-action chapter-current-project" to={localizedPath(locale, `/projects/${current.slug}`)}>
-          {vi ? 'Mở dự án' : 'Open project'} · {current.title}<ArrowUpRight size={17} aria-hidden />
-        </Link>
-      </div>
+      </ul>
     </div>
   );
 }
