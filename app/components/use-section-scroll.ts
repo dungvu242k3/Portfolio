@@ -8,7 +8,7 @@ const layers = [
   '.hero-intro > *', '.workstation-stage', '.hero-location',
   '#projects-heading',
   '.project-row .scene-window', '.project-copy > *',
-  '#experience > div:first-child', '.experience-entry',
+  '#experience-heading',
   '#skills > div:first-child', '.orbit-visual', '.orbit-index', '.skill-board', '.skill-reference',
   '#about > div:first-child', '.about-content > div',
   '#contact h2', '#contact .email', '#contact .socials', '#contact > div:last-child',
@@ -16,6 +16,18 @@ const layers = [
 
 function reveal(section: HTMLElement, direction: number) {
   const compact = matchMedia('(pointer: coarse)').matches;
+  if (section.id === 'experience') {
+    section.querySelector('.career-line')?.animate([
+      { transform: 'scaleY(0)' }, { transform: 'scaleY(1)' },
+    ], { duration: 480, easing: 'ease-out' });
+    section.querySelectorAll('.experience-entry').forEach((entry, i) => {
+      const from = compact ? 12 : i % 2 ? 36 : -36;
+      entry.animate([
+        { opacity: 0, transform: `translateX(${from}px)` },
+        { opacity: 1, transform: 'translateX(0)' },
+      ], { duration: 340, delay: 55 + i * 95, easing: 'cubic-bezier(.18,.82,.24,1)', fill: 'backwards' });
+    });
+  }
   section.querySelectorAll<HTMLElement>(layers).forEach((element, index) => {
     const visual = element.matches('.chapter-stage, .orbit-visual, .workstation-stage');
     if (element.matches('.project-row .scene-window')) {

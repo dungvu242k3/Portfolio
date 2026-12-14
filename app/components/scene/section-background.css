@@ -112,14 +112,8 @@
     inset-block: 32% 35%;
     background: linear-gradient(transparent, #071425ac 42.42%, transparent);
   }
-  #experience .section-background, #about .section-background {
+  #about .section-background {
     --shade: linear-gradient(180deg, #06101d30 12%, #06101d66 35%, #06101dcd 64%, #06101db5);
-  }
-  /* A single gradient follows the same stops as the two overlapping
-     desktop shades, avoiding a second full-height blend on mobile. */
-  #experience .scene-window::after {
-    background: linear-gradient(#08111ea8, #07101e72 12%, #06101d4b 23%, #06101d66 35%,
-      #06101dcd 64%, #06101dc6 74%, #07111ce7);
   }
   #contact .section-background {
     --shade: linear-gradient(180deg, #06101d99 10%, #06101db8 37%, #06101d33 75%);

@@ -79,9 +79,6 @@
 .chapter-action:hover { background: var(--blue-field); }
 .chapter-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .chapter-profile { margin-top: 1rem; }
-.chapter-links { display: flex; flex-wrap: wrap; margin-top: .5rem; column-gap: .8rem; }
-.chapter-links a { min-height: 44px; display: flex; align-items: center; font-size: .83rem; color: var(--accent); }
-.chapter-links a:hover { text-decoration: underline; }
 .chapter-contact {
   display: grid;
   grid-template-columns: minmax(0,1.45fr) minmax(0,1fr);

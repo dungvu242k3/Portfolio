@@ -1,4 +1,7 @@
 import { ArrowRight } from '@phosphor-icons/react/ArrowRight';
+import { Headset } from '@phosphor-icons/react/Headset';
+import { Robot } from '@phosphor-icons/react/Robot';
+import { Scan } from '@phosphor-icons/react/Scan';
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { experience } from '../content/experience';
 import { copy, localizedPath, type Locale } from '../content/language';
@@ -16,6 +19,7 @@ import './profile-sections.css';
 const SkillsOrbit = lazy(() => import('./skills-orbit'));
 const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
 const experienceById = new Map(experience.map((job) => [job.id, job]));
+const milestoneIcons = { edmicro: Headset, vinsmartfuture: Robot, vccorp: Scan };
 const englishMonth = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 function formatMonth(value: string, locale: Locale) {
@@ -40,43 +44,29 @@ function ProjectLink({ slug, locale, preview = false }: { slug: ProjectSlug; loc
 export function ExperienceSection({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const vi = locale === 'vi';
-  const [milestone, setMilestone] = useState(0);
-  const selectMilestone = (index: number) => {
-    setMilestone(index);
-    const id = experience[index]?.id;
-    if (id) window.location.hash = id;
-  };
   return (
-    <section id="experience" className="content-section split-section" tabIndex={-1} aria-labelledby="experience-heading">
-      <div>
-        <h2 id="experience-heading">{t.experience}</h2>
-        <a className="text-action profile-link" href="#skills">{t.skills}<ArrowRight size={16} aria-hidden="true" /></a>
-        <div className="chapter-profile">
-          <ChapterStage kind="experience" selected={milestone} onSelect={selectMilestone} />
-          <div className="chapter-links">
-            {experience.map((job, index) => (
-              <a key={job.id} href={`#${job.id}`} onClick={() => setMilestone(index)}>{job.company}</a>
-            ))}
-          </div>
-        </div>
-      </div>
+    <section id="experience" className="content-section" tabIndex={-1} aria-labelledby="experience-heading">
+      <h2 id="experience-heading">{t.experience}</h2>
       <SectionBackground scene="experience" />
       <div className="experience-list">
+        <span className="career-line" aria-hidden="true" />
         {experience.map((job) => {
+          const Icon = milestoneIcons[job.id];
           const role = vi ? job.vi.role : job.role;
           const contributions = vi ? job.vi.contributions : job.contributions;
           return (
             <article key={job.id} id={job.id} className="experience-entry" tabIndex={-1}>
+              <span className="career-marker" aria-hidden="true"><Icon size={22} /></span>
+              <h3>{job.company}</h3>
               <p className="experience-period">
+                <span className="experience-role">{role}</span>
                 <time dateTime={job.start}>{formatMonth(job.start, locale)}</time>
                 {' – '}
                 {job.end === 'Present' ? formatMonth(job.end, locale) : (
                   <time dateTime={job.end}>{formatMonth(job.end, locale)}</time>
                 )}
               </p>
-              <h3>{job.company}</h3>
-              <p className="experience-role">{role}</p>
-              <ul>{contributions.map((item) => <li key={item}>{item}</li>)}</ul>
+              <p className="experience-summary">{contributions.join(' ')}</p>
               {'projects' in job && (
                 <div className="experience-project-links">
                   {job.projects.map((slug) => <ProjectLink key={slug} slug={slug} locale={locale} />)}

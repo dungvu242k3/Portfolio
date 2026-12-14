@@ -14,7 +14,7 @@ export const copy = {
       },
       {
         company: 'At Vinsmartfuture',
-        description: 'I built RAG pipelines and LLM agents, fine-tuned models in PyTorch, and proposed changes to Qdrant to improve retrieval speed and accuracy.',
+        description: 'I built a RAG chatbot and AI agents for document search, fine-tuned models in PyTorch and evaluated search quality in Qdrant.',
       },
       {
         company: 'At Vccorp',
@@ -51,7 +51,7 @@ export const copy = {
       },
       {
         company: 'Tại Vinsmartfuture',
-        description: 'tôi xây pipeline RAG và tác nhân LLM, tinh chỉnh mô hình bằng PyTorch và đề xuất tối ưu Qdrant để truy xuất thông tin nhanh và chính xác hơn.',
+        description: 'tôi xây chatbot hỏi đáp trên tài liệu bằng RAG, phát triển AI agent tra cứu thông tin, tinh chỉnh mô hình bằng PyTorch và đánh giá chất lượng tìm kiếm trên Qdrant.',
       },
       {
         company: 'Tại Vccorp',

@@ -130,22 +130,8 @@
   .home-page .hero-copy .hero-summary { line-height: 1.48; }
   .home-page #skills .skills-orbit { margin-block: clamp(1rem, 3svh, 2rem); }
   .home-page #skills .orbit-stage { height: clamp(17rem, 48svh, 26rem); }
-  .home-page #experience .experience-entry { padding-block: .75rem; line-height: 1.42; }
-  .home-page #experience .experience-entry::before { top: 1rem; }
-  .home-page #experience .experience-entry::after { top: 2.2rem; bottom: -.45rem; }
-  .home-page #experience .experience-entry ul { margin-block: .4rem 0; }
-  .home-page #experience .experience-entry li + li { margin-top: .2rem; }
-  .home-page #experience .experience-project-links { margin-top: 0; }
   @media (max-height: 52rem) {
     .home-page #skills, .home-page #experience { padding-block: 1rem; }
-    .home-page #experience .experience-entry {
-      padding-block: .45rem;
-      font-size: .9375rem;
-      line-height: 1.38;
-    }
-    .home-page #experience .experience-entry::before { top: .76rem; }
-    .home-page #experience .experience-entry::after { top: 1.9rem; bottom: -.2rem; }
-    .home-page #experience .profile-link { min-height: 36px; }
     .home-page #skills .skills-intro { max-width: none; }
     .home-page #skills .skills-orbit { margin-block: 1rem .3rem; }
     .home-page #skills .skill-reference { margin-top: .3rem; }

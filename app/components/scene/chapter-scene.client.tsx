@@ -18,7 +18,6 @@ type SceneProps = {
 };
 
 const tones = {
-  experience: ['#7ce3d2', '#217187'],
   about: ['#ffd5a7', '#284d74'],
   contact: ['#b9c7ff', '#315b95'],
 } as const;
@@ -77,33 +76,6 @@ function Turntable({ target, children }: { target: number; children: ReactNode }
 function pick(event: ThreeEvent<MouseEvent>, callback: ((index: number) => void) | undefined, index: number) {
   event.stopPropagation();
   if (event.delta < 8) callback?.(index);
-}
-
-function Experience({ selected = 0, onSelect }: Pick<SceneProps, 'selected' | 'onSelect'>) {
-  return (
-    <Turntable target={-.64 - selected * 1.28}>
-      {['#9ff1d8','#a6d4ff','#a5b2f6'].map((color, index) => {
-        const theta = index * 2.12;
-        const active = index === selected;
-        return <group key={color} position={[Math.sin(theta) * 1.52, .42 * index - .4, Math.cos(theta) * 1.4]}
-          rotation={[0, theta, -.12 + index * .13]} onClick={event => pick(event, onSelect, index)}>
-          <LitBox size={[1.35, active ? .88 : .52, 1.1]} color={active ? '#2f7584' : '#273e58'} />
-          <mesh position={[0, active ? .454 : .278, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[.3, .335, 40]} />
-            <meshBasicMaterial color={color} side={DoubleSide} />
-          </mesh>
-          <mesh position={[0,0,.555]}>
-            <planeGeometry args={[.92,.045]} />
-            <meshBasicMaterial color={color} />
-          </mesh>
-        </group>;
-      })}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0,-.72,0]}>
-        <torusGeometry args={[1.51,.018,8,64]} />
-        <meshBasicMaterial color="#59b1d1" />
-      </mesh>
-    </Turntable>
-  );
 }
 
 function About({ selected = 0, onSelect }: Pick<SceneProps, 'selected' | 'onSelect'>) {
@@ -247,7 +219,6 @@ export default function ChapterScene({ kind, selected, compact, onSelect, onRead
       <pointLight position={[3,2,-3]} color={fill} intensity={16} distance={12} />
       <directionalLight position={[3,3,1]} intensity={1.65} color="#ffe1c4" />
       <GroundShadow />
-      {kind === 'experience' && <Experience selected={selected} onSelect={onSelect} />}
       {kind === 'about' && <About selected={selected} onSelect={onSelect} />}
       {kind === 'contact' && <Envelope selected={selected} onSelect={onSelect} />}
       <CameraTrack {...{ kind, selected, compact, onReady, onUnavailable }} />
