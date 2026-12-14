@@ -74,7 +74,13 @@ export function validateContent(
     for (const { label, url } of project.links) {
       if (!label.trim() || !httpsUrl(url)) errors.push(`${project.slug}: use a named HTTPS link.`);
     }
-    if (!project.evidence.length) pending.push(`${project.slug}: add evidence for release.`);
+    if (project.slug === 'customer-support-crm') {
+      if (project.links.length || project.evidence.length) {
+        errors.push('The internal CRM must not expose project links or attachments.');
+      }
+    } else if (!project.evidence.length) {
+      pending.push(`${project.slug}: add evidence for release.`);
+    }
     for (const item of project.evidence) {
       if (!evidenceKinds.includes(item.kind) || !item.label.trim() || !item.provenance.trim()) {
         errors.push(`${project.slug}: evidence needs a kind, label and source.`);

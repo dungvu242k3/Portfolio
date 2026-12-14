@@ -48,13 +48,15 @@ export default function ProjectPage() {
             <ul className="project-stack" aria-label={t.stackLabel}>
               {project.stack.map(technology => <li key={technology}>{technology}</li>)}
             </ul>
-            <div className="case-actions">
-              {actions.map(link => (
-                <a key={link.url} className="text-action" href={link.url} target="_blank" rel="noopener noreferrer">
-                  {link.label}<ExternalArrow />
-                </a>
-              ))}
-            </div>
+            {actions.length > 0 && (
+              <div className="case-actions">
+                {actions.map(link => (
+                  <a key={link.url} className="text-action" href={link.url} target="_blank" rel="noopener noreferrer">
+                    {link.label}<ExternalArrow />
+                  </a>
+                ))}
+              </div>
+            )}
           </header>
           <div id="evidence">
             <ProjectArt slug={project.slug} locale={locale} priority fullImage={preview?.asset} />

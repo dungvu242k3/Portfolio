@@ -72,13 +72,13 @@ type ProjectTranslation = {
 export const vietnameseProjects: Record<ProjectSlug, ProjectTranslation> = {
   'customer-support-crm': {
     title: 'CRM chăm sóc khách hàng', category: 'Công cụ nội bộ · Edmicro',
-    summary: "CRM của Edmicro đặt hồ sơ khách hàng, ticket và email cạnh nhau để nhân viên có thể tiếp nhận và bàn giao yêu cầu mà vẫn nắm được lịch sử trao đổi.",
+    summary: 'CRM là công cụ nội bộ trong trang quản trị Trường Học Số của Edmicro. Đội chăm sóc khách hàng dùng CRM để tra cứu hồ sơ, xử lý yêu cầu và theo dõi lịch gọi lại từ cùng một hộp thư.',
     features: [
-      { title: "Tra cứu hồ sơ", description: "Khi mở một ticket, nhân viên có thể xem thông tin liên hệ và đọc lại những lần trao đổi trước với khách hàng." },
-      { title: "Phân công xử lý", description: "Người phụ trách được gán trực tiếp trên ticket. Mỗi lần chuyển trạng thái, nhân viên có thể thêm ghi chú và tệp đính kèm cho người tiếp nhận." },
-      { title: "Phản hồi khách hàng", description: "Nhân viên đọc chuỗi email và trả lời ngay trong ticket. Với yêu cầu cần gọi lại, họ có thể đặt lịch từ màn hình hội thoại." },
+      { title: 'Hồ sơ và hội thoại', description: 'Khi mở hội thoại, nhân viên xem được thông tin liên hệ, nhãn, ghi chú và lịch sử trao đổi của khách hàng.' },
+      { title: 'Xử lý ticket', description: 'Nhân viên phân công người phụ trách, cập nhật trạng thái, đính kèm tài liệu và trả lời email ngay trong ticket.' },
+      { title: 'Hẹn gọi lại', description: 'Từ cuộc trò chuyện, nhân viên chọn ngày giờ, giao người gọi lại, đặt lời nhắc và ghi nội dung cần trao đổi.' },
     ],
-    evidence: ['Trang Trường Học Số'],
+    evidence: [],
   },
   'cf-chat': {
     title: 'CF Chat', category: 'Hộp thư nội bộ · Edmicro',
