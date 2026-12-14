@@ -18,7 +18,6 @@ const icons = { projects: SquaresFour, experience: Briefcase, skills: Graph, con
 export function SiteMenu() {
   const { pathname, hash } = useLocation();
   const [section, setSection] = useState('');
-  const [anchor, setAnchor] = useState('');
   const [atTop, setAtTop] = useState(true);
   const active = pathname.includes('/projects/') ? 'projects' : section;
   function selectDestination(event: MouseEvent<HTMLAnchorElement>) {
@@ -27,21 +26,17 @@ export function SiteMenu() {
     // immediately, even on a slow frame or a repeated click on the same URL.
     const destination = event.currentTarget.hash;
     setSection(destination.slice(1));
-    setAnchor(destination);
   }
   useEffect(() => {
     const targets = Array.from(document.querySelectorAll<HTMLElement>(
-      '.home-page :is(#projects, .project-row, #experience, #skills, #about, #contact)'
+      '.home-page :is(#projects, #experience, #skills, #about, #contact)'
     )).reverse();
     if (!targets.length) return;
     function update() {
       setAtTop(window.scrollY < 12);
       const current = targets.find(el => el.getBoundingClientRect().top <= innerHeight * .36);
       const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      // Each project has a language-independent anchor within the Projects section.
-      const target = bottom ? document.getElementById('contact') : current;
-      setSection(target?.closest('section, footer')?.id ?? '');
-      setAnchor(target ? '#' + target.id : '');
+      setSection(bottom ? 'contact' : current?.id ?? '');
     }
     update();
     const resize = window.ResizeObserver && new ResizeObserver(update);
@@ -62,7 +57,7 @@ export function SiteMenu() {
   const home = localizedPath(locale);
   const atHome = localizedPath(locale, pathname) === home;
   const activeIndex = sections.findIndex(item => item === active) + 1;
-  const localeHash = atHome ? anchor : hash;
+  const localeHash = atHome ? (section ? '#' + section : '') : hash;
 
   const homeLabel = locale === 'vi' ? 'Trang chủ' : 'Home';
   const languageLabel = other === 'vi' ? 'Tiếng Việt' : 'English';

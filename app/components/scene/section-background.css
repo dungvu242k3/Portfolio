@@ -1,5 +1,5 @@
 .home-page { overflow-x: clip; }
-.home-page :is(.projects-overview, .project-row, #experience, #skills, #about, #contact),
+.home-page :is(.projects-overview, #experience, #skills, #about, #contact),
 .detail-page {
   position: relative;
   isolation: isolate;
@@ -59,12 +59,6 @@
   background: linear-gradient(180deg, #08111e94, transparent 23%, transparent 74%, #08111ead), var(--shade);
 }
 
-.project-row .section-background {
-  --shade: linear-gradient(90deg, transparent 35%, #06101d99 62%, #06101d33);
-}
-.section-background:is([data-environment=cognitive-atelier], [data-environment=multi-camera-tracking]) {
-  --shade: linear-gradient(90deg, #06101d33, #06101d99 38%, transparent 65%);
-}
 #contact .section-background {
   --shade: linear-gradient(90deg, #06101daa, #06101dc9 34%, #06101d49 67%, #06101d1a);
 }
@@ -90,37 +84,12 @@
   .projects-overview .section-background {
     --shade: linear-gradient(180deg, #06101d59, #06101d21 50%, #06101da6 78%);
   }
-  .project-row .scene-window {
-    background: linear-gradient(#082041, #071425 55%, #07111e);
-  }
-  .project-row .painting img {
-    object-position: var(--focus-x, 0%) 44%;
-  }
-  .project-row .painting {
-    height: 53%;
-  }
-  .section-background[data-environment=multi-camera-tracking] .painting {
-    --fade-start: 81%;
-  }
-  .project-row .painting::after {
-    content: "";
-    position: absolute;
-    inset: var(--fade-start, 70%) 0 0;
-    background: linear-gradient(transparent, #071425);
-  }
-  .project-row .scene-window::after {
-    inset-block: 32% 35%;
-    background: linear-gradient(transparent, #071425ac 42.42%, transparent);
-  }
   #about .section-background {
     --shade: linear-gradient(180deg, #06101d30 12%, #06101d66 35%, #06101dcd 64%, #06101db5);
   }
   #contact .section-background {
     --shade: linear-gradient(180deg, #06101d99 10%, #06101db8 37%, #06101d33 75%);
   }
-}
-@media (min-width: 36rem) and (max-width: 48rem) {
-  .project-row .painting { height: 63%; }
 }
 
 @media (prefers-reduced-motion: no-preference) and (pointer: fine) {

@@ -63,9 +63,6 @@ export function validateContent(
     || projectSlugs.some((slug) => !slugs.has(slug))) {
     errors.push('Projects must contain each of the four agreed slugs exactly once.');
   }
-  if (projects.filter((project) => project.featured).length !== 3) {
-    errors.push('Exactly three projects must be featured.');
-  }
   for (const project of projects) {
     if (!project.summary.trim() || !project.features.length ||
         project.features.some(item => !item.title.trim() || !item.description.trim())) {

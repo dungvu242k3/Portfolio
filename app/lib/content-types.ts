@@ -52,7 +52,6 @@ export type Project = {
   category: string;
   year: string;
   tracks: readonly Track[];
-  featured: boolean;
   summary: string;
   stack: readonly string[];
   features: readonly { title: string; description: string }[];

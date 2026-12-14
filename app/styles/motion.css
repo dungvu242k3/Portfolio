@@ -49,15 +49,14 @@
   .hero-word { animation: hero-word-in .18s ease-out var(--word-delay) backwards; }
   .hero-summary { animation: settle .28s var(--ease) backwards; }
   .workstation-stage { animation: float-in .8s var(--ease) backwards; }
-  .site-menu a, .action, .text-action svg, .project-open svg, .project-row h3 a {
+  .site-menu a, .action, .text-action svg {
     transition: transform .28s var(--ease), color .25s, background .25s;
   }
   .action:hover { transform: translateY(-2px); }
   .action:active { transform: scale(.97); }
   .text-action:hover svg { transform: translateX(4px); }
-  .project-row:is(:hover,:focus-within) .project-open svg { transform: translate(4px,-4px); }
   @supports (animation-timeline: view()) {
-    .project-copy, .skill-group, .about-content {
+    .skill-group, .about-content {
       animation: settle linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
@@ -88,23 +87,20 @@
 
 @media (min-height: 320px) and (prefers-reduced-motion: no-preference) {
   .home-page { --stage-height: calc(100dvh - var(--menu-space) - .5rem); }
-  .home-page :is(.projects-overview, .project-row, #experience, #skills, #about, #contact) {
+  .home-page :is(.projects-overview, #experience, #skills, #about, #contact) {
     min-height: var(--stage-height);
     scroll-margin-top: 0;
     align-content: center;
     padding-block: clamp(1.5rem, 4svh, 3rem);
   }
   .projects-overview { display: grid; }
-  .home-page[data-section-scroll] :is(.project-copy, .about-content) {
+  .home-page[data-section-scroll] .about-content {
     animation: none;
   }
 }
 
 @media (max-width: 48rem) and (max-height: 48rem) and (prefers-reduced-motion: no-preference) {
-  .home-page .project-row, .home-page #about { padding-block: 1rem; gap: .9rem; }
-  .home-page .project-copy { gap: .5rem; font-size: .9375rem; line-height: 1.45; }
-  .home-page .project-stack li { padding: .15rem .52rem; }
-  .home-page .project-row h3 { font-size: clamp(1.65rem, 7.2vw, 2rem); }
+  .home-page #about { padding-block: 1rem; gap: .9rem; }
   .home-page #about .chapter-stage { aspect-ratio: 2.3; }
   .home-page #about .about-content { gap: 1rem; }
 }

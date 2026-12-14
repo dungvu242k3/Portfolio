@@ -3,11 +3,10 @@ import { isChangingSection, onSectionMotion, setChangingSection, touchesGlobe } 
 
 const sectionMotion = '(min-height: 320px) and (prefers-reduced-motion: no-preference)';
 const nativeControls = 'textarea, select, input, [contenteditable="true"], [role="dialog"]';
-const sections = '.hero, .projects-overview, .project-row, #experience, #skills, #about, #contact';
+const sections = '.hero, .projects-overview, #experience, #skills, #about, #contact';
 const layers = [
   '.hero-intro > *', '.workstation-stage', '.hero-location',
   '#projects-heading',
-  '.project-row .scene-window', '.project-copy > *',
   '#experience-heading',
   '#skills > div:first-child', '.orbit-visual', '.orbit-index', '.skill-board', '.skill-reference',
   '#about > div:first-child', '.about-content > div',
@@ -18,10 +17,6 @@ function reveal(section: HTMLElement, direction: number) {
   const compact = matchMedia('(pointer: coarse)').matches;
   section.querySelectorAll<HTMLElement>(layers).forEach((element, index) => {
     const visual = element.matches('.chapter-stage, .orbit-visual, .workstation-stage');
-    if (element.matches('.project-row .scene-window')) {
-      element.animate({ opacity: [.35, 1] }, { duration: 420, easing: 'ease-out' });
-      return;
-    }
     const start = visual && !compact
       ? `perspective(1100px) translateY(${direction * 54}px) rotateY(${direction * -9}deg) scale(.91)`
       : `translateY(${direction * 34}px)`;

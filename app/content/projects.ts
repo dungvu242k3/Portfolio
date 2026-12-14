@@ -4,7 +4,6 @@ export const projects: readonly Project[] = [
   {
     slug: 'customer-support-crm', title: 'Customer support CRM', category: 'Internal tools · Edmicro', year: '2026 — Present',
     tracks: ['Full Stack'],
-    featured: true,
     summary: 'An internal CRM in Edmicro’s Digital School admin portal. The customer support team can look up customer records, handle requests and schedule callbacks from a shared inbox.',
     stack: ['React', 'TypeScript', 'C#', '.NET', 'REST APIs', 'Mantine', 'Zustand'],
     features: [
@@ -17,7 +16,6 @@ export const projects: readonly Project[] = [
   },
   {
     slug: 'cf-chat', title: 'CF Chat', category: 'Internal inbox · Edmicro', year: '2026 — Present', tracks: ['Full Stack', 'AI'],
-    featured: true,
     summary: "CF Chat combines Zalo messages and questions from the exam support widget in one inbox. Staff can claim conversations, reply and hand them off to teammates.",
     stack: ["Next.js","SSE","Webhooks","Cloudflare Workers","Durable Objects","D1","R2"],
     features: [
@@ -37,7 +35,6 @@ export const projects: readonly Project[] = [
   },
   {
     slug: 'cognitive-atelier', title: 'Cognitive Atelier', category: 'AI learning platform', year: '2026 — Present', tracks: ['Full Stack', 'AI'],
-    featured: true,
     summary: "Cognitive Atelier turns study materials into a personal learning space. Learners can ask questions, follow citations back to the source and practice with flashcards or quizzes.",
     stack: ["React","Vite","FastAPI","Qdrant","MongoDB","SSE"],
     features: [
@@ -75,7 +72,6 @@ export const projects: readonly Project[] = [
   },
   {
     slug: 'multi-camera-tracking', title: 'Multi-camera tracking', category: 'Computer vision · Video search', year: '2026 — Present', tracks: ['AI', 'Full Stack'],
-    featured: false,
     summary: "The system searches multiple video feeds for possible appearances of the same person. A timeline lets viewers compare footage across cameras and review the route in sequence.",
     stack: ["DeepStream","Triton","TensorRT","YOLOv8","OSNet","Kafka","Qdrant","PostgreSQL","React","FastAPI","WebSocket"],
     features: [
