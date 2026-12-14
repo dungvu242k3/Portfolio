@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { setChangingSection, touchesGlobe } from './scene/section-motion';
+import { isChangingSection, onSectionMotion, setChangingSection, touchesGlobe } from './scene/section-motion';
 
 const sectionMotion = '(min-height: 320px) and (prefers-reduced-motion: no-preference)';
 const nativeControls = 'textarea, select, input, [contenteditable="true"], [role="dialog"]';
@@ -16,18 +16,6 @@ const layers = [
 
 function reveal(section: HTMLElement, direction: number) {
   const compact = matchMedia('(pointer: coarse)').matches;
-  if (section.id === 'experience') {
-    section.querySelector('.career-line')?.animate([
-      { transform: 'scaleY(0)' }, { transform: 'scaleY(1)' },
-    ], { duration: 480, easing: 'ease-out' });
-    section.querySelectorAll('.experience-entry').forEach((entry, i) => {
-      const from = compact ? 12 : i % 2 ? 36 : -36;
-      entry.animate([
-        { opacity: 0, transform: `translateX(${from}px)` },
-        { opacity: 1, transform: 'translateX(0)' },
-      ], { duration: 340, delay: 55 + i * 95, easing: 'cubic-bezier(.18,.82,.24,1)', fill: 'backwards' });
-    });
-  }
   section.querySelectorAll<HTMLElement>(layers).forEach((element, index) => {
     const visual = element.matches('.chapter-stage, .orbit-visual, .workstation-stage');
     if (element.matches('.project-row .scene-window')) {
@@ -47,6 +35,57 @@ function reveal(section: HTMLElement, direction: number) {
       fill: 'backwards',
     });
   });
+}
+
+// On short screens, queue each job only when it comes into view. Keep earlier
+// jobs visible until the whole timeline has left the viewport.
+function watchExperience(home: HTMLElement) {
+  const list = home.querySelector<HTMLElement>('.experience-list');
+  if (!list) return;
+  const jobs = Array.from(list.querySelectorAll<HTMLElement>('.experience-entry'));
+  const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const headingSpace = 32;
+  let running: HTMLElement | undefined;
+  const reset = () => {
+    running = undefined;
+    list.removeAttribute('data-playing');
+    jobs.forEach(job => job.removeAttribute('data-shown'));
+  };
+
+  const update = () => {
+    const bounds = list.getBoundingClientRect();
+    if (bounds.bottom <= inset || bounds.top >= innerHeight) {
+      reset();
+      return;
+    }
+    if (running || isChangingSection()) return;
+    running = jobs.find(job => {
+      if (job.hasAttribute('data-shown')) return false;
+      const box = job.getBoundingClientRect();
+      return box.bottom > inset && box.top <= innerHeight - headingSpace;
+    });
+    if (!running) return;
+    list.setAttribute('data-playing', '');
+    running.setAttribute('data-shown', '');
+  };
+  const advance = (event: AnimationEvent) => {
+    if (event.animationName !== 'show-job' || event.target !== running) return;
+    running = undefined;
+    update();
+  };
+
+  list.addEventListener('animationend', advance);
+  const observer = new IntersectionObserver(update, { rootMargin: `-${inset}px 0px -${headingSpace}px` });
+  observer.observe(list);
+  jobs.forEach(job => observer.observe(job));
+  const unsubscribe = onSectionMotion(update);
+  update();
+  return () => {
+    unsubscribe();
+    observer.disconnect();
+    list.removeEventListener('animationend', advance);
+    reset();
+  };
 }
 
 // Keep long sections readable when the viewport is short or a skills panel expands.
@@ -102,6 +141,7 @@ function enableSectionScroll(home: HTMLElement) {
   }, { threshold: .2 });
   steps.forEach(step => observer.observe(step));
   home.dataset.sectionScroll = 'true';
+  const stopExperience = watchExperience(home);
 
   function unlock() {
     window.clearTimeout(settledTimer);
@@ -192,6 +232,7 @@ function enableSectionScroll(home: HTMLElement) {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('scrollend', onEnd);
   return () => {
+    stopExperience?.();
     unlock();
     geometry.disconnect();
     window.removeEventListener('resize', invalidate);

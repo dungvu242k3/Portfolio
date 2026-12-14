@@ -62,7 +62,7 @@
   .text-action:hover svg { transform: translateX(4px); }
   .project-row:is(:hover,:focus-within) .project-open svg { transform: translate(4px,-4px); }
   @supports (animation-timeline: view()) {
-    .project-copy, .experience-entry, .skill-group, .about-content {
+    .project-copy, .skill-group, .about-content {
       animation: settle linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
@@ -100,7 +100,7 @@
     padding-block: clamp(1.5rem, 4svh, 3rem);
   }
   .projects-overview { display: grid; }
-  .home-page[data-section-scroll] :is(.project-copy, .experience-entry, .about-content) {
+  .home-page[data-section-scroll] :is(.project-copy, .about-content) {
     animation: none;
   }
 }

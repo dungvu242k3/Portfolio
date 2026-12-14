@@ -86,6 +86,37 @@
   background: #ffd495;
   box-shadow: 0 0 24px #ffbc6399;
 }
+@media (prefers-reduced-motion: no-preference) {
+  [data-section-scroll] .experience-list:not([data-playing]) .career-line,
+  [data-section-scroll] .experience-entry:not([data-shown]):not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .experience-list[data-playing] .career-line {
+    animation: draw-career-line 1.4s linear backwards;
+  }
+  .experience-entry[data-shown] {
+    --job-from: -2rem;
+    animation: show-job 400ms 80ms cubic-bezier(.18,.78,.28,1) backwards;
+  }
+  /* Keyboard navigation can reach a link before its turn in the sequence. */
+  .experience-entry[data-shown]:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .experience-entry[data-shown]:nth-of-type(even) { --job-from: 2rem; }
+  @media (max-width: 48rem) {
+    .experience-entry[data-shown]:nth-of-type(n) { --job-from: .9rem; }
+  }
+}
+@keyframes draw-career-line {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes show-job {
+  from { opacity: 0; transform: translateX(var(--job-from)); }
+  to { opacity: 1; transform: translateX(0); }
+}
 @media (min-width: 48.01rem) and (max-height: 52rem) {
   .experience-entry { font-size: .95rem; line-height: 1.45; }
   .experience-period { margin-block: .26rem .45rem; }
