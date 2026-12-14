@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Check } from '@phosphor-icons/react/Check';
 import { CopySimple } from '@phosphor-icons/react/CopySimple';
-import { DownloadSimple } from '@phosphor-icons/react/DownloadSimple';
+import { CvPicker } from './cv-picker';
 import { GithubLogo } from '@phosphor-icons/react/GithubLogo';
 import { LinkedinLogo } from '@phosphor-icons/react/LinkedinLogo';
 import { MapPin } from '@phosphor-icons/react/MapPin';
@@ -126,9 +126,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
           <ContactMethod locale={locale} type="phone" />
         </div>
         <div className="contact-links">
-          <a href={profile.cvPath[locale]} download={`Vu-Viet-Dung-CV-${locale.toUpperCase()}.pdf`} aria-label={t.download} title={t.download}>
-            <DownloadSimple size={20} aria-hidden />{vi ? 'Tải CV' : 'Download CV'}
-          </a>
+          <CvPicker locale={locale} />
           <a href={profile.github} target="_blank" rel="noopener noreferrer">
             <GithubLogo size={21} weight="fill" aria-hidden />GitHub
           </a>

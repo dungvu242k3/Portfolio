@@ -23,7 +23,7 @@
 }
 .contact-flight > svg { display: block; width: 100%; opacity: .74; }
 .contact-copy { width: 61%; }
-.contact-byline, .contact-byline span, .contact-method, .contact-links, .contact-links a {
+.contact-byline, .contact-byline span, .contact-method, .contact-links, .contact-links > a, .contact-links .cv-action {
   display: flex;
   align-items: center;
 }
@@ -118,18 +118,18 @@
   text-shadow: none;
 }
 .contact-links { flex-wrap: wrap; gap: .55rem clamp(1rem, 2.5vw, 2.4rem); }
-.contact-links a {
+.contact-links > a, .contact-links .cv-action {
   gap: .6rem;
   min-height: 48px;
   font-weight: 600;
   font-size: 1rem;
 }
-.contact-links a[download] { color: var(--amber-light); }
-.contact-links a:hover, .contact-method a:hover { color: white; text-decoration: underline; text-underline-offset: .3rem; }
+
+.contact-links > a:hover, .contact-method a:hover { color: white; text-decoration: underline; text-underline-offset: .3rem; }
 @media (prefers-reduced-motion: no-preference) {
   .contact-flight > svg path { animation: flight-path 2.4s linear infinite; }
-  .contact-links svg { transition: transform .22s ease; }
-  .contact-links a:hover svg { transform: translateY(-3px); }
+  .contact-links > a svg { transition: transform .22s ease; }
+  .contact-links > a:hover svg { transform: translateY(-3px); }
 }
 @keyframes flight-path { to { stroke-dashoffset: -39; } }
 @media (max-width: 48rem) {
@@ -154,7 +154,7 @@
   .email { font-size: clamp(1rem, 5.3vw, 2.1rem); }
   .contact-method button { width: 44px; height: 44px; }
   .contact-links { gap: .5rem clamp(.7rem, 4.8vw, 2.3rem); }
-  .contact-links a { font-size: clamp(.78rem, 3.7vw, 1rem); gap: .36rem; }
+  .contact-links > a, .contact-links .cv-action { font-size: clamp(.78rem, 3.7vw, 1rem); gap: .36rem; }
 }
 @media (max-width: 23rem), (max-width: 48rem) and (max-height: 39rem) {
   .home-page #contact { padding-block: 6rem .5rem; }
@@ -164,8 +164,8 @@
   .phone { font-size: 1.06rem; }
   .email { font-size: clamp(1rem, 5.1vw, 1.17rem); }
   .contact-links { column-gap: .8rem; }
-  .contact-links a { font-size: .78rem; }
-  .contact-links svg { width: 17px; }
+  .contact-links > a, .contact-links .cv-action { font-size: .78rem; }
+  .contact-links > a svg { width: 17px; }
 }
 @media (min-width: 48.01rem) and (max-height: 42rem) {
   .contact-flight { left: 42%; width: 22%; top: 6%; }

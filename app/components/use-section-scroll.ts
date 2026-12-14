@@ -10,7 +10,7 @@ const layers = [
   '#experience-heading',
   '#skills-heading', '.orbit-visual', '.orbit-index', '.skill-ribbon',
   '#about-heading',
-  '.contact-byline', '#contact-heading', '.contact-intro', '.contact-method', '.contact-links a', '.contact-flight',
+  '.contact-byline', '#contact-heading', '.contact-intro', '.contact-method', '.contact-links > *', '.contact-flight',
 ].join(', ');
 
 function reveal(section: HTMLElement, direction: number) {

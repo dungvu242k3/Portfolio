@@ -6,11 +6,10 @@ import { Briefcase } from '@phosphor-icons/react/Briefcase';
 import { Graph } from '@phosphor-icons/react/Graph';
 import { GraduationCap } from '@phosphor-icons/react/GraduationCap';
 import { EnvelopeSimple } from '@phosphor-icons/react/EnvelopeSimple';
-import { DownloadSimple } from '@phosphor-icons/react/DownloadSimple';
 import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight';
 import { GlobeSimple } from '@phosphor-icons/react/GlobeSimple';
 import { copy, languageOf, localizedPath } from '../content/language';
-import { profile } from '../content/profile';
+import { CvPicker } from './cv-picker';
 
 const sections = ['projects', 'experience', 'skills', 'about', 'contact'] as const;
 
@@ -93,12 +92,7 @@ export function SiteMenu() {
           {languageCode}<span className="sr-only"> ({languageLabel})</span>
         </span>
       </a>
-      <a className="cv-action" href={profile.cvPath[locale]} aria-label={labels.download} title={labels.download}
-        download={`Vu-Viet-Dung-CV-${locale.toUpperCase()}.pdf`}>
-        <DownloadSimple size={21} aria-hidden="true" />
-        <span className="menu-label">{locale === 'vi' ? 'Tải CV' : 'Download CV'}</span>
-        <span className="menu-short" aria-hidden="true">CV</span>
-      </a>
+      <CvPicker locale={locale} />
     </nav>
   );
 }

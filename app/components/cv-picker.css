@@ -1,0 +1,62 @@
+.cv-picker {
+  position: relative;
+  min-width: 0;
+  color: var(--amber-light);
+}
+.cv-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  white-space: nowrap;
+}
+.cv-action::-webkit-details-marker { display: none; }
+.cv-action:focus-visible, .cv-options a:focus-visible {
+  outline: 2px solid var(--amber-light);
+  outline-offset: -2px;
+}
+.cv-picker[open] { z-index: 3; }
+.cv-picker[open] .cv-action svg { transform: rotate(180deg); }
+.cv-options {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .65rem);
+  width: 12rem;
+  padding: .35rem;
+  color: var(--ink);
+  background: linear-gradient(145deg, #142b43, #081727);
+  border: 1px solid #9fb6d43b;
+  box-shadow: 0 12px 32px #0009;
+  border-radius: .9rem;
+  transform-origin: top right;
+}
+.cv-options a {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 48px;
+  padding: .5rem .75rem;
+  font-size: .94rem;
+  font-weight: 590;
+  border-radius: .55rem;
+}
+.cv-options a svg:first-child { color: var(--amber-light); }
+.cv-options a svg:last-child { margin-left: auto; color: var(--secondary); }
+.cv-options a:is(:hover, :focus-visible, :active) {
+  color: var(--amber-light);
+  background: #ffcb8614;
+}
+.contact-links .cv-options {
+  inset: auto auto calc(100% + .4rem) 0;
+  transform-origin: bottom left;
+}
+.contact-links .cv-action svg { transform: rotate(180deg); }
+.contact-links .cv-picker[open] .cv-action svg { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .cv-picker[open] .cv-options { animation: cv-open .16s ease-out; }
+}
+@keyframes cv-open {
+  from { opacity: 0; transform: scale(.96); }
+}
