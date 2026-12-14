@@ -1,0 +1,88 @@
+.home-page { overflow-x: clip; }
+.home-page :is(.projects-overview, .project-row, #experience, #skills, #about, #contact),
+.detail-page {
+  position: relative;
+  isolation: isolate;
+  --secondary: #d3dfed;
+  --accent: #c8e7ff;
+  text-shadow: 0 1px 5px #020813a6;
+}
+
+.section-background {
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--page);
+  --shade: linear-gradient(90deg, #06101d2b 10%, #06101d55 38%, #06101dc9 65%, #06101d9e);
+}
+
+/* Keep the scene in view through long timelines and expanded skill lists. */
+.section-background picture {
+  position: sticky;
+  top: calc(var(--menu-space) + .5rem);
+  display: block;
+  height: min(100%, calc(100dvh - var(--menu-space) - .5rem));
+  overflow: hidden;
+}
+.section-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus-x, 50%) 55%;
+}
+.section-background picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #08111e94, transparent 23%, transparent 74%, #08111ead), var(--shade);
+}
+
+.project-list:first-of-type .project-row:nth-child(even) .section-background,
+.project-list + .project-list .section-background,
+#contact .section-background {
+  --shade: linear-gradient(90deg, #06101daa, #06101dc9 34%, #06101d49 67%, #06101d1a);
+}
+.projects-overview .section-background,
+#skills .section-background {
+  --shade: linear-gradient(110deg, #06101d8c, #06101d48 52%, #06101d75);
+}
+
+.detail-page .section-background {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  --shade: linear-gradient(110deg, #06101dd9 16%, #06101db5 62%, #06101d9e);
+}
+.detail-page .section-background picture { height: 100%; top: 0; }
+
+@media (max-width: 48rem) {
+  .section-background[data-environment=experience] { --focus-x: 76%; }
+  .section-background[data-environment=about] { --focus-x: 27%; }
+  .section-background[data-environment=contact] { --focus-x: 80%; }
+  .projects-overview .section-background {
+    --shade: linear-gradient(180deg, #06101d59, #06101d21 50%, #06101da6 78%);
+  }
+  .home-page .project-list .project-row .section-background,
+  #experience .section-background, #about .section-background {
+    --shade: linear-gradient(180deg, #06101d30 12%, #06101d66 35%, #06101dcd 64%, #06101db5);
+  }
+  #contact .section-background {
+    --shade: linear-gradient(180deg, #06101d99 10%, #06101db8 37%, #06101d33 75%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  @supports (animation-timeline: view()) {
+    .home-page .section-background img {
+      animation: environment-drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes environment-drift {
+  from { transform: scale(1.05) translateY(2%); }
+  to { transform: scale(1.1) translateY(-2%); }
+}

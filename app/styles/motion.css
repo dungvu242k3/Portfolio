@@ -98,7 +98,6 @@
 
 @media (min-height: 320px) and (prefers-reduced-motion: no-preference) {
   .home-page { --stage-height: calc(100dvh - var(--menu-space) - .5rem); }
-  .home-page #projects { padding-top: 0; }
   .home-page :is(.projects-overview, .project-row, #experience, #skills, #about, #contact) {
     min-height: var(--stage-height);
     scroll-margin-top: 0;
@@ -106,14 +105,6 @@
     padding-block: clamp(1.5rem, 4svh, 3rem);
   }
   .projects-overview { display: grid; }
-  .home-page .project-list + .project-list { position: relative; margin-top: 0; }
-  .home-page .more-projects-heading {
-    position: absolute;
-    top: 1rem;
-    left: 0;
-    z-index: 1;
-  }
-  .home-page .project-list + .project-list .project-row { padding-top: 4.5rem; }
   .home-page[data-section-scroll] :is(.project-copy, .project-row .project-art, .experience-entry, .about-content) {
     animation: none;
   }

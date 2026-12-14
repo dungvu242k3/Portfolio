@@ -8,6 +8,7 @@ import { profile } from '../content/profile';
 import type { Project } from '../lib/content-types';
 import { projectCovers } from './project-art';
 import { ChapterStage } from './scene/chapter-stage';
+import { SectionBackground } from './scene/section-background';
 
 export function ProjectShowcase({ projects, locale }: { projects: Project[]; locale: Locale }) {
   const [active, setActive] = useState(0);
@@ -37,6 +38,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
   const [opened, setOpened] = useState(0);
   return (
     <footer id="contact" className="content-section contact chapter-contact" tabIndex={-1} aria-labelledby="contact-heading">
+      <SectionBackground scene="contact" />
       <div>
         <h2 id="contact-heading">{t.contact}</h2>
         <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>

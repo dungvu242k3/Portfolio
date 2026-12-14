@@ -9,6 +9,7 @@ import type { ProjectSlug } from '../lib/content-types';
 import { projectContent } from '../lib/project-content';
 import { projectCovers } from './project-art';
 import { ChapterStage } from './scene/chapter-stage';
+import { SectionBackground } from './scene/section-background';
 import { SceneBoundary } from './scene/scene-boundary';
 import './profile-sections.css';
 
@@ -59,6 +60,7 @@ export function ExperienceSection({ locale }: { locale: Locale }) {
           </div>
         </div>
       </div>
+      <SectionBackground scene="experience" />
       <div className="experience-list">
         {experience.map((job) => {
           const role = vi ? job.vi.role : job.role;
@@ -152,6 +154,7 @@ export function SkillsSection({ locale }: { locale: Locale }) {
             : 'Technologies from my CV, with projects and work that show where I used them.'}
         </p>
       </div>
+      <SectionBackground scene="skills" />
       {interactive && seen && !failed ? (
         <SceneBoundary onUnavailable={() => setFailed(true)}>
           <Suspense fallback={allSkills}>
@@ -194,6 +197,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
           </button>
         </div>
       </div>
+      <SectionBackground scene="about" />
       <div className="about-content">
         <div>
           <h3>{t.education}</h3>

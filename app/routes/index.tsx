@@ -6,6 +6,7 @@ import { AboutSection, ExperienceSection, SkillsSection } from '../components/pr
 import { copy, languageOf } from '../content/language';
 import { ContactSection, ProjectShowcase } from '../components/chapter-showcases';
 import { ChapterDirector } from '../components/scene/chapter-stage';
+import { SectionBackground } from '../components/scene/section-background';
 import { useSectionScroll } from '../components/use-section-scroll';
 import { portfolioProjects, projectContent } from '../lib/project-content';
 import { pageMetadata } from '../lib/metadata';
@@ -32,6 +33,7 @@ export default function Home() {
         <div className="site-frame">
         <section id="projects" className="content-section" tabIndex={-1} aria-labelledby="projects-heading">
           <header className="projects-overview">
+            <SectionBackground scene="projects" />
             <h2 id="projects-heading">{t.featured}</h2>
             <ProjectShowcase projects={visibleProjects} locale={locale} />
           </header>

@@ -110,15 +110,10 @@ export function ChapterStage({ kind, selected, angle, onSelect, image, embedded 
   const bind = director?.bind;
   const ref = useCallback((node: HTMLDivElement | null) => bind?.(id, node), [bind, id]);
   const [failed, setFailed] = useState(false);
-  const environment = `/images/environments/${kind}`;
 
   return (
     <div ref={ref} data-scene-chapter={kind} data-scene-selection={selected ?? 0}
       className={`chapter-stage${embedded ? ' chapter-stage-embedded' : ''}`}>
-      <picture className="chapter-environment" aria-hidden="true">
-        <source media="(max-width: 48rem)" srcSet={`${environment}.compact.webp`} />
-        <img src={`${environment}.webp`} alt="" loading="lazy" decoding="async" fetchPriority="low" />
-      </picture>
       {!embedded && <div className="chapter-fallback" aria-hidden="true">
         {image ? <img className="chapter-fallback-cover" fetchPriority="low" src={image} alt="" loading="lazy" decoding="async" /> : <><span /><span /><span /></>}
       </div>}
