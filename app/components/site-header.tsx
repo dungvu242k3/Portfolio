@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 import { House } from '@phosphor-icons/react/House';
 import { SquaresFour } from '@phosphor-icons/react/SquaresFour';
 import { Briefcase } from '@phosphor-icons/react/Briefcase';
-import { User } from '@phosphor-icons/react/User';
+import { Graph } from '@phosphor-icons/react/Graph';
 import { EnvelopeSimple } from '@phosphor-icons/react/EnvelopeSimple';
 import { DownloadSimple } from '@phosphor-icons/react/DownloadSimple';
 import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight';
@@ -11,9 +11,9 @@ import { GlobeSimple } from '@phosphor-icons/react/GlobeSimple';
 import { copy, languageOf, localizedPath } from '../content/language';
 import { profile } from '../content/profile';
 
-const sections = ['projects', 'experience', 'about', 'contact'] as const;
+const sections = ['projects', 'experience', 'skills', 'contact'] as const;
 
-const icons = { projects: SquaresFour, experience: Briefcase, about: User, contact: EnvelopeSimple };
+const icons = { projects: SquaresFour, experience: Briefcase, skills: Graph, contact: EnvelopeSimple };
 
 export function SiteMenu() {
   const { pathname, hash } = useLocation();
@@ -27,8 +27,7 @@ export function SiteMenu() {
       setAtTop(window.scrollY < 12);
       const current = targets.find(el => el && el.getBoundingClientRect().top <= innerHeight * .36);
       const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      const aboutTarget = window.location.hash === '#about' && current?.id === 'about';
-      setSection(bottom && !aboutTarget ? 'contact' : current?.id ?? '');
+      setSection(bottom ? 'contact' : current?.id ?? '');
     }
     update();
     window.addEventListener('scroll', update, { passive: true });
