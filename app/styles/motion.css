@@ -127,7 +127,7 @@
   .home-page .hero-lead { max-width: min(62rem, 90vw); }
   .home-page .hero-copy .hero-summary { line-height: 1.48; }
   .home-page #skills .skills-orbit { margin-block: clamp(1rem, 3svh, 2rem); }
-  .home-page #skills .orbit-stage { height: clamp(14rem, 39svh, 24rem); }
+  .home-page #skills .orbit-stage { height: clamp(17rem, 48svh, 26rem); }
   .home-page #experience .experience-entry { padding-block: .75rem; line-height: 1.42; }
   .home-page #experience .experience-entry::before { top: 1rem; }
   .home-page #experience .experience-entry::after { top: 2.2rem; bottom: -.45rem; }

@@ -3,7 +3,7 @@ import type { ChapterKind } from './chapter-stage';
 import { Painting } from './painting';
 import './section-background.css';
 
-type Scene = ChapterKind | ProjectSlug | `${ProjectSlug}-detail`;
+type Scene = ChapterKind | 'skills' | ProjectSlug | `${ProjectSlug}-detail`;
 
 const artwork = {
   projects: 'project-hangar',

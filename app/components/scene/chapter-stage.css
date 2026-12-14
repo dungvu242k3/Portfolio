@@ -71,14 +71,6 @@
   .letter::after { transition: transform .3s ease; }
   .letter span { transition: translate .3s ease .12s; }
 }
-.chapter-stage-embedded {
-  position: absolute;
-  inset: 0;
-  aspect-ratio: auto;
-}
-.chapter-stage-embedded,
-.chapter-stage-embedded .chapter-canvas { pointer-events: none; }
-.orbit-stage:has(.chapter-canvas[data-ready=true]) .orbit-sphere { opacity: 0; }
 .chapter-projects {
   display: grid;
   grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr);

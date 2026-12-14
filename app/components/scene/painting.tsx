@@ -9,7 +9,9 @@ export function Painting({ name, priority = false }: { name: Artwork; priority?:
 
   useEffect(() => {
     const node = frame.current;
-    if (!node || !window.IntersectionObserver || !window.ResizeObserver) return;
+    // The skills globe draws its shooting stars in the same canvas as the sphere.
+    if (name === 'skill-orbit' || !node || !window.IntersectionObserver || !window.ResizeObserver) return;
+    const artwork = name;
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const reducedData = matchMedia('(prefers-reduced-data: reduce)');
     const network = connection();
@@ -35,7 +37,7 @@ export function Painting({ name, priority = false }: { name: Artwork; priority?:
       controller = new AbortController();
       const { signal } = controller;
       import('./paint-motion.client')
-        .then((module) => module.animatePainting(node, name, signal))
+        .then((module) => module.animatePainting(node, artwork, signal))
         .catch(() => {
           if (controller?.signal === signal) controller.abort();
         });

@@ -8,7 +8,7 @@ import './chapter-stage.css';
 
 const ChapterScene = lazy(() => import('./chapter-scene.client'));
 
-export type ChapterKind = 'projects' | 'experience' | 'skills' | 'about' | 'contact';
+export type ChapterKind = 'projects' | 'experience' | 'about' | 'contact';
 
 type SceneRegistry = {
   quality: ReturnType<typeof useSceneQuality>;
@@ -87,7 +87,6 @@ export function ChapterDirector({ children }: { children: ReactNode }) {
 type ViewProps = {
   kind: ChapterKind;
   selected?: number;
-  angle?: number;
   onSelect?: (index: number) => void;
   compact: boolean;
 };
@@ -105,13 +104,11 @@ function LiveChapter({ onError, ...scene }: ViewProps & { onError: () => void })
   );
 }
 
-export function ChapterStage({ kind, selected, angle, onSelect, image, embedded = false }: {
+export function ChapterStage({ kind, selected, onSelect, image }: {
   kind: ChapterKind;
   selected?: number;
-  angle?: number;
   onSelect?: (index: number) => void;
   image?: string;
-  embedded?: boolean;
 }) {
   const id = useId();
   const director = useContext(SceneContext);
@@ -121,7 +118,7 @@ export function ChapterStage({ kind, selected, angle, onSelect, image, embedded 
 
   return (
     <div ref={ref} data-scene-chapter={kind} data-scene-selection={selected ?? 0}
-      className={`chapter-stage${embedded ? ' chapter-stage-embedded' : ''}`}>
+      className="chapter-stage">
       {(image || kind === 'contact') && <div className="chapter-fallback" aria-hidden="true">
         {image ? (
           <img className="chapter-fallback-cover" fetchPriority="low" src={image} alt="" loading="lazy" decoding="async" />
@@ -130,7 +127,7 @@ export function ChapterStage({ kind, selected, angle, onSelect, image, embedded 
         )}
       </div>}
       {!failed && director?.active === id && director.quality !== 'poster' && (
-        <LiveChapter kind={kind} selected={selected} angle={angle} onSelect={onSelect}
+        <LiveChapter kind={kind} selected={selected} onSelect={onSelect}
           compact={director.quality === 'compact'} onError={() => setFailed(true)} />
       )}
     </div>

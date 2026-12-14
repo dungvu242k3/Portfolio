@@ -9,78 +9,66 @@
 }
 .orbit-visual {
   min-width: 0;
-  padding: .8rem;
-  border-radius: 1.6rem;
-  border: 1px solid var(--line);
-  background: #07132154;
+  align-self: center;
 }
 .orbit-stage {
+  contain: layout paint;
   display: grid;
   place-items: center;
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: clamp(15rem, 34vw, 24rem);
+  height: clamp(15rem, 72vw, 25rem);
   overflow: hidden;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   cursor: grab;
 }
 .orbit-stage[data-dragging=true] { cursor: grabbing; }
-.orbit-sphere {
+.orbit-globe {
   position: absolute;
-  z-index: 1;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  top: 50%;
-  left: 50%;
-  width: min(62%, 19rem);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border: 1px solid #83b9de92;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 35% 20%, #5c90bc50 0%, transparent 50%),
-    radial-gradient(ellipse at 58% 72%, #244e7260 0%, #111e2c 70%);
-  box-shadow: inset 0 0 24px #82baf419, 0 0 48px #5296d126;
 }
-.orbit-sphere i {
-  position: absolute;
-  inset: 13% 0;
-  border: 1px solid #97cdf74a;
-  border-radius: 50%;
-}
-.orbit-sphere i:nth-child(1) { inset: 0 26%; }
-.orbit-sphere i:nth-child(2) { inset: 29% 0; transform: rotate(-24deg); }
-.orbit-sphere i:nth-child(3) { inset: 29% 0; transform: rotate(24deg); }
 .orbit-node {
   position: absolute;
-  top: var(--orb-y);
-  left: var(--orb-x);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .42rem;
-  min-width: 5.75rem;
-  max-width: 9.5rem;
-  min-height: 52px;
-  padding: .45rem .68rem;
-  transform: translate(-50%, -50%) scale(var(--orb-depth));
-  background: #14283c;
-  color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--orb-color), transparent 55%);
-  box-shadow: 0 5px 18px #060c14c0;
-  border-radius: .9rem;
-  font-size: .84rem;
-  font-weight: 625;
-  line-height: 1.2;
-  text-align: left;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(3.45rem, 4.7vw, 4.1rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--orb-color) 80%, white);
+  background: radial-gradient(circle at 36% 17%, color-mix(in srgb, var(--orb-color) 31%, #14345a), #081731 74%);
+  color: var(--orb-color);
+  box-shadow: inset 0 0 0 4px #0a1d37, inset 0 0 0 5px #d4eaff3b,
+    0 4px 12px #010d20ad, 0 0 16px color-mix(in srgb, var(--orb-color) 36%, transparent);
+  opacity: 0;
   cursor: pointer;
-  transition: opacity .18s, background .18s;
+  will-change: transform, opacity;
 }
-.orbit-node svg, .orbit-index button svg { flex-shrink: 0; color: var(--orb-color); }
-.orbit-node[data-behind=true] { opacity: .29; pointer-events: none; filter: blur(1px); }
+.orbit-node span {
+  position: absolute;
+  width: max-content;
+  top: calc(100% + .22rem);
+  font-size: .85rem;
+  font-weight: 640;
+  color: #f2f9ff;
+  text-shadow: 0 1px 3px #02091c, 0 0 5px #02091c, 0 1px 9px #02091c;
+}
+.orbit-node[data-behind=true] { pointer-events: none; }
 .orbit-stage[data-dragging=true] .orbit-node { cursor: grabbing; }
-.orbit-node:hover, .orbit-node:focus-visible { background: #294561; }
+.orbit-node[aria-pressed=true], .orbit-node:hover, .orbit-node:focus-visible {
+  color: #ffe5a9;
+  border-color: #ffde97;
+  background: radial-gradient(circle at 46% 15%, #ad6b2f, #402714 75%);
+  box-shadow: inset 0 0 0 4px #342019, inset 0 0 0 5px #ffda858a, 0 0 0 3px #ffd98d42, 0 0 23px #ff9f405e;
+}
+.orbit-node[aria-pressed=true] span { color: #ffdc92; }
+.orbit-index button svg { flex-shrink: 0; color: var(--orb-color); }
 .orbit-toolbar {
   display: flex;
   align-items: center;
@@ -103,11 +91,13 @@
   cursor: pointer;
 }
 .orbit-content { min-width: 0; }
-.orbit-node[aria-pressed=true],
 .orbit-index [aria-pressed=true] {
-  background: color-mix(in srgb, var(--orb-color) 19%, var(--surface));
-  border-color: color-mix(in srgb, var(--orb-color) 70%, var(--line));
+  background: linear-gradient(110deg, #51351f, #2b2626);
+  color: #ffe3b3;
+  border-color: #d5a161;
+  box-shadow: inset 0 1px 0 #ffdaa934;
 }
+.orbit-index [aria-pressed=true] svg { color: #ffcf8d; }
 .orbit-index {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -130,7 +120,7 @@
   font-weight: 580;
   cursor: pointer;
 }
-.orbit-index button:hover, .orbit-toolbar button:hover { background: var(--blue-field); }
+.orbit-index button[aria-pressed=false]:hover, .orbit-toolbar button:hover { background: var(--blue-field); }
 :is(.orbit-node, .orbit-index button, .orbit-toolbar button, .skill-tile summary):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -152,7 +142,7 @@
 }
 .skill-board-header > svg {
   flex: none;
-  color: var(--orb-color);
+  color: #ffcf8d;
   margin-top: .16rem;
 }
 .skill-board h3 { margin: 0; font-size: clamp(1.3rem, 2.65vw, 2rem); }
@@ -246,12 +236,18 @@
 }
 .skill-reference[open] .skill-groups { margin-top: 1rem; }
 @media (max-width: 48rem) {
+  #skills .scene-window::after { background: linear-gradient(#07142399, #07142344 35%, #071423a8); }
+  .orbit-node { box-shadow: inset 0 0 0 3px #0a1d37; }
+  .orbit-node[aria-pressed=true], .orbit-node:hover, .orbit-node:focus-visible {
+    box-shadow: inset 0 0 0 3px #412712, 0 0 0 3px #ffc77044;
+  }
+  .orbit-node span { text-shadow: 0 1px 2px #061120; }
   .skills-orbit { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .orbit-visual { padding: .65rem; }
+  .orbit-toolbar { max-width: 25rem; margin-inline: auto; }
   .orbit-index { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .orbit-index button { gap: .45rem; padding-inline: .55rem; font-size: .86rem; }
   .skill-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .skill-board { min-height: 0; }
-  .orbit-node { max-width: 7.65rem; font-size: .73rem; }
-  .orbit-node svg { width: 17px; height: 17px; }
+  .orbit-node span { font-size: .78rem; }
+  .orbit-node svg { width: 21px; height: 21px; }
 }

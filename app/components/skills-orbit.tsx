@@ -9,10 +9,11 @@ import { Graph } from '@phosphor-icons/react/Graph';
 import { Scan } from '@phosphor-icons/react/Scan';
 import { Plus } from '@phosphor-icons/react/Plus';
 import type { Locale } from '../content/language';
-import { ChapterStage } from './scene/chapter-stage';
+import { createGlobe, skillStep } from './scene/celestial-globe';
+import { tau } from './scene/illustration';
+import { isChangingSection } from './scene/section-motion';
 import './skills-orbit.css';
 
-const tau = Math.PI * 2;
 const icons = [Code, BracketsCurly, Cpu, Scan, Graph, Database];
 const colors = ['#99d2f0', '#adc3ff', '#f1bd8a', '#a4dece', '#cdbaf8', '#a9cfef'];
 type SkillItem = { label: string; tiles: { label: string; links: ReactNode[] }[] };
@@ -23,52 +24,116 @@ const strings = {
   vi: {
     rotateLeft: 'Xoay khối cầu sang trái',
     rotateRight: 'Xoay khối cầu sang phải',
-    guide: 'Kéo ngang để xoay · Chạm vào một nhóm để xem',
+    guide: 'Kéo để xoay 360° · Chạm để xem',
+    short: ['Ngôn ngữ', 'Full Stack', 'AI', 'Thị giác', 'LLM', 'Dữ liệu'],
     groups: 'Chọn nhóm kỹ năng',
     guideTiles: 'Mở ô có dấu + để xem nơi đã dùng công nghệ đó.',
   },
   en: {
     rotateLeft: 'Rotate the sphere left',
     rotateRight: 'Rotate the sphere right',
-    guide: 'Drag sideways to rotate · Select a group to see more',
+    guide: 'Drag to rotate 360° · Tap to explore',
+    short: ['Languages', 'Full Stack', 'AI', 'Vision', 'LLM', 'Data'],
     groups: 'Choose a skill group',
     guideTiles: 'Open a tile marked + to see where I used it.',
   },
 };
 
-function longitude(index: number) {
-  return index * tau / icons.length - .34;
-}
-
 export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups: SkillItem[] }) {
   const t = strings[locale];
-  const [angle, setAngle] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const angle = useRef(-skillStep);
+  const velocity = useRef(0);
+  const target = useRef<number | null>(null);
+  const resumeAt = useRef(0);
+  const hovering = useRef(false);
+  const keyboardFocus = useRef(false);
   const [selected, setSelected] = useState(1);
   const board = useRef<HTMLElement>(null);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<Drag | null>(null);
-  const animation = useRef(0);
   const tap = useRef<Tap | null>(null);
   const ignoreClick = useRef(false);
 
-  useEffect(() => () => cancelAnimationFrame(animation.current), []);
+  useEffect(() => {
+    const host = stage.current;
+    if (!host || !canvas.current) return;
+    const globe = createGlobe(host, canvas.current);
+    let frame = 0;
+    let previous = 0;
+    let time = 0;
+    let visible = false;
+    const interval = 1000 / (navigator.hardwareConcurrency <= 4 ? 24 : 60);
 
-  function turnTo(target: number) {
-    cancelAnimationFrame(animation.current);
-    let start: number | undefined;
-    function update(now: number) {
-      start ??= now;
-      const t = Math.min((now - start) / 310, 1);
-      const ease = 1 - (1 - t) ** 3;
-      setAngle(angle + (target - angle) * ease);
-      if (t < 1) animation.current = requestAnimationFrame(update);
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick);
+      if (now - previous < interval - 1 && !drag.current && target.current === null) return;
+      const elapsed = (now - previous) / 1000;
+      const dt = Math.min(elapsed, .05);
+      previous = now;
+      if (isChangingSection()) return;
+      time += elapsed;
+      if (!drag.current && !tap.current) {
+        if (target.current !== null) {
+          const difference = target.current - angle.current;
+          angle.current += difference * (1 - Math.exp(-12 * dt));
+          if (Math.abs(difference) < .002) {
+            angle.current = target.current;
+            target.current = null;
+          }
+        } else if (Math.abs(velocity.current) > .02) {
+          angle.current += velocity.current * dt;
+          velocity.current *= Math.exp(-6 * dt);
+        } else if (now >= resumeAt.current && !hovering.current && !keyboardFocus.current) {
+          angle.current = (angle.current + elapsed * tau / 24) % tau;
+        }
+      }
+      globe.render(angle.current, time);
     }
-    animation.current = requestAnimationFrame(update);
+
+    function update() {
+      cancelAnimationFrame(frame);
+      if (visible && !document.hidden) {
+        previous = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+    function resize() {
+      globe.resize();
+      globe.render(angle.current, time);
+    }
+    const size = new ResizeObserver(resize);
+    const view = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    resize();
+    size.observe(host);
+    view.observe(host);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      size.disconnect();
+      view.disconnect();
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+
+  function hold() {
+    velocity.current = 0;
+    target.current = null;
+    resumeAt.current = performance.now() + 3500;
+  }
+
+  function turnTo(destination: number) {
+    hold();
+    target.current = destination;
   }
 
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0) return;
-    cancelAnimationFrame(animation.current);
+    hold();
     drag.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
       lastX: event.clientX, t: performance.now(), velocity: 0, moved: false,
@@ -81,7 +146,7 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     ignoreClick.current = false;
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-skill]');
     if (!button || event.pointerType === 'mouse') return;
-    cancelAnimationFrame(animation.current);
+    hold();
     tap.current = { id: event.pointerId, x: event.clientX, y: event.clientY, button };
   }
 
@@ -125,11 +190,11 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
       setDragging(true);
     }
     const now = performance.now();
-    const shift = (event.clientX - pointer.lastX) * .009;
+    const shift = (event.clientX - pointer.lastX) * tau / event.currentTarget.clientWidth;
     pointer.velocity = Math.max(-.012, Math.min(.012, shift / Math.max(12, now - pointer.t)));
     pointer.lastX = event.clientX;
     pointer.t = now;
-    setAngle(previous => previous + shift);
+    angle.current += shift;
   }
 
   function endDrag(event: PointerEvent<HTMLDivElement>) {
@@ -138,24 +203,16 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     drag.current = null;
     setDragging(false);
     if (!pointer.moved) return;
-    let previousTime = performance.now();
-    if (event.type !== 'pointerup' || previousTime - pointer.t > 100) return;
-    let velocity = pointer.velocity;
-    function glide(now: number) {
-      const dt = Math.min(32, now - previousTime);
-      previousTime = now;
-      velocity *= Math.exp(-dt / 105);
-      if (Math.abs(velocity) < .00013) return;
-      setAngle(previous => previous + velocity * dt);
-      animation.current = requestAnimationFrame(glide);
+    resumeAt.current = performance.now() + 2200;
+    if (event.type === 'pointerup' && performance.now() - pointer.t < 100) {
+      velocity.current = pointer.velocity * 1000;
     }
-    animation.current = requestAnimationFrame(glide);
   }
 
   function showSkill(index: number) {
     setSelected(index);
-    const aligned = -longitude(index);
-    turnTo(aligned + Math.round((angle - aligned) / tau) * tau);
+    const aligned = -index * skillStep;
+    turnTo(aligned + Math.round((angle.current - aligned) / tau) * tau);
     const panel = board.current;
     if (panel && panel.getBoundingClientRect().top > innerHeight - 160) {
       panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -173,7 +230,10 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
       onPointerCancel={() => { tap.current = null; }}>
       <div className="orbit-visual">
         <div
+          ref={stage}
           className="orbit-stage"
+          onFocus={event => { keyboardFocus.current = event.target.matches(':focus-visible'); }}
+          onBlur={() => { keyboardFocus.current = false; }}
           data-dragging={dragging}
           onPointerDown={beginDrag}
           onPointerMove={move}
@@ -182,47 +242,33 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
           onPointerLeave={event => { if (!drag.current?.moved) endDrag(event); }}
           onLostPointerCapture={endDrag}
         >
-          <ChapterStage kind="skills" selected={selected} angle={angle} embedded />
-          <div className="orbit-sphere" aria-hidden="true">
-            <i /><i /><i />
-          </div>
+          <canvas className="orbit-globe" ref={canvas} aria-hidden="true" />
           {groups.map(({ label }, index) => {
-            const theta = angle + longitude(index);
-            const depth = Math.cos(theta);
             const Icon = icons[index];
-            const visible = depth > -.11;
-            const style = {
-              '--orb-x': `${50 + Math.sin(theta) * 29}%`,
-              '--orb-y': `${50 + (index % 2 === 0 ? -14 : 14) * (.85 + depth * .15)}%`,
-              '--orb-depth': .78 + Math.max(0, depth) * .21,
-              '--orb-color': colors[index],
-              zIndex: Math.round(20 + depth * 15),
-            } as CSSProperties;
             return <button
               className="orbit-node"
               key={label}
               type="button"
-              style={style}
+              style={{ '--orb-color': colors[index] } as CSSProperties}
+              onPointerEnter={event => { if (event.pointerType === 'mouse') hovering.current = true; }}
+              onPointerLeave={event => { if (event.pointerType === 'mouse') hovering.current = false; }}
               aria-label={label}
               aria-controls="skill-tiles"
               aria-pressed={selected === index}
-              aria-hidden={!visible || undefined}
-              tabIndex={visible ? 0 : -1}
-              data-behind={!visible}
               data-skill={index}
               onClick={clickSkill}
             >
-              <Icon size={23} aria-hidden="true" />
-              <span>{label}</span>
+              <Icon size={23} weight="bold" aria-hidden="true" />
+              <span>{t.short[index]}</span>
             </button>;
           })}
         </div>
         <div className="orbit-toolbar">
-          <button type="button" aria-label={t.rotateLeft} onClick={() => turnTo(angle - tau / icons.length)}>
+          <button type="button" aria-label={t.rotateLeft} onClick={() => turnTo((target.current ?? angle.current) - skillStep)}>
             <ArrowLeft size={18} aria-hidden="true" />
           </button>
           <span>{t.guide}</span>
-          <button type="button" aria-label={t.rotateRight} onClick={() => turnTo(angle + tau / icons.length)}>
+          <button type="button" aria-label={t.rotateRight} onClick={() => turnTo((target.current ?? angle.current) + skillStep)}>
             <ArrowRight size={18} aria-hidden="true" />
           </button>
         </div>

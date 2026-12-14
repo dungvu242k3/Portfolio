@@ -4,7 +4,7 @@ import { bridgeTrain, trackingTrain } from './paint-trains';
 import { isBookOpen, messengers, prepareBook, storybook } from './paint-fables';
 import { canPrefetch } from './scene-motion';
 import { isChangingSection } from './section-motion';
-import { airship, garden, lake, lighthouse, observatory, switchboard } from './paint-landscapes';
+import { airship, garden, lake, lighthouse, switchboard } from './paint-landscapes';
 import { archive, greenhouse, junction, relay } from './paint-details';
 
 type Scene = {
@@ -15,11 +15,11 @@ type Scene = {
 };
 
 // Coordinates in the source illustration, before object-fit and responsive cropping.
-const scenes: Record<Artwork, Scene> = {
+type AnimatedArtwork = Exclude<Artwork, 'skill-orbit'>;
+const scenes: Record<AnimatedArtwork, Scene> = {
   'hanoi-twilight': { draw: lake, bounds: [0, 544, 1672, 673] },
   'project-hangar': { draw: airship, bounds: [536, 12, 1510, 418], plate: true },
   'career-viaduct': { draw: bridgeTrain, bounds: [0, 238, 677, 451], plate: true, cels: 'train' },
-  'skill-orbit': { draw: observatory, bounds: [528, 0, 1672, 485] },
   'about-garden': { draw: garden, bounds: [0, 166, 1050, 849] },
   'contact-beacon': { draw: lighthouse, bounds: [332, 0, 1672, 789] },
   'crm-station': { draw: switchboard, bounds: [0, 243, 981, 891] },
@@ -54,7 +54,7 @@ function loadArt(file: string) {
   return ready;
 }
 
-function layers(name: Artwork, small: boolean) {
+function layers(name: AnimatedArtwork, small: boolean) {
   const scene = scenes[name];
   return Promise.all([
     scene.plate ? loadArt(`${name}-plate${small ? '.compact' : ''}`) : undefined,
@@ -72,10 +72,10 @@ function warmNext(frame: HTMLElement, small: boolean, signal: AbortSignal) {
   const image = next.querySelector('picture img');
   if (image instanceof HTMLImageElement) image.loading = 'eager';
   if (name === 'atelier-book') prepareBook(signal);
-  void layers(name, small).catch(() => {});
+  if (name !== 'skill-orbit') void layers(name, small).catch(() => {});
 }
 
-export async function animatePainting(frame: HTMLElement, name: Artwork, signal: AbortSignal) {
+export async function animatePainting(frame: HTMLElement, name: AnimatedArtwork, signal: AbortSignal) {
   if (signal.aborted) return;
   const scene = scenes[name];
   const overlay = document.createElement('span');
