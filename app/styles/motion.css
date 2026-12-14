@@ -86,6 +86,12 @@
 }
 
 @media (min-height: 320px) and (prefers-reduced-motion: no-preference) {
+  /* Let the browser settle native scrollbar drags after release. Snap the
+     entire section so content taller than the viewport remains scrollable. */
+  html:has(.home-page[data-section-scroll]) { scroll-snap-type: y mandatory; }
+  .home-page[data-section-scroll] :is(.hero, .projects-overview, #experience, #skills, #about, #contact) {
+    scroll-snap-align: start;
+  }
   .home-page { --stage-height: calc(100dvh - var(--menu-space) - .5rem); }
   .home-page :is(.projects-overview, #experience, #skills, #about, #contact) {
     min-height: var(--stage-height);
