@@ -60,7 +60,12 @@
   text-shadow: 0 1px 3px #02091c, 0 0 5px #02091c, 0 1px 9px #02091c;
 }
 .orbit-node[data-behind=true] { pointer-events: none; }
-.orbit-stage[data-dragging=true] .orbit-node { cursor: grabbing; }
+.orbit-stage[data-dragging=true] .orbit-node { cursor: grabbing; pointer-events: none; }
+.orbit-mouse-guide { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .orbit-mouse-guide { display: inline; }
+  .orbit-touch-guide { display: none; }
+}
 .orbit-node[aria-pressed=true], .orbit-node:hover, .orbit-node:focus-visible {
   color: #ffe5a9;
   border-color: #ffde97;

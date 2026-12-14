@@ -9,12 +9,33 @@ const sinTilt = Math.sin(tilt);
 const cosTilt = Math.cos(tilt);
 
 // Orthographic projection. The stars, meridians and hit targets share an axis.
-function project(longitude: number, latitude: number) {
+function spherePoint(longitude: number, latitude: number) {
   const radius = Math.cos(latitude);
-  const x = radius * Math.sin(longitude);
-  const y = -Math.sin(latitude);
-  const z = radius * Math.cos(longitude);
-  return { x: x * cosTilt - y * sinTilt, y: x * sinTilt + y * cosTilt, z };
+  return {
+    x: radius * Math.sin(longitude),
+    y: -Math.sin(latitude),
+    z: radius * Math.cos(longitude),
+  };
+}
+
+type Point3D = ReturnType<typeof spherePoint>;
+
+// Apply the same two-axis rotation to the globe's grid, stars and buttons.
+function projection(yaw: number, pitch: number) {
+  const sy = Math.sin(yaw),
+    cy = Math.cos(yaw);
+  const sp = Math.sin(pitch),
+    cp = Math.cos(pitch);
+  return (point: Point3D) => {
+    const x = point.x * cy + point.z * sy;
+    const depth = point.z * cy - point.x * sy;
+    const y = point.y * cp + depth * sp;
+    return {
+      x: x * cosTilt - y * sinTilt,
+      y: x * sinTilt + y * cosTilt,
+      z: depth * cp - point.y * sp,
+    };
+  };
 }
 
 function glass(ctx: Brush) {
@@ -31,12 +52,6 @@ function glass(ctx: Brush) {
   ctx.clip();
   glow(ctx, -63, -81, 82, '#52e3ff99');
   glow(ctx, 54, 73, 72, '#556bff66');
-  ctx.rotate(tilt);
-  for (let i = -4; i <= 4; i++) {
-    const y = Math.sin((Math.PI * i) / 10) * 100;
-    const x = Math.sqrt(10000 - y * y);
-    line(ctx, i === 0 ? '#7edaff6b' : '#7edaff32', 0.48, [-x, y], [x, y]);
-  }
   ctx.restore();
   ctx.lineWidth = 0.75;
   ctx.strokeStyle = '#92e8ffe6';
@@ -98,7 +113,7 @@ function satellites(ctx: Brush, time: number, front: boolean) {
   ctx.rotate(ringAngle);
   for (let i = 0; i < 3; i++) {
     const t = (time * 0.49 + (i * tau) / 3) % tau;
-    if ((t < Math.PI) !== front) continue;
+    if (t < Math.PI !== front) continue;
     const x = major * Math.cos(t);
     const y = minor * Math.sin(t);
     glow(ctx, x, y, 13, '#ffac2eaf');
@@ -108,25 +123,36 @@ function satellites(ctx: Brush, time: number, front: boolean) {
   ctx.restore();
 }
 
-const stars = Array.from({ length: 216 }, (_, i) => ({
-  lon: i * 2.39996 + 0.09 * Math.sin(i * 8.65),
-  lat: Math.asin((i + 0.5) / 108 - 1),
-}));
+const stars = Array.from({ length: 216 }, (_, i) =>
+  spherePoint(i * 2.39996 + 0.09 * Math.sin(i * 8.65), Math.asin((i + 0.5) / 108 - 1)),
+);
 
-function starField(ctx: Brush, angle: number, time: number) {
-  ctx.save();
-  ctx.rotate(tilt);
+const grid = [
+  ...Array.from({ length: 10 }, (_, i) =>
+    Array.from({ length: 49 }, (_, j) => spherePoint((i * Math.PI) / 10, (j * tau) / 48)),
+  ),
+  ...Array.from({ length: 9 }, (_, i) =>
+    Array.from({ length: 49 }, (_, j) => spherePoint((j * tau) / 48, ((i - 4) * Math.PI) / 10)),
+  ),
+];
+
+function starField(ctx: Brush, project: ReturnType<typeof projection>, time: number) {
   ctx.strokeStyle = '#7fdef44d';
   ctx.lineWidth = 0.45;
   ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const x = 99 * Math.sin(angle + (i * Math.PI) / 10);
-    ctx.moveTo(0, -99);
-    ctx.ellipse(0, 0, Math.abs(x), 99, 0, -Math.PI / 2, x < 0 ? -Math.PI * 1.5 : Math.PI / 2, x < 0);
+  for (const arc of grid) {
+    let drawing = false;
+    for (const point of arc) {
+      const { x, y, z } = project(point);
+      if (z >= 0) {
+        if (drawing) ctx.lineTo(99 * x, 99 * y);
+        else ctx.moveTo(99 * x, 99 * y);
+      }
+      drawing = z >= 0;
+    }
   }
   ctx.stroke();
-  ctx.restore();
-  const points = stars.map((star) => project(angle + star.lon, star.lat));
+  const points = stars.map(project);
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
     if (p.z <= 0) continue;
@@ -176,29 +202,33 @@ export function createGlobe(stage: HTMLElement, canvas: HTMLCanvasElement) {
     }
   }
 
-  function render(angle: number, time: number) {
+  const anchors = buttons.map((_, i) => spherePoint(i * skillStep, i % 2 ? -0.45 : 0.45));
+
+  function render(angle: number, pitch: number, time: number) {
+    const project = projection(angle, pitch);
     if (ctx && surface && rim && unit > 0) {
       ctx.clearRect(-width / unit, -height / unit, (width * 2) / unit, (height * 2) / unit);
       // Draw the observatory and the moving globe together, with a shared clock.
       ctx.save();
-      ctx.scale(.36, .36);
+      ctx.scale(0.36, 0.36);
       ctx.translate(-1070, -330);
       observatory(ctx, time);
       ctx.restore();
       satellites(ctx, time, false);
       ctx.drawImage(fixed, -161, -120, 322, 240);
-      starField(ctx, angle, time);
+      starField(ctx, project, time);
       ctx.drawImage(foreground, -161, -120, 322, 240);
       satellites(ctx, time, true);
       spark(ctx, -70, -70, 6 + Math.cos(time * 2), ice);
       spark(ctx, 86, 51, 4 + Math.sin(time * 2), gold);
     }
     for (const [i, button] of buttons.entries()) {
-      const p = project(angle + i * skillStep, i % 2 ? -0.45 : 0.45);
+      const p = project(anchors[i]);
       const depth = Math.max(0, p.z);
-      if (p.z <= -.08 && button.style.opacity === '0') continue;
+      if (p.z <= -0.08 && button.style.opacity === '0') continue;
       const x = p.x * unit * 114;
-      const y = p.y * unit * 102;
+      // Leave space for the caption when a vertical drag brings a node to the lower pole.
+      const y = Math.min(p.y * unit * 102, height / 2 - 54);
       const scale = 0.8 + depth * 0.23;
       const visible = p.z > 0;
       button.style.transform = `translate3d(calc(-50% + ${x}px),calc(-50% + ${y}px),0) scale(${scale})`;
