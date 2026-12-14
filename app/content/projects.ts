@@ -6,7 +6,7 @@ export const projects: readonly Project[] = [
     tracks: ['Full Stack'],
     featured: true,
     summary: 'An internal CRM in Edmicro’s Digital School admin portal. The customer support team can look up customer records, handle requests and schedule callbacks from a shared inbox.',
-    stack: ["React","TypeScript","Mantine","Zustand","REST APIs"],
+    stack: ['React', 'TypeScript', 'C#', '.NET', 'REST APIs', 'Mantine', 'Zustand'],
     features: [
       { title: 'Customer history', description: 'Opening a conversation brings up contact details, labels, notes and previous exchanges with the customer.' },
       { title: 'Ticket handling', description: 'Agents can assign an owner, update the status, attach files and reply to emails directly from a ticket.' },

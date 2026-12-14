@@ -15,17 +15,17 @@ type SkillGroup = {
 export const skillGroups: readonly SkillGroup[] = [
   {
     label: { en: 'Languages', vi: 'Ngôn ngữ' },
-    skills: ['Python', 'JavaScript', 'TypeScript', 'Go', 'C', 'C++', 'HTML', 'CSS'],
+    skills: ['Python', 'JavaScript', 'TypeScript', 'C#', 'Go', 'C', 'C++', 'HTML', 'CSS'],
     evidence: [
-      { project: 'customer-support-crm', technologies: 'TypeScript' },
+      { project: 'customer-support-crm', technologies: 'TypeScript · C#' },
       { project: 'cognitive-atelier', technologies: 'Python' },
     ],
   },
   {
     label: { en: 'Full Stack', vi: 'Full Stack' },
-    skills: ['React', 'Next.js', 'FastAPI', 'Flask', 'Mantine', 'Zustand', 'REST APIs', 'SSE', 'Webhooks'],
+    skills: ['React', 'Next.js', '.NET', 'FastAPI', 'Flask', 'Mantine', 'Zustand', 'REST APIs', 'SSE', 'Webhooks'],
     evidence: [
-      { project: 'customer-support-crm', technologies: 'React · Mantine · Zustand · REST APIs' },
+      { project: 'customer-support-crm', technologies: 'React · .NET · Mantine · Zustand · REST APIs' },
       { project: 'cf-chat', technologies: 'Next.js · SSE · Webhooks' },
       { project: 'cognitive-atelier', technologies: 'React · FastAPI' },
     ],
