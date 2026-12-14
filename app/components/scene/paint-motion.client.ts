@@ -9,25 +9,36 @@ type Scene = {
   draw: Painter;
   bounds: [left: number, top: number, right: number, bottom: number];
   plate?: boolean;
+  cels?: 'train' | 'courier';
 };
 
 // Coordinates in the source illustration, before object-fit and responsive cropping.
 const scenes: Record<Artwork, Scene> = {
   'hanoi-twilight': { draw: lake, bounds: [0, 544, 1672, 673] },
   'project-hangar': { draw: airship, bounds: [536, 12, 1510, 418], plate: true },
-  'career-viaduct': { draw: bridgeTrain, bounds: [0, 178, 726, 462], plate: true },
+  'career-viaduct': { draw: bridgeTrain, bounds: [0, 178, 726, 462], plate: true, cels: 'train' },
   'skill-orbit': { draw: observatory, bounds: [528, 0, 1672, 485] },
   'about-garden': { draw: garden, bounds: [0, 166, 1050, 849] },
   'contact-beacon': { draw: lighthouse, bounds: [332, 0, 1672, 789] },
   'crm-station': { draw: switchboard, bounds: [0, 243, 981, 891] },
   'atelier-book': { draw: storybook, bounds: [788, 0, 1590, 710], plate: true },
-  'chat-flight': { draw: messengers, bounds: [50, 82, 825, 618], plate: true },
-  'camera-arcade': { draw: trackingTrain, bounds: [874, 385, 1536, 941], plate: true },
+  'chat-flight': { draw: messengers, bounds: [50, 82, 825, 618], plate: true, cels: 'courier' },
+  'camera-arcade': { draw: trackingTrain, bounds: [874, 340, 1600, 941], plate: true, cels: 'train' },
   'crm-archive': { draw: archive, bounds: [308, 0, 1672, 674] },
   'atelier-canopy': { draw: greenhouse, bounds: [0, 0, 1672, 941] },
   'chat-relay': { draw: relay, bounds: [0, 0, 1672, 324] },
   'camera-junction': { draw: junction, bounds: [148, 56, 1672, 941] },
 };
+
+async function loadArt(file: string) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.fetchPriority = 'low';
+  image.alt = '';
+  image.src = `/images/environments/${file}.webp`;
+  await image.decode();
+  return image;
+}
 
 export async function animatePainting(frame: HTMLElement, name: Artwork, signal: AbortSignal) {
   if (signal.aborted) return;
@@ -40,17 +51,14 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
   const ctx = context;
   const small = matchMedia('(pointer: coarse), (max-width: 48rem)').matches;
 
-  if (scene.plate) {
-    const plate = new Image();
-    plate.decoding = 'async';
-    plate.fetchPriority = 'low';
-    plate.alt = '';
-    const path = `/images/environments/${name}-plate`;
-    plate.src = path + (small ? '.compact.webp' : '.webp');
-    await plate.decode();
-    if (signal.aborted) return;
-    overlay.append(plate);
-  }
+  // Keep the original illustration visible until every layer has decoded.
+  const [plate, cels] = await Promise.all([
+    scene.plate ? loadArt(`${name}-plate${small ? '.compact' : ''}`) : undefined,
+    scene.cels ? loadArt(`${scene.cels}-cels`) : undefined,
+  ]);
+  if (signal.aborted) return;
+  const assets = { plate, cels };
+  if (plate) overlay.append(plate);
   overlay.append(canvas);
   frame.append(overlay);
 
@@ -96,7 +104,7 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
     if (!drawable) return;
     ctx.clearRect(0, 0, 1672, 941);
     ctx.save();
-    scene.draw(ctx, elapsed);
+    scene.draw(ctx, elapsed, assets);
     ctx.restore();
   }
 

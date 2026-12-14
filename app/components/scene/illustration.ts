@@ -1,6 +1,7 @@
 export type Brush = CanvasRenderingContext2D;
 export type Point = [number, number];
-export type Painter = (ctx: Brush, seconds: number) => void;
+export type PaintingAssets = { plate?: HTMLImageElement; cels?: HTMLImageElement };
+export type Painter = (ctx: Brush, seconds: number, assets: PaintingAssets) => void;
 export const tau = 2 * Math.PI;
 
 export function smooth(value: number) {

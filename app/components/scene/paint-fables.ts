@@ -1,174 +1,260 @@
-import { ellipse, glow, line, polygon, smooth, spark, tau, type Brush, type Point } from './illustration';
+import { glow, smooth, spark, tau, type Brush, type Painter, type Point } from './illustration';
 
-function courier(ctx: Brush, t: number, amber: boolean) {
-  const bright = amber ? '#fff3af' : '#bffffb';
-  const middle = amber ? '#ffbc49' : '#36eced';
-  const dark = amber ? '#c35823' : '#0086ad';
-  const phase = t * 0.8 + (amber ? 0 : Math.PI);
-  const x = 440 - 192 * Math.cos(phase);
-  const y = 381 - 94 * Math.sin(phase) + Math.sin(t * 3) * 12;
-  const depth = 0.88 + 0.18 * Math.sin(phase);
-  const flap = Math.sin(t * 6.5 + (amber ? 0 : 0.86));
+// The poses are registered to the eyes so flapping never shifts the head.
+const poses = [
+  { eyes: [340, 783, 1227, 1672], y: 188, offset: 0, color: '#ffbe54' },
+  { eyes: [109, 553, 992, 1436], y: 628, offset: 443, color: '#58efff' },
+];
+
+function flight(t: number, side: number): Point {
+  const drift = 0.5 - 0.5 * Math.cos(t * 0.96);
+  const x = 451 + side * (94 + drift * 58) + 21 * Math.sin(t * 1.36);
+  const y = 383 + 29 * Math.sin(t * 1.2 + side * 0.8) + side * 42 * drift;
+  return [x, y];
+}
+
+function ribbon(ctx: Brush, t: number, side: number, color: string) {
+  // Two light trails intersect between the couriers like the original illustration.
+  const trail = (u: number): Point => [
+    450 + side * 242 * Math.sin(u),
+    429 + side * 65 * Math.sin(2 * u) + 8 * Math.sin(t + u),
+  ];
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(depth, depth);
-  ctx.rotate(-0.19 * Math.sin(phase + 0.5));
-  // Bank around each end of the orbit, showing the near and far wing in turn.
-  const facing = Math.tanh(3.8 * Math.sin(phase));
-  const spread = Math.sqrt(1 - facing * facing);
-  glow(ctx, 0, -15, 136, middle + '41');
-  for (const side of [-1, 1]) {
-    if (side === 1) {
-      ctx.save();
-      ctx.scale(facing, 1);
-      polygon(ctx, dark, [-10, 12], [-91, 58], [-55, 12], [-121, 17], [-33, -6]);
-      polygon(ctx, middle, [-4, -9], [-88, -7], [-42, 14], [23, 26], [66, -28]);
-      polygon(ctx, bright, [-32, -5], [65, -28], [22, 5]);
-      polygon(ctx, bright, [11, -3], [62, -52], [86, -42], [56, -39]);
-      polygon(ctx, middle, [62, -52], [58, -28], [25, 19], [8, -3]);
-      polygon(ctx, dark, [62, -52], [86, -42], [66, -42]);
-      ellipse(ctx, 60, -43, 2.5, 2.5, '#10213d');
-      ctx.restore();
-      const breadth = 18 * spread;
-      polygon(ctx, middle, [-breadth, -17], [0, -46], [breadth, -17], [0, 23]);
-      polygon(ctx, bright, [0, -46], [breadth, -17], [0, 14]);
-    }
-    const lift = Math.sin(t * 6.5 + (amber ? 0 : 0.86) - side * 0.23);
-    const reach = side * Math.cos(lift * 0.85) * spread;
-    const elbow: Point = [(-30 + side * 25) * facing + reach * 72, -29 - lift * 47];
-    const tip: Point = [elbow[0] + (-62 + side * 30) * facing + reach * 81, -54 - lift * 68 - flap * 19];
-    const fold: Point = [tip[0] + 10 * facing - reach * 33, tip[1] + 42 - 23 * (1 - lift)];
-    const root: Point = [-49 * facing + 12 * reach, 5];
-    polygon(ctx, side > 0 ? middle : dark, [4, 0], elbow, tip, fold, root);
-    polygon(ctx, bright, [1, -3], elbow, tip);
-    polygon(ctx, dark, [-12 * facing, 0], fold, root);
-    polygon(ctx, middle, [-15 * facing, -2], [fold[0] - 24 * facing, fold[1] + 15], root);
-    line(ctx, bright, 1.5, [2, 0], tip);
+  ctx.beginPath();
+  for (let i = 0; i <= 64; i++) ctx.lineTo(...trail((i * Math.PI) / 64));
+  ctx.strokeStyle = color + '99';
+  ctx.lineWidth = 1.7;
+  ctx.stroke();
+  for (let i = 0; i < 26; i++) {
+    const u = (i * 0.618 + t * 0.17) % 1;
+    const [x, y] = trail(u * Math.PI);
+    ctx.globalAlpha = Math.sin(u * Math.PI);
+    spark(ctx, x + 7 * Math.cos(i * 7), y + 14 * Math.sin(i * 13), 1.4 + (i % 5), color);
   }
-  ctx.translate(-18 * facing, 40);
-  ctx.rotate(0.22 * Math.sin(t * 3));
-  polygon(ctx, middle, [-23, -12], [23, -12], [23, 15], [-23, 15]);
-  polygon(ctx, bright, [-23, -12], [0, 6], [23, -12]);
-  line(ctx, dark, 1, [-23, -12], [0, 6], [23, -12]);
   ctx.restore();
 }
 
-export function messengers(ctx: Brush, time: number) {
-  const t = time + 0.45;
-  for (const amber of [true, false]) {
-    for (let i = 0; i < 26; i++) {
-      const age = i / 26;
-      const phase = (t - age * 1.5) * 0.8 + (amber ? 0 : Math.PI);
-      const x = 440 - 192 * Math.cos(phase);
-      const y = 385 - 94 * Math.sin(phase) + age * 16 * Math.cos(7 * i);
-      ellipse(ctx, x, y, 2.9 - age * 2, 2.9 - age * 2, amber ? '#ffcd73bf' : '#82f8ffbf');
-    }
-    courier(ctx, t, amber);
+export const messengers: Painter = (ctx, time, { cels }) => {
+  if (!cels) return;
+  const ratio = cels.naturalWidth / 1774;
+  for (const [index, bird] of poses.entries()) {
+    const side = index ? 1 : -1;
+    const t = time + index * 0.31;
+    ribbon(ctx, t, side, bird.color);
+    const [x, y] = flight(t, side);
+    const phase = t * tau * 1.5 + 0.42 * Math.sin(t * 2.4);
+    const pose = Math.round(1.5 - 1.5 * Math.cos(phase));
+    const size = 0.54 + 0.037 * Math.sin(t * 1.25);
+    const sourceX = index ? bird.eyes[pose] - 93 : bird.eyes[pose] - 370;
+    ctx.save();
+    ctx.translate(x, y + 5 * Math.sin(phase - 0.6));
+    ctx.rotate(side * (0.08 + 0.13 * Math.sin(t * 1.15)));
+    ctx.scale(size, size);
+    glow(ctx, 0, 0, 190, bird.color + '49');
+    ctx.drawImage(
+      cels,
+      sourceX * ratio,
+      bird.offset * ratio,
+      414 * ratio,
+      440 * ratio,
+      index ? -183 : -280,
+      -228,
+      414,
+      440,
+    );
+    ctx.restore();
   }
-}
+};
 
-// A leaf is a curved surface around the binding. The outer edge sweeps a
-// semicircle and the middle lags behind, like a sheet being turned by hand.
-function leaf(ctx: Brush, angle: number, radius: number, bend: number, color: string, thickness: number) {
+// The front and back edges of a sheet share a hinge but flex at different
+// rates. Keeping the hinge fixed lines up the final pose with the illustration.
+function leaf(ctx: Brush, angle: number, radius: number, bend: number, bound = false, curl = 0) {
   const edge = Math.cos(angle) * radius;
-  const lift = -Math.sin(angle) * radius * 0.86;
-  const bow = -bend - Math.sin(angle) * 15;
-  const gradient = ctx.createLinearGradient(0, 0, edge, lift);
-  gradient.addColorStop(0, '#c5864b');
-  gradient.addColorStop(0.16, '#ffdf9b');
-  gradient.addColorStop(0.52, color);
-  gradient.addColorStop(1, '#ffe2ab');
-  const surface = (drop: number) => {
-    ctx.beginPath();
+  const lift = -Math.sin(angle) * radius * 0.87;
+  const curve = -bend * Math.abs(Math.cos(angle));
+  const farEdge = edge * 0.78 + 18 + curl;
+  const edgePath = (drop: number) => {
     ctx.moveTo(0, drop);
-    ctx.bezierCurveTo(edge * 0.3, lift * 0.3 + bow + drop, edge * 0.64, lift * 0.8 + bow + drop, edge, lift + drop);
-    ctx.lineTo(edge * 0.77 + 32, lift * 0.88 - 130 + drop);
     ctx.bezierCurveTo(
-      edge * 0.53 + 32,
-      lift * 0.6 - 130 + bow + drop,
-      edge * 0.24 + 32,
-      lift * 0.23 - 130 + bow + drop,
-      32,
-      -130 + drop,
+      edge * 0.32 + curl * 0.24,
+      lift * 0.32 + curve + drop,
+      edge * 0.69 + curl * 0.6,
+      lift * 0.9 + curve + drop,
+      edge,
+      lift + drop,
+    );
+  };
+  function sheet(drop: number) {
+    ctx.beginPath();
+    edgePath(drop);
+    ctx.quadraticCurveTo(
+      (farEdge + edge) * 0.5 + curl * 0.35,
+      lift * 0.91 - 58 + drop,
+      farEdge,
+      lift * 0.84 - 115 + drop,
+    );
+    ctx.bezierCurveTo(
+      edge * 0.53 + 18 + curl * 0.7,
+      lift * 0.6 - 115 + curve + drop,
+      edge * 0.24 + 18,
+      lift * 0.23 - 115 + curve + drop,
+      18,
+      -115 + drop,
     );
     ctx.closePath();
-  };
-  if (thickness) {
-    surface(thickness + 11);
-    ctx.fillStyle = '#153765';
+  }
+  if (bound) {
+    const leather = ctx.createLinearGradient(0, 0, edge, lift);
+    leather.addColorStop(0, '#112143');
+    leather.addColorStop(0.34, '#174675');
+    leather.addColorStop(0.86, '#09203b');
+    leather.addColorStop(1, '#32618c');
+    // The underside projects forward from the bottom of the page block.
+    ctx.beginPath();
+    edgePath(28);
+    ctx.lineTo(edge + 11, lift + 66);
+    ctx.bezierCurveTo(edge * 0.7 + 9, lift * 0.9 + curve + 66, edge * 0.32 + 7, lift * 0.32 + curve + 66, 7, 66);
+    ctx.closePath();
+    ctx.fillStyle = leather;
     ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#e2a04e';
+    ctx.strokeStyle = '#e8a64f';
+    ctx.lineWidth = 4;
     ctx.stroke();
-    for (let i = thickness; i > 0; i -= 3) {
-      surface(i);
-      ctx.fillStyle = i % 2 ? '#ae8067' : '#e0b891';
+    ctx.lineWidth = 1.5;
+    for (const inset of [33, 60]) {
+      ctx.beginPath();
+      ctx.save();
+      ctx.translate((inset - 28) * 0.24, 0);
+      edgePath(inset);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (let i = 1; i < 5; i++) {
+      const u = i / 5;
+      spark(ctx, edge * u, 44 + lift * u + curve * 3 * u * (1 - u), i === 3 ? 8 : 3);
+    }
+    for (let i = 10; i > 0; i--) {
+      sheet(i * 2.7);
+      ctx.fillStyle = i % 2 ? '#e6cb9d' : '#9b775e';
       ctx.fill();
     }
   }
-  surface(0);
-  ctx.fillStyle = gradient;
+  const paper = ctx.createLinearGradient(0, 0, edge, lift);
+  paper.addColorStop(0, '#d59759');
+  paper.addColorStop(0.13, '#ffedb9');
+  paper.addColorStop(0.47, '#fffcf2');
+  paper.addColorStop(0.91, '#f3e2bf');
+  paper.addColorStop(1, '#fff8e5');
+  sheet(0);
+  ctx.fillStyle = paper;
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#fff3c9';
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#fff5d9';
   ctx.stroke();
 }
 
-export function storybook(ctx: Brush, time: number) {
-  const beat = time % 11;
-  const open = smooth(beat / 1.85) * smooth((11 - beat) / 1.3);
-  const tilt = 0.12 + 1.36 * (1 - open);
-  const rise = Math.sin(time * 1.65) * 9;
-  const magic = smooth((beat - 1.1) / 1.75) * smooth((9.8 - beat) / 1.3);
-  ellipse(ctx, 1190, 673, 176 + rise, 12, '#59321454');
-  glow(ctx, 1190, 490, 285, '#ffb65352');
+function turnPage(ctx: Brush, progress: number, open: number) {
+  const angle = 0.32 + (1.47 - 0.32) * (1 - open);
   ctx.save();
-  ctx.translate(1178, 559 + rise);
-  ctx.rotate(0.048 * Math.sin(time * 0.97));
-  leaf(ctx, Math.PI - tilt, 302, 48, '#fff8de', 36);
-  leaf(ctx, tilt, 302, 48, '#fff8de', 36);
-  for (let i = 0; i < 4; i++) {
-    const turn = smooth(((beat + i * 0.34) % 2.7) / 1.65);
-    const angle = tilt + turn * (Math.PI - 2 * tilt);
-    leaf(ctx, angle, 288 - 5 * i, 48 + 24 * Math.sin(turn * Math.PI), '#fffbea', 0);
-  }
-  glow(ctx, 14, -96, 148, '#fff0ab9a');
-  ctx.restore();
-  if (!magic) return;
-  ctx.save();
-  ctx.globalAlpha = magic;
-  const step = (i: number): Point => [1194 + 15 * i + 43 * Math.sin(i * 0.61), 439 - i * 24 + rise * 0.35];
-  for (let i = 0; i < 14; i++) {
-    const [x, y] = step(i);
-    const width = (88 - i * 4) * smooth(magic * 17 - i);
-    if (!width) continue;
-    glow(ctx, x, y, width * 0.9, '#75ddff4a');
-    polygon(ctx, '#ffb956', [x - width, y], [x + width, y], [x + width, y + 5], [x - width, y + 5]);
-    polygon(ctx, '#fff6cf', [x - width, y], [x + width, y], [x + width + 12, y - 10], [x - width + 12, y - 10]);
-  }
-  if (magic > 0.84) spark(ctx, 1430, 94, (magic - 0.84) * 190 + Math.sin(time * 4) * 4);
-  for (let i = 0; i < 3; i++) {
-    const a = time * 0.93 + (i * tau) / 3;
-    ctx.save();
-    ctx.translate(1204 + Math.cos(a) * 245, 300 + Math.sin(2 * a) * 82);
-    ctx.rotate(0.43 * Math.cos(2 * a));
-    ctx.scale(0.7 + 0.3 * Math.sin(a), 1);
-    ctx.fillStyle = '#ffe9c4';
-    ctx.beginPath();
-    ctx.roundRect(-29, -18, 58, 36, 4);
-    ctx.fill();
-    ctx.strokeStyle = '#cc9043';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-25, -14, 50, 28);
-    spark(ctx, 0, 0, 10, '#d68a33');
-    ctx.restore();
-  }
-  for (let i = 0; i < 34; i++) {
-    const u = (time * 0.14 + i * 0.618) % 1;
-    const a = u * tau + i;
-    const x = 1200 + Math.cos(a) * (220 - u * 91) + 112 * u;
-    const y = 515 - u * 420;
-    spark(ctx, x, y, (2 + (i % 6)) * Math.sin(Math.PI * u), i % 2 ? '#fff6bb' : '#9feaff');
-  }
+  ctx.globalAlpha *= smooth(progress * 5) * smooth((1 - progress) * 5);
+  ctx.translate(1168, 543);
+  const curl = Math.sin(progress * Math.PI);
+  leaf(ctx, angle + smooth(progress) * (Math.PI - 2 * angle), 290, 77 + curl * 37, false, 51 * curl);
   ctx.restore();
 }
+
+const stair: Point[] = [
+  [1165, 483],
+  [1175, 369],
+  [1280, 324],
+  [1376, 262],
+  [1383, 215],
+  [1326, 159],
+  [1356, 129],
+  [1427, 85],
+];
+
+function illuminate(ctx: Brush, time: number) {
+  const phase = (time * 0.32) % 1;
+  for (let i = 0; i < 12; i++) {
+    const progress = (phase + 1 - i * 0.009) % 1;
+    const index = progress * (stair.length - 1);
+    const k = Math.floor(index);
+    const [x, y] = stair[k];
+    const [nx, ny] = stair[k + 1];
+    const t = index - k;
+    glow(ctx, x + (nx - x) * t, y + (ny - y) * t, 38 - i * 2, '#fff1a661');
+  }
+  spark(ctx, 1427, 85, 24 + Math.cos(time * 3.1) * 10, '#fff4cc');
+  for (let i = 0; i < 28; i++) {
+    const u = (time * 0.12 + i * 0.618) % 1;
+    const a = u * tau + i;
+    const x = 1160 + Math.cos(a) * (226 - u * 82) + 150 * u;
+    const y = 515 - u * 438;
+    spark(ctx, x, y, (2 + (i % 5)) * Math.sin(Math.PI * u), i % 2 ? '#fff6bb' : '#9feaff');
+  }
+}
+
+export const storybook: Painter = (ctx, time, { plate }) => {
+  if (!plate) return;
+  const beat = time % 13;
+  const open = smooth(beat / 1.56) * smooth((13 - beat) / 1.42);
+  // Let the original painting supply the gilded binding, pages, and spiral
+  // staircase during the reading pose, including all its hand-painted light.
+  const reading = smooth((beat - 1.53) / 0.69) * smooth((11.5 - beat) / 0.63);
+  // Reveal the stairs upwards only after the covers are fully open.
+  const revealY = 337 - reading * 372;
+  const mask = reading > 0 && reading < 1
+    ? `linear-gradient(black ${(revealY - 30) / 9.41}%, transparent ${(revealY + 30) / 9.41}%)`
+    : '';
+  if (plate.style.maskImage !== mask) plate.style.maskImage = mask;
+  if (reading === 0) {
+    ctx.save();
+    if (plate.style.opacity !== '1') plate.style.opacity = '1';
+    ctx.translate(1168, 549 + 28 * (1 - open));
+    ctx.rotate(0.11 * (1 - open));
+    leaf(ctx, Math.PI - (1.42 - open * 1.21), 271, 63, true);
+    leaf(ctx, 1.42 - open * 1.13, 333, 57, true);
+    const spine = ctx.createLinearGradient(-20, 0, 26, 0);
+    spine.addColorStop(0, '#112039');
+    spine.addColorStop(0.5, '#385380');
+    spine.addColorStop(1, '#0d2139');
+    ctx.fillStyle = spine;
+    ctx.beginPath();
+    ctx.moveTo(-18, 9);
+    ctx.quadraticCurveTo(0, 20, 19, 9);
+    ctx.lineTo(28, 54);
+    ctx.quadraticCurveTo(6, 81, -12, 54);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#eaba69';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    spark(ctx, 5, 39, 10);
+    for (let j = 1; j <= 3; j++) {
+      const fan = 1.44 - open * (1.19 - j * 0.105);
+      leaf(ctx, Math.PI - fan, 274 - j * 9, 65);
+      leaf(ctx, fan + 0.05, 320 - j * 9, 56);
+    }
+    glow(ctx, 0, -78, 186, '#ffcb6caa');
+    ctx.restore();
+  } else {
+    const opacity = reading === 1 ? '0' : '1';
+    if (plate.style.opacity !== opacity) plate.style.opacity = opacity;
+    ctx.save();
+    ctx.globalAlpha = smooth((beat - 2.22) / 0.45) * smooth((10.87 - beat) / 0.45);
+    illuminate(ctx, time);
+    ctx.restore();
+  }
+  const openingLight = Math.max(0, 1 - Math.min(Math.abs(beat - 1.53), Math.abs(beat - 11.5)) / 0.45);
+  if (openingLight) {
+    ctx.save();
+    ctx.globalAlpha = smooth(openingLight);
+    glow(ctx, 1170, 447, 360, '#fff1bdcf');
+    ctx.restore();
+  }
+  for (const start of [3.5, 6.7, 7.02, 10.04]) {
+    const progress = (beat - start) / 1.34;
+    if (progress > 0 && progress < 1) turnPage(ctx, progress, open);
+  }
+};
