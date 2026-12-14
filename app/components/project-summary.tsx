@@ -17,7 +17,6 @@ export function ProjectSummary({ project, locale }: { project: Project; locale: 
           </Link>
         </h3>
         <p>{project.summary}</p>
-        <p className="project-contribution"><strong>{t.contribution}</strong> {project.contribution[0]}</p>
         <ul className="project-stack" aria-label={t.stackLabel}>
           {project.stack.slice(0, 5).map(technology => <li key={technology}>{technology}</li>)}
         </ul>

@@ -27,7 +27,7 @@ export const skillGroups: readonly SkillGroup[] = [
     evidence: [
       { project: 'customer-support-crm', technologies: 'React · Mantine · Zustand · REST APIs' },
       { project: 'cf-chat', technologies: 'Next.js · SSE · Webhooks' },
-      { project: 'cognitive-atelier', technologies: 'FastAPI · Next.js' },
+      { project: 'cognitive-atelier', technologies: 'React · FastAPI' },
     ],
   },
   {

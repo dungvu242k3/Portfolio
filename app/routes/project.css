@@ -1,100 +1,75 @@
-.detail-page { padding-top: clamp(1.1rem, 3vw, 2.75rem); }
-.detail-header {
-  min-width: 0;
-  margin-block: clamp(.8rem, 2.5vw, 2rem) clamp(1.8rem, 4vw, 3.25rem);
-}
-.detail-header h1 {
-  font-size: clamp(2.2rem, 4.6vw, 4.3rem);
-  overflow-wrap: anywhere;
-}
-.detail-header > .secondary { font-size: var(--type-small); }
-.project-facts {
+.detail-page { padding-top: clamp(1rem, 2.2vw, 2.3rem); }
+.detail-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: .65rem 1rem;
-  max-width: 45rem;
-  margin-block: 1.35rem 1.1rem;
-}
-.project-facts dt, .case-stack dt { color: var(--secondary); font-size: var(--type-small); }
-.project-facts dd, .case-stack dd { font-weight: 590; }
-.case-actions {
-  display: flex;
+  gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
-  flex-wrap: wrap;
-  gap: .35rem 1.25rem;
+  margin-block: clamp(1.2rem, 3vw, 3rem) clamp(2rem, 4vw, 3.5rem);
 }
-.project-facts:last-child { margin-bottom: 0; }
-.case-grid {
+.detail-header .project-category { color: var(--amber-light); font-weight: 620; }
+.detail-header h1 {
+  font-size: clamp(2.15rem, 4.35vw, 4.15rem);
+  line-height: 1.06;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+}
+.detail-header .detail-lede {
+  margin-block: 1rem 1.3rem;
+  font-size: clamp(1rem, 1.37vw, 1.24rem);
+  line-height: 1.55;
+  color: #e3eefc;
+  text-wrap: pretty;
+}
+.detail-header .project-stack li { background: #0e2235ca; color: #c9e3ff; }
+.case-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.case-actions a {
+  color: var(--amber-light);
+  font-size: 1rem;
+  border-bottom: 2px solid var(--amber-glow);
+}
+.case-actions a:hover { color: #fff; text-decoration: none; }
+.detail-intro .project-art { aspect-ratio: 1.55; }
+.detail-intro .project-art a { display: block; height: 100%; cursor: zoom-in; }
+.detail-intro .project-art a:focus-visible { outline-offset: -3px; }
+.detail-intro .project-art figcaption { pointer-events: none; }
+.project-flow, .project-gallery {
+  border-top: 1px solid #9fb6d436;
+  padding-top: clamp(1.4rem, 3vw, 2.3rem);
+}
+.project-flow h2, .project-gallery h2 {
+  font-size: clamp(1.45rem, 2.15vw, 2rem);
+  letter-spacing: -.04em;
+  margin-bottom: 1.6rem;
+}
+.project-flow ol, .project-gallery > div {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  grid-template-rows: max-content 1fr;
-  grid-template-areas: "contribution evidence" "details evidence";
-  gap: 2.6rem clamp(2rem, 6vw, 6rem);
-  align-items: start;
-  border-top: 1px solid var(--line);
-  padding-top: clamp(1.7rem, 4vw, 3rem);
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: clamp(1.4rem, 3vw, 3.4rem);
 }
-.case-contribution { grid-area: contribution; }
-.project-evidence { grid-area: evidence; min-width: 0; }
-.case-body { grid-area: details; }
-.case-contribution h2, .project-evidence h2 {
-  font-size: var(--type-lead);
-  margin-bottom: .8rem;
-  letter-spacing: -.03em;
+.project-flow h3 {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  font-size: clamp(1.12rem, 1.5vw, 1.34rem);
+  letter-spacing: -.025em;
+  margin-bottom: .65rem;
 }
-.case-contribution ul { list-style: disc; padding-left: 1.25rem; }
-.case-contribution li + li { margin-top: .6rem; }
-.case-stack { margin-top: 1.4rem; }
-.case-stack dd { margin-top: .18rem; }
-.evidence-list { display: grid; gap: 1.2rem; }
-.project-evidence .evidence-item { margin: 0; }
-.evidence-image-link { display: block; }
-.evidence-image-link img {
-  display: block;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: .35rem;
-  aspect-ratio: auto;
+.project-flow h3 span {
+  font-size: .86rem;
+  color: var(--amber-light);
+  letter-spacing: .05em;
+  font-variant-numeric: tabular-nums;
 }
-.evidence-image-link .artboard-preview {
-  height: auto;
-  aspect-ratio: 8 / 5;
-  object-fit: cover;
-  object-position: top;
-}
-.evidence-item figcaption {
-  display: grid;
-  margin-top: .45rem;
-  font-size: var(--type-small);
-}
-.evidence-item figcaption strong { color: var(--ink); font-weight: 630; }
-.evidence-reference { padding: .8rem 1rem; border: 1px solid var(--line); background: var(--surface); }
-.evidence-reference > span { display: block; font-size: var(--type-small); }
-.evidence-reference .text-action { justify-content: flex-start; }
-.evidence-reference svg { flex-shrink: 0; }
-.evidence-reference p { font-size: var(--type-small); }
-.workflow { margin: 0 0 1.2rem; padding: 1rem; background: var(--blue-field); border-radius: .35rem; }
-.workflow figcaption { color: var(--ink); margin: 0 0 .75rem; font-size: var(--type-small); font-weight: 630; }
-.workflow ol { display: grid; gap: .6rem; list-style: none; }
-.workflow li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); align-items: center; gap: .5rem; }
-.workflow li span { grid-column: 2; grid-row: 1; font-size: var(--type-small); }
-.workflow-arrow { transform: rotate(90deg); grid-column: 1; grid-row: 1; color: var(--accent); }
-
-@media (max-width: 48rem) {
-  .case-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas: "contribution" "evidence" "details";
-    gap: 2rem;
-  }
-  .project-facts { gap: .6rem; }
-  .project-facts dd { font-size: var(--type-small); }
-  .case-actions { column-gap: .9rem; }
-}
-.detail-intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 5%; align-items: center; }
-.detail-intro .project-art { aspect-ratio: 1.56; margin-bottom: 1.5rem; }
-.detail-page > .text-action { margin-bottom: .8rem; }
+.project-flow p { color: var(--secondary); text-wrap: pretty; }
+.project-gallery { margin-top: 3rem; }
+.project-gallery > div { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.project-gallery img { display: block; width: 100%; height: auto; border-radius: .7rem; cursor: zoom-in; }
+.project-gallery figcaption { margin-top: .6rem; color: var(--secondary); font-size: var(--type-small); }
 @media (max-width: 56rem) {
-  .detail-intro { grid-template-columns: minmax(0,1fr); gap: 0; }
-  .detail-intro .project-art { grid-row: 1; aspect-ratio: 2.2; max-height: 15rem; margin-bottom: .65rem; }
+  .detail-intro, .project-flow ol, .project-gallery > div { grid-template-columns: minmax(0,1fr); }
+  .detail-intro { margin-top: .7rem; gap: 1.4rem; }
+  .detail-intro .project-art { max-height: 22rem; }
+  .detail-header h1 { margin-block: .6rem .9rem; }
+  .case-actions { margin-top: .5rem; }
+  .project-flow h3 { margin-bottom: .4rem; }
 }

@@ -1,5 +1,5 @@
 import { profile } from './profile';
-import type { ProjectSlug } from '../lib/content-types';
+import type { Project, ProjectSlug } from '../lib/content-types';
 
 export { languageOf, localizedPath, type Locale } from '../lib/locale-paths';
 
@@ -24,17 +24,8 @@ export const copy = {
     projects: 'Projects', experience: 'Experience', about: 'Education & credentials', contact: 'Contact',
     download: 'Download CV', viewWork: 'View projects', featured: 'Selected projects',
     navigation: 'Navigation', skip: 'Skip to content', technical: 'Technical details',
-    contribution: 'My contribution', challenge: 'The problem', decision: 'Technical decision',
-    result: 'Current outcome', evidence: 'Project evidence', education: 'Education', skills: 'Skills',
-    roleLabel: 'My role', statusLabel: 'Project status', stackLabel: 'Technology',
+    overview: 'How it works', gallery: 'Inside the app', education: 'Education', skills: 'Skills', stackLabel: 'Technology',
     moreProjects: 'More projects', fullImage: 'Open full image',
-    evidenceTypes: {
-      'app-capture': 'Application screenshot',
-      'design-artboard': 'Design reference',
-      'interface-study': 'Interface study',
-      architecture: 'Architecture documentation',
-      'product-context': 'Public product information',
-    },
     degree: profile.education.degree, university: profile.education.institution,
     screen: 'Learning roadmap · App screenshot',
     live: 'Live demo', missing: 'Page not found', back: 'Back to projects', home: 'Back to home',
@@ -61,17 +52,8 @@ export const copy = {
     projects: 'Dự án', experience: 'Kinh nghiệm', about: 'Học vấn và chứng chỉ', contact: 'Liên hệ',
     download: 'Tải CV tiếng Anh', viewWork: 'Xem dự án', featured: 'Dự án nổi bật',
     navigation: 'Điều hướng', skip: 'Bỏ qua đến nội dung', technical: 'Chi tiết kỹ thuật',
-    contribution: 'Phần tôi thực hiện', challenge: 'Bài toán', decision: 'Quyết định kỹ thuật',
-    result: 'Kết quả hiện tại', evidence: 'Bằng chứng dự án', education: 'Học vấn', skills: 'Kỹ năng',
-    roleLabel: 'Vai trò của tôi', statusLabel: 'Trạng thái dự án', stackLabel: 'Công nghệ',
+    overview: 'Cách hoạt động', gallery: 'Giao diện ứng dụng', education: 'Học vấn', skills: 'Kỹ năng', stackLabel: 'Công nghệ',
     moreProjects: 'Dự án khác', fullImage: 'Mở ảnh đầy đủ',
-    evidenceTypes: {
-      'app-capture': 'Ảnh giao diện ứng dụng',
-      'design-artboard': 'Ảnh bản thiết kế',
-      'interface-study': 'Giao diện minh họa',
-      architecture: 'Tài liệu kiến trúc',
-      'product-context': 'Thông tin sản phẩm công khai',
-    },
     degree: 'Cử nhân Công nghệ thông tin', university: 'Trường Đại học Kiến trúc Hà Nội',
     screen: 'Lộ trình học · Ảnh giao diện ứng dụng',
     live: 'Xem bản chạy', missing: 'Không tìm thấy trang', back: 'Về danh sách dự án', home: 'Về trang chủ',
@@ -83,75 +65,49 @@ type ProjectTranslation = {
   title: string;
   category: string;
   summary: string;
-  role: string;
-  status: string;
-  problem: string;
-  contribution: readonly string[];
-  decision: string;
-  tradeoff: string;
-  outcome: string;
+  features: Project['features'];
   evidence: readonly string[];
 };
 
 export const vietnameseProjects: Record<ProjectSlug, ProjectTranslation> = {
   'customer-support-crm': {
     title: 'CRM chăm sóc khách hàng', category: 'Công cụ nội bộ · Edmicro',
-    summary: 'Không gian làm việc nội bộ quản lý hồ sơ khách hàng, ticket và các cuộc hội thoại hỗ trợ tại Edmicro.',
-    role: 'Lập trình viên Full Stack tại Edmicro', status: 'Hệ thống nội bộ đang phát triển',
-    problem: 'Nhân viên chăm sóc khách hàng cần xem hồ sơ, ticket và email khi tiếp nhận hoặc bàn giao yêu cầu.',
-    contribution: [
-      'Xây giao diện khách hàng và ticket bằng React, TypeScript, Mantine và Zustand.',
-      'Tích hợp API cho phân công, trạng thái, đính kèm, trả lời email và lịch sử tương tác của khách hàng.',
-      'Phát triển giao diện hộp thư đa kênh cho hội thoại, cuộc gọi và lịch gọi lại.',
+    summary: "CRM của Edmicro đặt hồ sơ khách hàng, ticket và email cạnh nhau để nhân viên có thể tiếp nhận và bàn giao yêu cầu mà vẫn nắm được lịch sử trao đổi.",
+    features: [
+      { title: "Tra cứu hồ sơ", description: "Khi mở một ticket, nhân viên có thể xem thông tin liên hệ và đọc lại những lần trao đổi trước với khách hàng." },
+      { title: "Phân công xử lý", description: "Người phụ trách được gán trực tiếp trên ticket. Mỗi lần chuyển trạng thái, nhân viên có thể thêm ghi chú và tệp đính kèm cho người tiếp nhận." },
+      { title: "Phản hồi khách hàng", description: "Nhân viên đọc chuỗi email và trả lời ngay trong ticket. Với yêu cầu cần gọi lại, họ có thể đặt lịch từ màn hình hội thoại." },
     ],
-    decision: 'Kết nối API ticket và danh bạ hiện có để nhân viên xem được lịch sử khách hàng ngay khi xử lý yêu cầu.',
-    tradeoff: 'Giao diện hộp thư có luồng hội thoại, cuộc gọi và lịch gọi lại. Khả năng triển khai thực tế khác nhau theo từng kênh.',
-    outcome: 'Tập trung thông tin khách hàng, phân công, trạng thái ticket, tài liệu đính kèm và trả lời email trong cùng hệ thống.',
-    evidence: ['Trang giới thiệu công khai của Trường Học Số'],
+    evidence: ['Trang Trường Học Số'],
   },
   'cf-chat': {
-    title: 'CF Chat', category: 'Hệ thống thời gian thực · Edmicro',
-    summary: 'Kết nối chat hỗ trợ kỳ thi, Zalo và hộp thư nhân viên trong một hệ thống.',
-    role: 'Lập trình viên Full Stack tại Edmicro', status: 'Hệ thống hỗ trợ nội bộ',
-    problem: 'Nhân viên hỗ trợ cần giữ được ngữ cảnh của hội thoại giữa tiện ích chat kỳ thi và các kênh khác.',
-    contribution: [
-      'Phát triển API Next.js, luồng sự kiện SSE và webhook cho gateway.',
-      'Tích hợp Zalo, xử lý sự kiện và lưu dữ liệu hội thoại.',
-      'Triển khai phân quyền, xác thực hai bước và lưu tin nhắn, tệp bằng D1, R2 và Durable Objects.',
+    title: 'CF Chat', category: 'Hộp thư nội bộ · Edmicro',
+    summary: "CF Chat đưa tin nhắn Zalo và câu hỏi từ cửa sổ hỗ trợ kỳ thi về cùng một hộp thư. Nhân viên có thể nhận hội thoại, trả lời và chuyển tiếp cho đồng nghiệp.",
+    features: [
+      { title: "Tiếp nhận đa kênh", description: "Tin nhắn từ Zalo đi qua webhook và xuất hiện cùng các cuộc trò chuyện từ phòng thi. Nhân viên có thể lọc theo kênh và xem các yêu cầu đang chờ hỗ trợ." },
+      { title: "Bàn giao hội thoại", description: "Nhân viên nhận cuộc trò chuyện từ hàng chờ, thêm nhãn hoặc ghi chú nội bộ và chuyển cho đồng nghiệp khi cần. Lịch sử trao đổi đi cùng hội thoại." },
+      { title: "Cập nhật trực tiếp", description: "SSE đưa tin nhắn mới đến hộp thư mà không cần tải lại trang. D1 lưu nội dung hội thoại, còn R2 lưu hình ảnh và tệp đính kèm." },
     ],
-    decision: 'Dùng SSE để cập nhật hội thoại, D1 để lưu bản ghi và R2 để lưu tệp đa phương tiện.',
-    tradeoff: 'Nhân viên tiếp nhận yêu cầu chăm sóc khách hàng. Phản hồi tự động phụ thuộc vào cấu hình từng kênh.',
-    outcome: 'Gateway hội thoại dùng chung cho các kênh, có cập nhật trực tiếp và hộp thư hỗ trợ nhân viên xử lý yêu cầu.',
-    evidence: ['Bản thiết kế hộp thư hợp nhất của CF Chat'],
+    evidence: ['Xem thiết kế hộp thư'],
   },
   'cognitive-atelier': {
     title: 'Cognitive Atelier', category: 'Nền tảng học tập AI',
-    summary: 'Không gian học có chatbot RAG, flashcard và công cụ luyện tập.',
-    role: 'Phát triển AI và Full Stack', status: 'Có bản chạy công khai',
-    problem: 'Người học cần tìm nội dung liên quan, đặt câu hỏi và luyện tập ngay trong cùng không gian làm việc.',
-    contribution: [
-      'Xây truy xuất kết hợp trên Qdrant, tích hợp OpenAI, Gemini và Ollama.',
-      'Thiết kế dữ liệu MongoDB và Qdrant cho truy xuất và metadata của nhiều người dùng.',
-      'Phát triển ứng dụng FastAPI và Next.js, truyền phản hồi theo luồng và triển khai bằng Docker cùng CI/CD.',
+    summary: "Cognitive Atelier biến tài liệu của người học thành một góc học tập cá nhân. Người học có thể hỏi AI, mở lại đoạn trích dẫn và luyện tập bằng thẻ ghi nhớ hoặc câu hỏi trắc nghiệm.",
+    features: [
+      { title: "Chọn tài liệu", description: "Người học gom tài liệu theo chủ đề vào sổ tay và chọn nguồn cho từng lần hỏi đáp hoặc tạo bài tập." },
+      { title: "Đối chiếu câu trả lời", description: "Qdrant kết hợp tìm kiếm theo nghĩa với tìm từ khóa bằng BM25. Chatbot trả lời dựa trên các đoạn liên quan và cho phép mở trích dẫn để kiểm tra nguồn." },
+      { title: "Ôn tập cách quãng", description: "Người học tạo thẻ và bài trắc nghiệm từ tài liệu đã chọn. Thuật toán SM-2 điều chỉnh lịch ôn từng thẻ theo mức độ ghi nhớ." },
     ],
-    decision: 'Kết hợp truy xuất ngữ nghĩa và BM25 để tìm được cả nội dung tương đồng lẫn từ khóa chính xác.',
-    tradeoff: 'Duy trì chỉ mục và metadata theo người dùng trong khi truyền phản hồi dần về giao diện.',
-    outcome: 'Có bản chạy công khai với chatbot AI và công cụ luyện tập. Các ảnh ghi lại giao diện ở môi trường kiểm thử hoặc chạy local.',
-    evidence: ['Lộ trình học trong bản chạy local', 'Không gian lớp học với dữ liệu demo', 'Màn luyện đọc trong kịch bản kiểm thử'],
+    evidence: ['Lộ trình học · Bản xem thử', 'Lớp học · Dữ liệu mẫu', 'Luyện đọc · Bài tập mẫu'],
   },
   'multi-camera-tracking': {
     title: 'Theo dõi đa camera', category: 'Thị giác máy tính · Tìm kiếm video',
-    summary: 'Tìm kiếm và hiển thị quỹ đạo đối tượng qua nhiều luồng camera.',
-    role: 'Phát triển AI và Full Stack', status: 'Mã nguồn công khai',
-    problem: 'Theo dõi qua nhiều camera cần phát hiện đối tượng, so khớp nhận dạng, tìm kiếm và hiển thị quỹ đạo.',
-    contribution: [
-      'Xây pipeline suy luận với YOLO, TensorRT, DeepStream và OSNet ReID.',
-      'Tích hợp tìm kiếm tương đồng Qdrant và lưu dữ liệu camera trong PostgreSQL.',
-      'Phát triển ứng dụng React/FastAPI hiển thị quỹ đạo theo thời gian thực qua WebSocket.',
+    summary: "Hệ thống giúp người xem tìm những lần một người có thể đã xuất hiện trên nhiều camera. Giao diện sắp xếp kết quả theo thời gian để đối chiếu hình ảnh và xem lại đường di chuyển.",
+    features: [
+      { title: "Xử lý video", description: "DeepStream tiếp nhận nhiều luồng video. YOLOv8 phát hiện người trong khung hình và bộ theo dõi nối các lần xuất hiện liên tiếp trong cùng một camera." },
+      { title: "Tìm hình ảnh tương đồng", description: "OSNet chuyển đặc điểm ngoại hình thành vector. Qdrant tìm các kết quả gần nhất để người xem đối chiếu những lần xuất hiện ở các góc quay khác nhau." },
+      { title: "Dựng lại hành trình", description: "Hệ thống ghép kết quả với thời gian và thông tin camera trong PostgreSQL. Giao diện React nhận sự kiện qua WebSocket để cập nhật quỹ đạo trên màn hình." },
     ],
-    decision: 'Tách tìm kiếm vector trong Qdrant khỏi dữ liệu thời gian và camera trong PostgreSQL.',
-    tradeoff: 'Kết quả tương đồng cần được ghép với sự kiện camera để dựng lại quỹ đạo.',
-    outcome: 'Kết hợp suy luận đa camera, tìm kiếm theo độ tương đồng và hiển thị quỹ đạo trong React.',
     evidence: ['Sơ đồ kiến trúc trong README của dự án'],
   },
 };

@@ -6,7 +6,7 @@ import { projects } from '../content/projects';
 import { projectContent } from '../lib/project-content';
 import { notFoundMetadata, pageMetadata } from '../lib/metadata';
 import { ExternalArrow, SiteMenu } from '../components/site-header';
-import { ProjectEvidence } from '../components/project-evidence';
+import { ProjectGallery } from '../components/project-evidence';
 import { SectionBackground } from '../components/scene/section-background';
 import './project.css';
 import NotFound from './not-found';
@@ -27,51 +27,51 @@ export default function ProjectPage() {
   if (!original) return <NotFound />;
   const project = projectContent(original, locale);
 
+  const preview = project.evidence[0];
+  const actions = project.links.length || !preview ? project.links : [
+    { label: preview.label, url: preview.href ?? preview.asset },
+  ];
+
   return (
     <>
       <SiteMenu />
       <main id="main" className="site-frame detail-page" tabIndex={-1}>
-        <SectionBackground scene={`${original.slug}-detail`} />
+        <SectionBackground scene={`${project.slug}-detail`} />
         <Link viewTransition className="text-action" to={`${localizedPath(locale)}#projects`}>
           <ArrowLeft size={18} aria-hidden="true" />{t.back}
         </Link>
         <div className="detail-intro">
-        <header className="detail-header">
-          <p className="secondary">{project.category}</p>
-          <h1>{project.title}</h1>
-          <p className="detail-lede">{project.summary}</p>
-          <dl className="project-facts">
-            <div><dt>{t.roleLabel}</dt><dd>{project.role}</dd></div>
-            <div><dt>{t.statusLabel}</dt><dd>{project.status}</dd></div>
-          </dl>
-          {project.links.length > 0 && (
+          <header className="detail-header">
+            <p className="project-category">{project.category}</p>
+            <h1>{project.title}</h1>
+            <p className="detail-lede">{project.summary}</p>
+            <ul className="project-stack" aria-label={t.stackLabel}>
+              {project.stack.map(technology => <li key={technology}>{technology}</li>)}
+            </ul>
             <div className="case-actions">
-              {project.links.map((link) => (
-                <a key={link.url} className="text-action" href={link.url}>{link.label}<ExternalArrow /></a>
+              {actions.map(link => (
+                <a key={link.url} className="text-action" href={link.url} target="_blank" rel="noopener noreferrer">
+                  {link.label}<ExternalArrow />
+                </a>
               ))}
             </div>
-          )}
-        </header>
-        <ProjectArt slug={original.slug} locale={locale} priority />
-        </div>
-        <div className="case-grid">
-          <section id="contribution" className="case-contribution" tabIndex={-1} aria-labelledby="contribution-heading">
-            <h2 id="contribution-heading">{t.contribution}</h2>
-            <ul>
-              {project.contribution.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-            <dl className="case-stack">
-              <dt>{t.stackLabel}</dt>
-              <dd>{project.stack.join(' · ')}</dd>
-            </dl>
-          </section>
-          <ProjectEvidence project={project} locale={locale} />
-          <div className="case-body">
-            <section><h2>{t.challenge}</h2><p>{project.problem}</p></section>
-            <section><h2>{t.decision}</h2><p>{project.decision}</p><p>{project.tradeoff}</p></section>
-            <section><h2>{t.result}</h2><p>{project.outcome}</p></section>
+          </header>
+          <div id="evidence">
+            <ProjectArt slug={project.slug} locale={locale} priority fullImage={preview?.asset} />
           </div>
         </div>
+        <section id="contribution" className="project-flow" aria-labelledby="flow-heading">
+          <h2 id="flow-heading">{t.overview}</h2>
+          <ol>
+            {project.features.map((feature, index) => (
+              <li key={feature.title}>
+                <h3><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{feature.title}</h3>
+                <p>{feature.description}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <ProjectGallery project={project} locale={locale} />
       </main>
     </>
   );

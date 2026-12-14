@@ -264,8 +264,6 @@ body:has(.home-page) { background: var(--page); }
 .project-row h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .project-row h3 a:focus-visible { outline-offset: .35rem; }
 .project-row:hover h3 a { color: var(--accent); }
-.project-contribution { color: var(--secondary); }
-.project-contribution strong { display: block; color: var(--ink); margin-bottom: .18rem; }
 .project-stack { display: flex; flex-wrap: wrap; gap: .45rem; }
 .project-stack li {
   padding: .22rem .7rem;
@@ -330,15 +328,6 @@ body:has(.home-page) { background: var(--page); }
 .detail-page { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
 .detail-header h1 { margin-block: .45rem 1rem; }
 .detail-lede { margin-bottom: 1rem; font-size: var(--type-lead); max-width: 54ch; }
-.case-body { max-width: 68ch; }
-.case-body section + section { margin-top: 2.8rem; }
-.case-body h2 { font-size: var(--type-lead); margin-bottom: .65rem; letter-spacing: -.03em; }
-.case-body p + p { margin-top: .6rem; }
-.case-body ul { list-style: disc; padding-left: 1.25rem; }
-.case-body li + li { margin-top: .45rem; }
-.project-evidence figure { margin-block: 1.5rem; }
-.project-evidence img { width: 100%; height: auto; }
-.project-evidence figcaption { margin-top: .5rem; color: var(--secondary); }
 
 @media (max-width: 48rem) {
   .hero { min-height: max(calc(33.5rem + var(--menu-space)), 100svh); }

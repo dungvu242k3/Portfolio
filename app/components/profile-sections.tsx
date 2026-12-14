@@ -32,7 +32,7 @@ function ProjectLink({ slug, locale, preview = false }: { slug: ProjectSlug; loc
   const project = projectBySlug.get(slug);
   if (!project) return null;
   return (
-    <a className="text-action profile-link" href={localizedPath(locale, `/projects/${slug}#contribution`)}>
+    <a className="text-action profile-link" href={localizedPath(locale, `/projects/${slug}`)}>
       {preview && <img className="skill-project-thumb" src={projectCovers[slug].src} alt=""
         width={104} height={62} loading="lazy" decoding="async" />}
       <span>{projectContent(project, locale).title}</span>

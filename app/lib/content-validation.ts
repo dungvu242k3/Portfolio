@@ -67,8 +67,9 @@ export function validateContent(
     errors.push('Exactly three projects must be featured.');
   }
   for (const project of projects) {
-    if (!project.contribution.length || project.contribution.some((item) => !item.trim())) {
-      errors.push(`${project.slug}: record the candidate's contributions.`);
+    if (!project.summary.trim() || !project.features.length ||
+        project.features.some(item => !item.title.trim() || !item.description.trim())) {
+      errors.push(`${project.slug}: describe the product and its features.`);
     }
     for (const { label, url } of project.links) {
       if (!label.trim() || !httpsUrl(url)) errors.push(`${project.slug}: use a named HTTPS link.`);

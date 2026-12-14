@@ -55,13 +55,7 @@ export type Project = {
   featured: boolean;
   summary: string;
   stack: readonly string[];
-  role: string;
-  status: string;
-  problem: string;
-  contribution: readonly string[];
-  decision: string;
-  tradeoff: string;
-  outcome: string;
+  features: readonly { title: string; description: string }[];
   links: readonly { label: string; url: string }[];
   evidence: readonly ProjectEvidence[];
   metrics?: readonly { value: string; source: string; context: string }[];
