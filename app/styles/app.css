@@ -252,18 +252,18 @@ body:has(.home-page) { background: var(--page); }
   padding-block: clamp(3rem, 8svh, 6rem);
   min-height: min(44rem, 76svh);
 }
-.project-list:first-of-type .project-row:nth-child(even), .project-list + .project-list .project-row {
+.project-row:has([data-environment="cognitive-atelier"], [data-environment="multi-camera-tracking"]) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  --copy-column: 1;
+  --focus-x: 100%;
 }
-.project-list:first-of-type .project-row:nth-child(even) .project-art, .project-list + .project-list .project-art { grid-area: 1 / 2; }
 .project-row + .project-row { border-top: 1px solid var(--line); }
-.project-copy { display: grid; gap: 1.1rem; }
+.project-copy { grid-column: var(--copy-column, 2); display: grid; gap: 1.1rem; }
 .project-category { display: flex; align-items: center; gap: 1rem; color: var(--secondary); font-size: .92rem; }
 .project-row h3 { font-size: clamp(2.1rem, 3.6vw, 4rem); letter-spacing: -.055em; line-height: 1.08; }
 .project-row h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .project-row h3 a:focus-visible { outline-offset: .35rem; }
 .project-row:hover h3 a { color: var(--accent); }
-.project-row .project-art { aspect-ratio: 1.34; }
 .project-contribution { color: var(--secondary); }
 .project-contribution strong { display: block; color: var(--ink); margin-bottom: .18rem; }
 .project-stack { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -363,13 +363,16 @@ body:has(.home-page) { background: var(--page); }
   }
   .chapter-project-controls button { text-wrap: balance; }
   .hero-actions { column-gap: .65rem; }
-  .split-section, .project-list .project-row, .project-list:first-of-type .project-row:nth-child(even), .project-list + .project-list .project-row {
-    grid-template-columns: minmax(0,1fr);
+  .split-section { grid-template-columns: minmax(0,1fr); }
+  .home-page .project-list .project-row {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: clamp(12rem, 36svh, 25rem);
+    padding-bottom: 1.5rem;
+    min-height: calc(100svh - var(--menu-space));
   }
-  .project-list:first-of-type .project-row:nth-child(even) .project-art, .project-list + .project-list .project-art { grid-area: auto; }
-  .project-row { min-height: auto; padding-block: 1.9rem 2.5rem; gap: 1.35rem; }
-  .project-row .project-art { aspect-ratio: 1.68; }
-  .project-copy { gap: .72rem; }
+  .project-copy { width: 100%; gap: .72rem; }
   .project-row h3 { font-size: clamp(1.85rem,8vw,2.5rem); }
 }
 @media (max-width: 23rem) {

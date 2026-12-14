@@ -48,7 +48,7 @@
 }
 @media(max-width:48rem) {
   .workstation { padding-bottom: 3.5rem; }
-  .night-sky img { object-position: 50% 74%; }
+  .night-sky img { object-position: 15% 74%; }
   .night-sky::after {
     background: linear-gradient(#070f1c55, #07132485 32%, #071324bf 68%, #07132416 84%, #07132444);
   }

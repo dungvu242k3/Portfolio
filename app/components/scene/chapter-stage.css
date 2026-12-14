@@ -34,26 +34,42 @@
   box-shadow: 0 16px 38px #03080cc2;
   transform: perspective(550px) rotateY(-12deg) rotateX(5deg);
 }
-.chapter-fallback span {
-  position: absolute;
-  width: 34%;
-  aspect-ratio: 1;
-  transform: perspective(720px) rotateX(49deg) rotateZ(var(--fallback-yaw, -38deg)) translateY(var(--layer, 0px));
-  transition: transform .4s cubic-bezier(.2,.82,.3,1);
-  background: linear-gradient(140deg, #33577b, #162b40);
-  border: 1px solid #addcff77;
-  border-radius: 20%;
-  box-shadow: 0 10px 27px #060d1acc;
+.letter {
+  position: relative;
+  width: min(39%, 12rem);
+  aspect-ratio: 1.65;
+  background: #15395b;
+  border-radius: .5rem;
+  transform: rotate(-8deg);
+  box-shadow: 0 14px 34px #020b1ccc;
 }
-.chapter-fallback span:first-child { --layer: 3.25rem; }
-.chapter-fallback span:nth-child(2) { --layer: .5rem; }
-.chapter-fallback span:last-child { --layer: -2.25rem; }
-[data-scene-chapter=about] .chapter-fallback span { border-radius: 50%; }
-[data-scene-chapter=about][data-scene-selection="1"] .chapter-fallback { --fallback-yaw: 34deg; }
-[data-scene-chapter=contact] .chapter-fallback span { width: 39%; aspect-ratio: 1.75; }
-[data-scene-chapter=contact][data-scene-selection="1"] .chapter-fallback span:last-child {
-  --layer: -5rem;
-  background: linear-gradient(135deg,#b2d6f1,#6d9ec9);
+.letter::before, .letter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.letter::before {
+  background: linear-gradient(#76b3d7, #3f759f);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+.letter::after {
+  background: linear-gradient(#ffdaa0, #dd964c);
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+  transform-origin: top;
+}
+.letter span {
+  position: absolute;
+  inset: 8% 7%;
+  background: #fff0d2;
+  border-radius: .25rem;
+  z-index: -1;
+}
+[data-scene-selection="1"] .letter::after { transform: rotateX(180deg); z-index: -1; }
+[data-scene-selection="1"] .letter span { translate: 0 -53%; }
+@media (prefers-reduced-motion: no-preference) {
+  .letter::after { transition: transform .3s ease; }
+  .letter span { transition: translate .3s ease .12s; }
 }
 .chapter-stage-embedded {
   position: absolute;

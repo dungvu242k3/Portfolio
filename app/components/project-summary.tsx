@@ -1,16 +1,14 @@
-import { ProjectArt } from './project-art';
 import { Link } from 'react-router';
 import { copy, localizedPath, type Locale } from '../content/language';
 import type { Project } from '../lib/content-types';
 import { ExternalArrow } from './site-header';
-import { projectEnvironments, SectionBackground } from './scene/section-background';
+import { SectionBackground } from './scene/section-background';
 
 export function ProjectSummary({ project, locale }: { project: Project; locale: Locale }) {
   const t = copy[locale];
   return (
     <article className="project-row">
-      <SectionBackground scene={projectEnvironments[project.slug]} />
-      <ProjectArt slug={project.slug} locale={locale} />
+      <SectionBackground scene={project.slug} />
       <div className="project-copy">
         <p className="project-category">{project.category}</p>
         <h3>

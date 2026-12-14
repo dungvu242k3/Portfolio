@@ -15,8 +15,8 @@ export function Workstation({ locale }: { locale: Locale }) {
   return (
     <figure className="workstation">
       <picture className="night-sky" aria-hidden="true">
-        <source media="(max-width: 48rem)" srcSet="/images/environments/landing-mobile.webp" />
-        <img src="/images/environments/landing.webp" alt="" width={1600} height={900} fetchPriority="high" />
+        <source media="(max-width: 48rem)" srcSet="/images/environments/hanoi-twilight.compact.webp" />
+        <img src="/images/environments/hanoi-twilight.webp" alt="" width={1600} height={900} fetchPriority="high" />
       </picture>
       <div className="workstation-stage" ref={stage}>
         <picture>

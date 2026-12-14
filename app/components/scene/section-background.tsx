@@ -2,15 +2,26 @@ import type { ProjectSlug } from '../../lib/content-types';
 import type { ChapterKind } from './chapter-stage';
 import './section-background.css';
 
-export const projectEnvironments = {
-  'customer-support-crm': 'contact',
-  'cognitive-atelier': 'experience',
-  'cf-chat': 'about',
-  'multi-camera-tracking': 'skills',
-} satisfies Record<ProjectSlug, ChapterKind>;
+type Scene = ChapterKind | ProjectSlug | `${ProjectSlug}-detail`;
 
-export function SectionBackground({ scene }: { scene: ChapterKind }) {
-  const path = `/images/environments/${scene}`;
+const artwork: Record<Scene, string> = {
+  projects: 'project-hangar',
+  experience: 'career-viaduct',
+  skills: 'skill-orbit',
+  about: 'about-garden',
+  contact: 'contact-beacon',
+  'customer-support-crm': 'crm-station',
+  'cognitive-atelier': 'atelier-book',
+  'cf-chat': 'chat-flight',
+  'multi-camera-tracking': 'camera-arcade',
+  'customer-support-crm-detail': 'crm-archive',
+  'cognitive-atelier-detail': 'atelier-canopy',
+  'cf-chat-detail': 'chat-relay',
+  'multi-camera-tracking-detail': 'camera-junction',
+};
+
+export function SectionBackground({ scene }: { scene: Scene }) {
+  const path = `/images/environments/${artwork[scene]}`;
   return (
     <span className="section-background" data-environment={scene} aria-hidden="true">
       <picture>

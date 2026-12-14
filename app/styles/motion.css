@@ -59,18 +59,11 @@
   .action:active { transform: scale(.97); }
   .text-action:hover svg { transform: translateX(4px); }
   .project-row:is(:hover,:focus-within) .project-open svg { transform: translate(4px,-4px); }
-  .project-row .project-art img { transition: transform .62s var(--ease); }
-  .project-row:is(:hover,:focus-within) .project-art img { transform: scale(1.045); }
   @supports (animation-timeline: view()) {
     .project-copy, .experience-entry, .skill-group, .about-content {
       animation: settle linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
-    }
-    .project-row .project-art {
-      animation: project-passage linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
     }
     .hero { view-timeline-name: --hero-exit; }
     .workstation-stage:not(:has(.workstation-canvas[data-visible=true])) .workstation-poster {
@@ -90,11 +83,6 @@
   from { transform: scale(1); }
   to { transform: scale(1.22) translateY(-6%); }
 }
-@keyframes project-passage {
-  0% { opacity: .22; transform: translateY(2.6rem) scale(.95) rotateX(8deg); }
-  28%, 73% { opacity: 1; transform: none; }
-  100% { opacity: .48; transform: translateY(-1.7rem) scale(.98); }
-}
 
 @media (min-height: 320px) and (prefers-reduced-motion: no-preference) {
   .home-page { --stage-height: calc(100dvh - var(--menu-space) - .5rem); }
@@ -105,20 +93,18 @@
     padding-block: clamp(1.5rem, 4svh, 3rem);
   }
   .projects-overview { display: grid; }
-  .home-page[data-section-scroll] :is(.project-copy, .project-row .project-art, .experience-entry, .about-content) {
+  .home-page[data-section-scroll] :is(.project-copy, .experience-entry, .about-content) {
     animation: none;
   }
 }
 
 @media (max-width: 48rem) and (max-height: 48rem) and (prefers-reduced-motion: no-preference) {
   .home-page .project-row, .home-page #about { padding-block: 1rem; gap: .9rem; }
-  .home-page .project-row .project-art { aspect-ratio: 2.12; }
   .home-page .project-copy { gap: .5rem; font-size: .9375rem; line-height: 1.45; }
   .home-page .project-stack li { padding: .15rem .52rem; }
   .home-page .project-row h3 { font-size: clamp(1.65rem, 7.2vw, 2rem); }
   .home-page #about .chapter-stage { aspect-ratio: 2.3; }
   .home-page #about .about-content { gap: 1rem; }
-  .home-page .project-list + .project-list .project-row { padding-top: 3.4rem; }
 }
 
 @media (min-width: 48.01rem) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {

@@ -33,6 +33,13 @@
   object-fit: cover;
   object-position: var(--focus-x, 50%) 55%;
 }
+#about:has([data-scene-selection="1"]) .section-background img {
+  scale: 1.25;
+  transform-origin: 15% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #about .section-background img { transition: scale .6s ease; }
+}
 .section-background picture::after {
   content: "";
   position: absolute;
@@ -40,8 +47,12 @@
   background: linear-gradient(180deg, #08111e94, transparent 23%, transparent 74%, #08111ead), var(--shade);
 }
 
-.project-list:first-of-type .project-row:nth-child(even) .section-background,
-.project-list + .project-list .section-background,
+.project-row .section-background {
+  --shade: linear-gradient(90deg, transparent 35%, #06101d99 62%, #06101d33);
+}
+.section-background:is([data-environment=cognitive-atelier], [data-environment=multi-camera-tracking]) {
+  --shade: linear-gradient(90deg, #06101d33, #06101d99 38%, transparent 65%);
+}
 #contact .section-background {
   --shade: linear-gradient(90deg, #06101daa, #06101dc9 34%, #06101d49 67%, #06101d1a);
 }
@@ -59,19 +70,34 @@
 .detail-page .section-background picture { height: 100%; top: 0; }
 
 @media (max-width: 48rem) {
-  .section-background[data-environment=experience] { --focus-x: 76%; }
-  .section-background[data-environment=about] { --focus-x: 27%; }
+  .section-background[data-environment=projects] { --focus-x: 88%; }
+  .section-background[data-environment=experience] { --focus-x: 16%; }
+  .section-background[data-environment=skills] { --focus-x: 83%; }
+  .section-background[data-environment=about] { --focus-x: 12%; }
   .section-background[data-environment=contact] { --focus-x: 80%; }
   .projects-overview .section-background {
     --shade: linear-gradient(180deg, #06101d59, #06101d21 50%, #06101da6 78%);
   }
-  .home-page .project-list .project-row .section-background,
+  .project-row .section-background picture {
+    background: linear-gradient(#082041, #071425 55%, #07111e);
+  }
+  .project-row .section-background img {
+    object-position: var(--focus-x, 0%) 44%;
+    height: 53%;
+    mask-image: linear-gradient(black 70%, transparent);
+  }
+  .project-row .section-background picture::after {
+    background: linear-gradient(transparent 32%, #071425ac 46%, transparent 65%);
+  }
   #experience .section-background, #about .section-background {
     --shade: linear-gradient(180deg, #06101d30 12%, #06101d66 35%, #06101dcd 64%, #06101db5);
   }
   #contact .section-background {
     --shade: linear-gradient(180deg, #06101d99 10%, #06101db8 37%, #06101d33 75%);
   }
+}
+@media (min-width: 36rem) and (max-width: 48rem) {
+  .project-row .section-background img { height: 63%; }
 }
 
 @media (prefers-reduced-motion: no-preference) and (pointer: fine) {

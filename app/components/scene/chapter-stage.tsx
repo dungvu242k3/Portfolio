@@ -114,8 +114,12 @@ export function ChapterStage({ kind, selected, angle, onSelect, image, embedded 
   return (
     <div ref={ref} data-scene-chapter={kind} data-scene-selection={selected ?? 0}
       className={`chapter-stage${embedded ? ' chapter-stage-embedded' : ''}`}>
-      {!embedded && <div className="chapter-fallback" aria-hidden="true">
-        {image ? <img className="chapter-fallback-cover" fetchPriority="low" src={image} alt="" loading="lazy" decoding="async" /> : <><span /><span /><span /></>}
+      {(image || kind === 'contact') && <div className="chapter-fallback" aria-hidden="true">
+        {image ? (
+          <img className="chapter-fallback-cover" fetchPriority="low" src={image} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <span className="letter"><span /></span>
+        )}
       </div>}
       {!failed && director?.active === id && director.quality !== 'poster' && (
         <LiveChapter kind={kind} selected={selected} angle={angle} onSelect={onSelect}
