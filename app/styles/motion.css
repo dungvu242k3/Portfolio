@@ -119,15 +119,8 @@
   .home-page .hero-intro { padding-top: clamp(1rem, 3svh, 3rem); }
   .home-page .hero-lead { max-width: min(62rem, 90vw); }
   .home-page .hero-copy .hero-summary { line-height: 1.48; }
-  .home-page #skills .skills-orbit { margin-block: clamp(1rem, 3svh, 2rem); }
-  .home-page #skills .orbit-stage { height: clamp(17rem, 48svh, 26rem); }
   @media (max-height: 52rem) {
     .home-page #skills, .home-page #experience { padding-block: 1rem; }
-    .home-page #skills .skills-intro { max-width: none; }
-    .home-page #skills .skills-orbit { margin-block: 1rem .3rem; }
-    .home-page #skills .skill-reference { margin-top: .3rem; }
-    .home-page #skills .skill-board { padding: 1rem; }
-    .home-page #skills :is(.skill-tile-label, .skill-tile summary) { min-height: 48px; }
   }
 }
 

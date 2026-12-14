@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
-import { ArrowLeft } from '@phosphor-icons/react/ArrowLeft';
-import { ArrowRight } from '@phosphor-icons/react/ArrowRight';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { BracketsCurly } from '@phosphor-icons/react/BracketsCurly';
 import { Code } from '@phosphor-icons/react/Code';
 import { Cpu } from '@phosphor-icons/react/Cpu';
@@ -12,11 +10,12 @@ import type { Locale } from '../content/language';
 import { createGlobe, skillStep } from './scene/celestial-globe';
 import { tau } from './scene/illustration';
 import { isChangingSection, touchesGlobe } from './scene/section-motion';
+import { globeSkills, SkillMark } from './skill-marks';
 import './skills-orbit.css';
 
 const icons = [Code, BracketsCurly, Cpu, Scan, Graph, Database];
 const colors = ['#99d2f0', '#adc3ff', '#f1bd8a', '#a4dece', '#cdbaf8', '#a9cfef'];
-type SkillItem = { label: string; tiles: { label: string; links: ReactNode[] }[] };
+type SkillItem = { label: string; tiles: { name: string; label: string; links: ReactNode[] }[] };
 type Rotation = { yaw: number; pitch: number };
 type Drag = {
   id: number; x: number; y: number; lastX: number; lastY: number;
@@ -24,49 +23,33 @@ type Drag = {
 };
 type Tap = { id: number; x: number; y: number; button: HTMLButtonElement };
 
-const strings = {
-  vi: {
-    rotateLeft: 'Xoay khối cầu sang trái',
-    rotateRight: 'Xoay khối cầu sang phải',
-    guide: 'Kéo cầu theo mọi hướng · Vuốt bên ngoài để chuyển màn',
-    mouseGuide: 'Giữ chuột trái và kéo hoặc lăn chuột để xoay 360°',
-    short: ['Ngôn ngữ', 'Full Stack', 'AI', 'Thị giác', 'LLM', 'Dữ liệu'],
-    groups: 'Chọn nhóm kỹ năng',
-    guideTiles: 'Mở ô có dấu + để xem nơi đã dùng công nghệ đó.',
-  },
-  en: {
-    rotateLeft: 'Rotate the sphere left',
-    rotateRight: 'Rotate the sphere right',
-    guide: 'Drag in any direction · Swipe outside to change sections',
-    mouseGuide: 'Drag in any direction or scroll over the globe to rotate 360°',
-    short: ['Languages', 'Full Stack', 'AI', 'Vision', 'LLM', 'Data'],
-    groups: 'Choose a skill group',
-    guideTiles: 'Open a tile marked + to see where I used it.',
-  },
-};
-
 export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups: SkillItem[] }) {
-  const t = strings[locale];
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const angle = useRef(-skillStep);
+  const angle = useRef(0);
   const pitch = useRef(0);
   const velocity = useRef<Rotation>({ yaw: 0, pitch: 0 });
   const target = useRef<Rotation | null>(null);
   const resumeAt = useRef(0);
   const hovering = useRef(false);
   const keyboardFocus = useRef(false);
-  const [selected, setSelected] = useState(1);
-  const board = useRef<HTMLElement>(null);
+  const [selected, setSelected] = useState(-1);
+  const [selectedSkill, setSelectedSkill] = useState('');
   const [dragging, setDragging] = useState(false);
   const drag = useRef<Drag | null>(null);
   const tap = useRef<Tap | null>(null);
   const ignoreClick = useRef(false);
 
+  const hold = useCallback(() => {
+    velocity.current = { yaw: 0, pitch: 0 };
+    target.current = null;
+    resumeAt.current = performance.now() + 3500;
+  }, []);
+
   useEffect(() => {
     const host = stage.current;
     if (!host || !canvas.current) return;
-    const globe = createGlobe(host, canvas.current);
+    const globe = createGlobe(host, canvas.current, globeSkills);
     let frame = 0;
     let previous = 0;
     let time = 0;
@@ -120,7 +103,7 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     function rotateWheel(event: WheelEvent) {
       if (event.ctrlKey || event.metaKey || event.defaultPrevented) return;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (!delta) return;
+      if (!delta || !touchesGlobe(event.clientX, event.clientY)) return;
       // Consume the wheel here before the home page advances to another section.
       event.preventDefault();
       event.stopPropagation();
@@ -128,7 +111,9 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
       const units = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 32 :
         event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? 100 : 1;
       const steps = Math.max(-1, Math.min(1, delta * units / 100));
-      turnTo((target.current?.yaw ?? angle.current) - steps * skillStep);
+      const yaw = (target.current?.yaw ?? angle.current) - steps * skillStep;
+      hold();
+      target.current = { yaw, pitch: pitch.current };
     }
     const size = new ResizeObserver(resize);
     const view = new IntersectionObserver(([entry]) => {
@@ -147,29 +132,18 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
       host.removeEventListener('wheel', rotateWheel);
       document.removeEventListener('visibilitychange', update);
     };
-  }, []);
-
-  function hold() {
-    velocity.current = { yaw: 0, pitch: 0 };
-    target.current = null;
-    resumeAt.current = performance.now() + 3500;
-  }
-
-  function turnTo(destination: number) {
-    hold();
-    target.current = { yaw: destination, pitch: Math.round(pitch.current / tau) * tau };
-  }
+  }, [hold]);
 
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0) return;
     const origin = event.target as Element;
-    if (event.pointerType === 'touch' && !touchesGlobe(event.clientX, event.clientY)) return;
+    if (!origin.closest('[data-globe-drag]')) return;
     hold();
     const button = origin.closest('button');
     (button ?? event.currentTarget).setPointerCapture(event.pointerId);
     drag.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
-      lastX: event.clientX, lastY: event.clientY, t: performance.now(),
+      lastX: event.clientX, lastY: event.clientY, t: event.timeStamp,
       velocity: { yaw: 0, pitch: 0 }, moved: false,
     };
   }
@@ -177,7 +151,6 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
   function beginTap(event: PointerEvent<HTMLDivElement>) {
     tap.current = null;
     if (!event.isPrimary || event.button !== 0) return;
-    ignoreClick.current = false;
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-skill]');
     if (!button || event.pointerType === 'mouse') return;
     hold();
@@ -201,12 +174,7 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     // A fling can suppress the compatibility click. Commit on release and
     // consume only this gesture's click, never the next physical press.
     ignoreClick.current = true;
-    showSkill(Number(start.button.dataset.skill));
-  }
-
-  function clickSkill(event: MouseEvent<HTMLButtonElement>) {
-    if (event.detail !== 0 && ignoreClick.current) return;
-    showSkill(Number(event.currentTarget.dataset.skill));
+    showSkill(start.button.dataset.skill!);
   }
 
   function move(event: PointerEvent<HTMLDivElement>) {
@@ -222,7 +190,7 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
       pointer.moved = true;
       setDragging(true);
     }
-    const now = performance.now();
+    const now = event.timeStamp;
     const diameter = Math.min(event.currentTarget.clientWidth, event.currentTarget.clientHeight);
     const yaw = (event.clientX - pointer.lastX) * tau / diameter;
     const vertical = (event.clientY - pointer.lastY) * tau / diameter;
@@ -242,31 +210,83 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
     drag.current = null;
     setDragging(false);
     if (!pointer.moved) return;
-    resumeAt.current = performance.now() + 2200;
-    if (event.type === 'pointerup' && performance.now() - pointer.t < 100) {
+    resumeAt.current = event.timeStamp + 2200;
+    if (event.type === 'pointerup' && event.timeStamp - pointer.t < 100) {
       velocity.current = pointer.velocity;
     }
   }
 
-  function showSkill(index: number) {
-    setSelected(index);
-    const aligned = -index * skillStep;
-    turnTo(aligned + Math.round((angle.current - aligned) / tau) * tau);
-    const panel = board.current;
-    if (panel && panel.getBoundingClientRect().top > innerHeight - 160) {
-      panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  const skills = groups.flatMap((group, groupIndex) => group.tiles.map(tile => ({ ...tile, groupIndex })));
+  const group = groups[selected];
+  const active = group?.tiles.find(tile => tile.name === selectedSkill);
+
+  function chooseGroup(index: number) {
+    if (index === selected) {
+      setSelected(-1);
+      setSelectedSkill('');
+      return;
     }
+    const first = groups[index].tiles.find(tile => globeSkills.some(point => point.name === tile.name));
+    if (first) focusMark(first.name);
+    setSelected(index);
+    setSelectedSkill('');
   }
 
-  const SelectedIcon = icons[selected];
-  const group = groups[selected];
+  function focusMark(name: string) {
+    const point = globeSkills.find(item => item.name === name);
+    if (!point) return;
+    hold();
+    const nearest = (from: number, to: number) => to + Math.round((from - to) / tau) * tau;
+    target.current = {
+      yaw: nearest(angle.current, -point.longitude),
+      pitch: nearest(pitch.current, point.latitude),
+    };
+  }
+
+  function showSkill(name: string) {
+    const tile = skills.find(item => item.name === name);
+    if (!tile) return;
+    focusMark(name);
+    setSelected(tile.groupIndex);
+    setSelectedSkill(name);
+  }
 
   return (
     <div className="skills-orbit"
-      onPointerDownCapture={beginTap}
-      onPointerMoveCapture={trackTap}
-      onPointerUp={finishTap}
-      onPointerCancel={() => { tap.current = null; }}>
+      onPointerDownCapture={() => { ignoreClick.current = false; }}
+      onClickCapture={event => {
+        // A touch release can move a project link under the synthetic click.
+        if (!ignoreClick.current || event.detail === 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        ignoreClick.current = false;
+      }}>
+      <div className="orbit-index" role="group" aria-label={locale === 'vi' ? 'Nhóm kỹ năng' : 'Skill groups'}>
+        {groups.map(({ label }, index) => {
+          const Icon = icons[index];
+          return (
+            <button key={label} type="button" aria-controls="skill-tiles" aria-expanded={selected === index}
+              style={{ '--orb-color': colors[index] } as CSSProperties} onClick={() => chooseGroup(index)}>
+              <Icon size={19} aria-hidden="true" />{label}
+            </button>
+          );
+        })}
+      </div>
+      <div id="skill-tiles" hidden={!group}>
+        {group && (
+          <div className="skill-choices" key={group.label} role="group" aria-label={group.label}>
+            {group.tiles.map(({ label, name, links }, i) => (
+              <button type="button" key={name} aria-pressed={selectedSkill === name}
+                style={{ animationDelay: `${i * 26}ms` }} onClick={() => showSkill(name)}>
+                {label}{links.length > 0 && <Plus size={13} aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="skill-projects" aria-live="polite">
+          {active?.links.map((link, i) => <span key={i}>{link}</span>)}
+        </div>
+      </div>
       <div className="orbit-visual">
         <div
           ref={stage}
@@ -274,97 +294,44 @@ export default function SkillsOrbit({ locale, groups }: { locale: Locale; groups
           onFocus={event => { keyboardFocus.current = event.target.matches(':focus-visible'); }}
           onBlur={() => { keyboardFocus.current = false; }}
           data-dragging={dragging}
+          onPointerDownCapture={beginTap}
+          onPointerMoveCapture={trackTap}
           onPointerDown={beginDrag}
           onPointerMove={move}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
+          onPointerUp={event => { endDrag(event); finishTap(event); }}
+          onPointerCancel={event => { tap.current = null; endDrag(event); }}
           onLostPointerCapture={event => {
             if (event.target === event.currentTarget) endDrag(event);
           }}
         >
           <canvas className="orbit-globe" ref={canvas} aria-hidden="true" />
           <div className="orbit-hit" data-globe-drag="" aria-hidden="true" />
-          {groups.map(({ label }, index) => {
-            const Icon = icons[index];
-            return <button
-              className="orbit-node"
-              data-globe-drag=""
-              key={label}
-              type="button"
-              style={{ '--orb-color': colors[index] } as CSSProperties}
+          {globeSkills.map(({ name }) => (
+            <button key={name} className="orbit-node" data-globe-drag="" data-skill={name}
+              type="button" aria-label={name} aria-controls="skill-tiles" aria-pressed={name === selectedSkill}
               onPointerEnter={event => { if (event.pointerType === 'mouse') hovering.current = true; }}
               onPointerLeave={event => { if (event.pointerType === 'mouse') hovering.current = false; }}
-              aria-label={label}
-              aria-controls="skill-tiles"
-              aria-pressed={selected === index}
-              data-skill={index}
-              onClick={clickSkill}
-            >
-              <Icon size={23} weight="bold" aria-hidden="true" />
-              <span>{t.short[index]}</span>
-            </button>;
-          })}
-        </div>
-        <div className="orbit-toolbar">
-          <button type="button" aria-label={t.rotateLeft} onClick={() => turnTo((target.current?.yaw ?? angle.current) - skillStep)}>
-            <ArrowLeft size={18} aria-hidden="true" />
-          </button>
-          <span className="orbit-touch-guide">{t.guide}</span>
-          <span className="orbit-mouse-guide">{t.mouseGuide}</span>
-          <button type="button" aria-label={t.rotateRight} onClick={() => turnTo((target.current?.yaw ?? angle.current) + skillStep)}>
-            <ArrowRight size={18} aria-hidden="true" />
-          </button>
+              onClick={() => showSkill(name)}>
+              <SkillMark name={name} />
+              <span>{name}</span>
+            </button>
+          ))}
         </div>
       </div>
-      <div className="orbit-content">
-        <div className="orbit-index" role="group" aria-label={t.groups}>
-          {groups.map(({ label }, index) => {
-            const Icon = icons[index];
-            return <button
-              key={label}
-              type="button"
-              aria-controls="skill-tiles"
-              aria-pressed={selected === index}
-              style={{ '--orb-color': colors[index] } as CSSProperties}
-              data-skill={index}
-              onClick={clickSkill}
-            >
-              <Icon size={17} aria-hidden="true" />
-              {label}
-            </button>;
-          })}
+      <div className="skill-ribbon" role="group" aria-label={locale === 'vi' ? 'Tất cả kỹ năng' : 'All skills'}>
+        <div className="ribbon-track">
+          {[0, 1].map(copy => (
+            <ul key={copy} aria-hidden={copy === 1}>
+              {skills.map(({ name, label }) => (
+                <li key={name}>
+                  <button type="button" tabIndex={-1} onClick={() => showSkill(name)}>
+                    <SkillMark name={name} />{label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
-        <section id="skill-tiles" className="skill-board" ref={board} aria-labelledby="skill-tiles-title"
-          style={{ '--orb-color': colors[selected] } as CSSProperties}>
-          <div className="skill-board-header">
-            <SelectedIcon size={26} aria-hidden="true" />
-            <div>
-              <h3 id="skill-tiles-title">{group.label}</h3>
-              <p>{t.guideTiles}</p>
-            </div>
-          </div>
-          <p className="sr-only" role="status">{group.label}</p>
-          <ul className="skill-tile-grid" key={group.label}>
-            {group.tiles.map(({ label, links }, index) => (
-              <li className="skill-tile" key={label} style={{
-                '--tile-delay': `${index * 36}ms`,
-                '--tile-angle': `${index % 2 === 0 ? -9 : 9}deg`,
-              } as CSSProperties}>
-                {links.length ? (
-                  <details name="skill-evidence">
-                    <summary>
-                      <span>{label}</span>
-                      <Plus size={15} aria-hidden="true" />
-                    </summary>
-                    <ul className="skill-tile-evidence">
-                      {links.map((link, i) => <li key={i}>{link}</li>)}
-                    </ul>
-                  </details>
-                ) : <span className="skill-tile-label">{label}</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </div>
   );

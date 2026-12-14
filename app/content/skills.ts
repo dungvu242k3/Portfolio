@@ -15,7 +15,7 @@ type SkillGroup = {
 export const skillGroups: readonly SkillGroup[] = [
   {
     label: { en: 'Languages', vi: 'Ngôn ngữ' },
-    skills: ['Python', 'JavaScript', 'TypeScript', 'C#', 'Go', 'C', 'C++', 'HTML', 'CSS'],
+    skills: ['Python', 'JavaScript', 'TypeScript', 'C#', 'Go', 'HTML', 'CSS'],
     evidence: [
       { project: 'customer-support-crm', technologies: 'TypeScript · C#' },
       { project: 'cognitive-atelier', technologies: 'Python' },

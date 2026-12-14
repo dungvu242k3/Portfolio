@@ -157,7 +157,7 @@
   text-align: start;
 }
 .profile-link svg { flex-shrink: 0; }
-.skills-intro { margin-top: .75rem; max-width: 37ch; }
+#skills-heading { text-align: center; }
 #skills > .skill-groups { margin-top: 1.5rem; }
 .skill-inventory { margin-top: .4rem; overflow-wrap: anywhere; }
 .skill-evidence { display: grid; margin-top: .65rem; }

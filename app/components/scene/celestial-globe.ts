@@ -1,7 +1,7 @@
 import { ellipse, glow, line, spark, tau, type Brush } from './illustration';
 import { observatory } from './paint-landscapes';
 
-export const skillStep = tau / 6;
+export const skillStep = tau / 8;
 const globeRadius = 100;
 const gold = '#ffd28a';
 const ice = '#90edff';
@@ -171,7 +171,8 @@ function starField(ctx: Brush, project: ReturnType<typeof projection>, time: num
   ctx.globalAlpha = 1;
 }
 
-export function createGlobe(stage: HTMLElement, canvas: HTMLCanvasElement) {
+export function createGlobe(stage: HTMLElement, canvas: HTMLCanvasElement,
+  points: readonly { longitude: number; latitude: number }[]) {
   const buttons = Array.from(stage.querySelectorAll<HTMLButtonElement>('.orbit-node'));
   const ctx = canvas.getContext('2d');
   const fixed = document.createElement('canvas');
@@ -181,12 +182,15 @@ export function createGlobe(stage: HTMLElement, canvas: HTMLCanvasElement) {
   let width = 0;
   let height = 0;
   let unit = 1;
+  let nodeSize = 0;
 
   function resize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
-    unit = Math.min(width / 329, height / 241);
+    unit = Math.min(width / 300, height / 249);
     stage.style.setProperty('--globe-diameter', `${2 * globeRadius * unit}px`);
+    nodeSize = Math.max(42, Math.min(60, 31 * unit));
+    stage.style.setProperty('--node-size', `${nodeSize}px`);
     const density = Math.min(window.devicePixelRatio, width < 470 ? 1.25 : 1.6);
     const scale = density * unit;
     canvas.width = Math.round(width * density);
@@ -204,7 +208,7 @@ export function createGlobe(stage: HTMLElement, canvas: HTMLCanvasElement) {
     }
   }
 
-  const anchors = buttons.map((_, i) => spherePoint(i * skillStep, i % 2 ? -0.45 : 0.45));
+  const anchors = points.map(({ longitude, latitude }) => spherePoint(longitude, latitude));
 
   function render(angle: number, pitch: number, time: number) {
     const project = projection(angle, pitch);
@@ -224,23 +228,35 @@ export function createGlobe(stage: HTMLElement, canvas: HTMLCanvasElement) {
       spark(ctx, -70, -70, 6 + Math.cos(time * 2), ice);
       spark(ctx, 86, 51, 4 + Math.sin(time * 2), gold);
     }
+    const projected = anchors.map(project);
     for (const [i, button] of buttons.entries()) {
-      const p = project(anchors[i]);
+      const p = projected[i];
       const depth = Math.max(0, p.z);
-      if (p.z <= -0.08 && button.style.opacity === '0') continue;
-      const x = p.x * unit * 114;
-      // Leave space for the caption when a vertical drag brings a node to the lower pole.
-      const y = Math.min(p.y * unit * 102, height / 2 - 54);
-      const scale = 0.8 + depth * 0.23;
-      const visible = p.z > 0;
-      button.style.transform = `translate3d(calc(-50% + ${x}px),calc(-50% + ${y}px),0) scale(${scale})`;
-      button.style.opacity = String(Math.min(1, Math.max(0, (p.z + 0.08) * 5)));
-      button.style.zIndex = String(2 + Math.round(depth * 10));
+      const visible = depth > .22;
       if (button.dataset.behind !== String(!visible)) {
         button.dataset.behind = String(!visible);
         button.setAttribute('aria-hidden', String(!visible));
         button.tabIndex = visible ? 0 : -1;
       }
+      if (!visible) continue;
+      const x = p.x * unit * 106;
+      const y = p.y * unit * 101 - 6;
+      const scale = .59 + depth * .45;
+      button.style.transform = `translate3d(calc(-50% + ${x}px),calc(-50% + ${y}px),0) scale(${scale})`;
+      button.style.opacity = String(Math.min(1, (depth - .22) * 4));
+      button.style.zIndex = String(2 + Math.round(depth * 10));
+      // Keep captions clear of neighbouring icons as the globe tilts. Use
+      // projected coordinates so dragging never has to measure DOM elements.
+      const textY = y + (nodeSize / 2 + 9) * scale;
+      const halfWidth = (button.dataset.skill?.length ?? 0) * 4 * scale;
+      const caption = String(depth > .44 && !projected.some((other, j) => {
+        if (i === j || other.z <= .3) return false;
+        const dx = Math.max(0, Math.abs(other.x * unit * 106 - x) - halfWidth);
+        const dy = Math.max(0, Math.abs(other.y * unit * 101 - 6 - textY) - 7);
+        const radius = nodeSize * (.59 + other.z * .45) / 2;
+        return dx * dx + dy * dy < radius * radius;
+      }));
+      if (button.dataset.caption !== caption) button.dataset.caption = caption;
     }
   }
   return { resize, render };

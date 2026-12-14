@@ -8,7 +8,7 @@ const layers = [
   '.hero-intro > *', '.workstation-stage', '.hero-location',
   '#projects-heading',
   '#experience-heading',
-  '#skills > div:first-child', '.orbit-visual', '.orbit-index', '.skill-board', '.skill-reference',
+  '#skills-heading', '.orbit-visual', '.orbit-index', '.skill-ribbon',
   '#about > div:first-child', '.about-content > div',
   '#contact h2', '#contact .email', '#contact .socials', '#contact > div:last-child',
 ].join(', ');

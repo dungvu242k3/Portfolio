@@ -81,7 +81,6 @@ export function ExperienceSection({ locale }: { locale: Locale }) {
 }
 
 export function SkillsSection({ locale }: { locale: Locale }) {
-  const vi = locale === 'vi';
   const interactive = useSyncExternalStore(subscribeToSkillMotion, allowSkillMotion, () => false);
   const section = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
@@ -116,7 +115,7 @@ export function SkillsSection({ locale }: { locale: Locale }) {
       const links = evidence
         .filter(item => item.tileLink && item.technologies.split(' · ').includes(evidenceName))
         .map(item => item.tileLink);
-      return { label, links };
+      return { name, label, links };
     });
     return { label: group.label[locale], tiles, evidence };
   });
@@ -137,22 +136,12 @@ export function SkillsSection({ locale }: { locale: Locale }) {
   );
   return (
     <section ref={section} id="skills" className="content-section" tabIndex={-1} aria-labelledby="skills-heading">
-      <div>
-        <h2 id="skills-heading">{copy[locale].skills}</h2>
-        <p className="secondary skills-intro">
-          {vi ? 'Các công nghệ trong CV, kèm dự án hoặc công việc sử dụng từng nhóm kỹ năng.'
-            : 'Technologies from my CV, with projects and work that show where I used them.'}
-        </p>
-      </div>
+      <h2 id="skills-heading">{copy[locale].skills}</h2>
       <SectionBackground scene="skills" />
       {interactive && seen && !failed ? (
         <SceneBoundary onUnavailable={() => setFailed(true)}>
           <Suspense fallback={allSkills}>
             <SkillsOrbit locale={locale} groups={groups} />
-            <details className="skill-reference">
-              <summary>{vi ? 'Xem toàn bộ kỹ năng' : 'View all skills'}</summary>
-              {allSkills}
-            </details>
           </Suspense>
         </SceneBoundary>
       ) : allSkills}
