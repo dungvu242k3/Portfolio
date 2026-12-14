@@ -25,8 +25,10 @@ export function Hero({ locale }: { locale: Locale }) {
               ))}
             </span>
           </p>
-          {t.introDetails.map((text, index) => (
-            <p key={text} className="hero-summary" style={{ animationDelay: `${110 + index * 70}ms` }}>{text}</p>
+          {t.introDetails.map(({ company, description }, index) => (
+            <p key={company} className="hero-summary" style={{ animationDelay: `${110 + index * 70}ms` }}>
+              <span className="hero-company">{company}</span>, {description}
+            </p>
           ))}
         </div>
       </div>

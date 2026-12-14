@@ -18,11 +18,13 @@ const icons = { projects: SquaresFour, experience: Briefcase, about: User, conta
 export function SiteMenu() {
   const { pathname, hash } = useLocation();
   const [section, setSection] = useState('');
+  const [atTop, setAtTop] = useState(true);
   const active = pathname.includes('/projects/') ? 'projects' : section;
   useEffect(() => {
     const targets = sections.map(id => document.getElementById(id)).reverse();
     if (!targets.some(Boolean)) return;
     function update() {
+      setAtTop(window.scrollY < 12);
       const current = targets.find(el => el && el.getBoundingClientRect().top <= innerHeight * .36);
       const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
       const aboutTarget = window.location.hash === '#about' && current?.id === 'about';
@@ -52,7 +54,7 @@ export function SiteMenu() {
   return (
     <nav className="site-menu" aria-label={labels.navigation}
       data-has-active={atHome || activeIndex > 0}
-      data-on-hero={atHome && !active}
+      data-on-hero={atHome && !active && atTop}
       style={{ '--menu-index': activeIndex } as CSSProperties}
     >
       <a href={home} aria-label={homeLabel} title={homeLabel}

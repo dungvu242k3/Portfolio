@@ -8,9 +8,18 @@ export const copy = {
     name: profile.name, role: profile.role, location: profile.location, intro: profile.summary,
     introLead: 'I build tools for operations teams and develop AI systems that find and process information.',
     introDetails: [
-      'At Edmicro, I build a React and TypeScript CRM for support tickets, develop bots that send tasks to staff, and combine Zalo and exam support chats in one inbox.',
-      'At Vinsmartfuture, I built RAG pipelines and LLM agents, fine-tuned models in PyTorch, and proposed changes to Qdrant to improve retrieval speed and accuracy.',
-      'At Vccorp, I preprocessed images, trained image classifiers in PyTorch, tested OCR for text extraction, and evaluated LLM and NLP tools for internal documents.',
+      {
+        company: 'At Edmicro',
+        description: 'I build a React and TypeScript CRM for support tickets, develop bots that send tasks to staff, and combine Zalo and exam support chats in one inbox.',
+      },
+      {
+        company: 'At Vinsmartfuture',
+        description: 'I built RAG pipelines and LLM agents, fine-tuned models in PyTorch, and proposed changes to Qdrant to improve retrieval speed and accuracy.',
+      },
+      {
+        company: 'At Vccorp',
+        description: 'I preprocessed images, trained image classifiers in PyTorch, tested OCR for text extraction, and evaluated LLM and NLP tools for internal documents.',
+      },
     ],
     projects: 'Projects', experience: 'Experience', about: 'About', contact: 'Contact',
     download: 'Download CV', viewWork: 'View projects', featured: 'Selected projects',
@@ -36,9 +45,18 @@ export const copy = {
     intro: 'Tôi xây dựng ứng dụng web, CRM và hệ thống nhắn tin đa kênh, từ giao diện đến API và các tính năng AI.',
     introLead: 'Tôi xây công cụ cho đội ngũ vận hành và phát triển hệ thống AI để tìm kiếm, xử lý thông tin.',
     introDetails: [
-      'Tại Edmicro, tôi xây CRM quản lý ticket bằng React và TypeScript, tạo bot giúp nhân viên nhận việc và đưa tin nhắn Zalo cùng chat hỗ trợ kỳ thi vào một hộp thư.',
-      'Tại Vinsmartfuture, tôi xây pipeline RAG và tác nhân LLM, tinh chỉnh mô hình bằng PyTorch và đề xuất tối ưu Qdrant để truy xuất thông tin nhanh và chính xác hơn.',
-      'Tại Vccorp, tôi tiền xử lý ảnh, huấn luyện mô hình phân loại ảnh bằng PyTorch, thử nghiệm OCR và đánh giá cách ứng dụng LLM và NLP để xử lý tài liệu nội bộ.',
+      {
+        company: 'Tại Edmicro',
+        description: 'tôi xây CRM quản lý ticket bằng React và TypeScript, tạo bot giúp nhân viên nhận việc và đưa tin nhắn Zalo cùng chat hỗ trợ kỳ thi vào một hộp thư.',
+      },
+      {
+        company: 'Tại Vinsmartfuture',
+        description: 'tôi xây pipeline RAG và tác nhân LLM, tinh chỉnh mô hình bằng PyTorch và đề xuất tối ưu Qdrant để truy xuất thông tin nhanh và chính xác hơn.',
+      },
+      {
+        company: 'Tại Vccorp',
+        description: 'tôi tiền xử lý ảnh, huấn luyện mô hình phân loại ảnh bằng PyTorch, thử nghiệm OCR và đánh giá cách ứng dụng LLM và NLP để xử lý tài liệu nội bộ.',
+      },
     ],
     projects: 'Dự án', experience: 'Kinh nghiệm', about: 'Giới thiệu', contact: 'Liên hệ',
     download: 'Tải CV tiếng Anh', viewWork: 'Xem dự án', featured: 'Dự án nổi bật',
