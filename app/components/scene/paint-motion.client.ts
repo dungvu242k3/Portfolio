@@ -99,7 +99,7 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
 
   const limited = (navigator.hardwareConcurrency || 4) <= 4;
   const budget = limited ? 260000 : small ? 420000 : 950000;
-  const baseDensity = small ? (name === 'career-viaduct' ? 1 : 1.25) : 1.6;
+  const baseDensity = small ? (scene.cels === 'train' ? 1 : 1.25) : 1.6;
   let densityLimit = baseDensity;
   let fps = limited ? 24 : 30;
   let nextFrame = 0;
@@ -111,6 +111,7 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
   let samples = 0;
   let stable = 0;
   let slow = 0;
+  let nextResize = last + 2400;
 
   function resize() {
     const width = frame.clientWidth;
@@ -156,27 +157,29 @@ export async function animatePainting(frame: HTMLElement, name: Artwork, signal:
       samples = 0;
       return;
     }
-    // Measure display callbacks, including frames skipped by our own FPS cap.
+    // Ignore the initial texture upload and short drops while a 3D scene
+    // mounts. Reallocating the canvas during that burst adds another stall.
     samples++;
     const duration = now - sampleStart;
     if (duration >= 600) {
       const hz = samples * 1000 / duration;
       stable = hz >= 52 ? stable + 1 : 0;
-      slow = hz < 32 ? slow + 1 : 0;
+      slow = hz < 26 ? slow + 1 : 0;
       const previous = densityLimit;
-      if (slow >= 2) {
-        fps = limited || hz < 25 ? 24 : 30;
-        densityLimit = Math.max(.95, densityLimit - .2);
+      if (slow >= 3 && now >= nextResize) {
+        fps = 24;
+        densityLimit = Math.max(.85, densityLimit - .2);
         slow = 0;
       } else if (hz < 48) {
-        fps = limited ? 24 : 30;
+        fps = limited || (fps === 24 && hz < 30) ? 24 : 30;
       } else if (stable >= 1) {
         if (!limited) fps = 60;
-        if (stable >= 3) densityLimit = Math.min(baseDensity, densityLimit + .1);
+        if (stable >= 4 && now >= nextResize) densityLimit = Math.min(baseDensity, densityLimit + .1);
       }
       if (previous !== densityLimit) {
         resize();
         nextPaint = now;
+        nextResize = now + 3000;
       }
       sampleStart = now;
       samples = 0;
