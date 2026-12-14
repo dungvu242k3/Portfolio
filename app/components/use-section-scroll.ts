@@ -9,7 +9,7 @@ const layers = [
   '#projects-heading',
   '#experience-heading',
   '#skills-heading', '.orbit-visual', '.orbit-index', '.skill-ribbon',
-  '#about > div:first-child', '.about-content > div',
+  '#about-heading', '.credential',
   '#contact h2', '#contact .email', '#contact .socials', '#contact > div:last-child',
 ].join(', ');
 
@@ -25,7 +25,7 @@ function reveal(section: HTMLElement, direction: number) {
       { opacity: 1, transform: 'none' },
     ], {
       duration: compact ? 340 : visual ? 620 : 460,
-      delay: Math.min(index, 6) * (compact ? 28 : 48),
+      delay: Math.min(index, 6) * (section.id === 'about' ? 140 : compact ? 28 : 48),
       easing: 'cubic-bezier(.18,.8,.22,1)',
       fill: 'backwards',
     });

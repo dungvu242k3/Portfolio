@@ -8,7 +8,7 @@ import './chapter-stage.css';
 
 const ChapterScene = lazy(() => import('./chapter-scene.client'));
 
-export type ChapterKind = 'about' | 'contact';
+export type ChapterKind = 'contact';
 
 type SceneRegistry = {
   quality: ReturnType<typeof useSceneQuality>;

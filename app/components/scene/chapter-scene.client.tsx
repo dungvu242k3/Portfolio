@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { RoundedMesh } from './rounded-mesh.client';
 import { isChangingSection, onSectionMotion } from './section-motion';
@@ -18,7 +18,6 @@ type SceneProps = {
 };
 
 const tones = {
-  about: ['#ffd5a7', '#284d74'],
   contact: ['#b9c7ff', '#315b95'],
 } as const;
 
@@ -59,53 +58,9 @@ function LitBox({ size, at, color, radius = .08 }: {
   );
 }
 
-function Turntable({ target, children }: { target: number; children: ReactNode }) {
-  const object = useRef<Group>(null);
-  useFrame(({ invalidate }, delta) => {
-    const group = object.current;
-    if (!group) return;
-    const turn = MathUtils.euclideanModulo(target - group.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
-    if (Math.abs(turn) > .002) {
-      group.rotation.y += turn * (1 - Math.exp(-11 * Math.min(delta, .07)));
-      invalidate();
-    } else group.rotation.y += turn;
-  });
-  return <group ref={object}>{children}</group>;
-}
-
 function pick(event: ThreeEvent<MouseEvent>, callback: ((index: number) => void) | undefined, index: number) {
   event.stopPropagation();
   if (event.delta < 8) callback?.(index);
-}
-
-function About({ selected = 0, onSelect }: Pick<SceneProps, 'selected' | 'onSelect'>) {
-  return (
-    <Turntable target={selected ? -1.25 : .42}>
-      <group onClick={event => pick(event, onSelect, selected ? 0 : 1)}>
-        <LitBox size={[3.65,.17,2.6]} at={[0,-.62,0]} color="#415d73" />
-        <LitBox size={[3.3,.1,2.28]} at={[0,-.49,0]} color="#1b5a7c" />
-        <mesh rotation={[-Math.PI / 2,0,0]} position={[.06,-.431,.15]}>
-          <planeGeometry args={[2.7,1.75]} />
-          <meshStandardMaterial color="#215881" metalness={.78} roughness={.24} />
-        </mesh>
-        {[-1.38,-.69,0,.69,1.38].map((x,index) => <mesh key={x} position={[x,-.04 + index*.065,-.66 - index*.05]}
-          rotation={[0, index * .38,.08]}>
-          <dodecahedronGeometry args={[.52 + index*.07, 0]} />
-          <meshStandardMaterial color={index % 2 === 0 ? '#3b6478' : '#4c7884'} roughness={.82} />
-        </mesh>)}
-        <LitBox size={[1.48,.12,.7]} at={[-.3,-.28,.46]} color="#987a60" />
-        {[-.74,.15].map(x => <mesh key={x} position={[x,-.055,.46]}>
-          <cylinderGeometry args={[.022,.022,.39,8]} />
-          <meshStandardMaterial color="#ad8a5c" />
-        </mesh>)}
-        <mesh position={[-.3,.22,.46]}>
-          <cylinderGeometry args={[.04,.64,.17,4,1]} />
-          <meshStandardMaterial color="#576177" />
-        </mesh>
-        <pointLight position={[-.3,.11,.46]} intensity={2.2} color="#ffbe74" distance={2.4} />
-      </group>
-    </Turntable>
-  );
 }
 
 function Envelope({ selected = 0, onSelect }: Pick<SceneProps, 'selected' | 'onSelect'>) {
@@ -196,7 +151,7 @@ function CameraTrack({ kind, selected, compact, onReady, onUnavailable }: SceneP
     if (Math.abs(t - target.current) > .001) invalidate();
     const sweep = (t - .5) * (compact ? .42 : 1.16);
     const zoom = Math.sin(t * Math.PI) * 1.65;
-    const radius = kind === 'contact' ? 6.65 : 7.6;
+    const radius = 6.65;
     const close = kind === 'contact' && selected ? .35 : 0;
     camera.position.set(Math.sin(sweep) * 3.8, 2.45 - t * 1.57, radius - zoom - close);
     camera.lookAt(camAim);
@@ -219,7 +174,6 @@ export default function ChapterScene({ kind, selected, compact, onSelect, onRead
       <pointLight position={[3,2,-3]} color={fill} intensity={16} distance={12} />
       <directionalLight position={[3,3,1]} intensity={1.65} color="#ffe1c4" />
       <GroundShadow />
-      {kind === 'about' && <About selected={selected} onSelect={onSelect} />}
       {kind === 'contact' && <Envelope selected={selected} onSelect={onSelect} />}
       <CameraTrack {...{ kind, selected, compact, onReady, onUnavailable }} />
     </Canvas>

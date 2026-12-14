@@ -45,13 +45,6 @@
   object-fit: cover;
   object-position: var(--focus-x, 50%) 55%;
 }
-#about:has([data-scene-selection="1"]) .painting {
-  scale: 1.25;
-  transform-origin: 15% 50%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #about .painting { transition: scale .6s ease; }
-}
 .section-background .scene-window::after {
   content: "";
   position: absolute;
@@ -83,9 +76,6 @@
   .section-background[data-environment=contact] { --focus-x: 80%; }
   .projects-overview .section-background {
     --shade: linear-gradient(180deg, #06101d59, #06101d21 50%, #06101da6 78%);
-  }
-  #about .section-background {
-    --shade: linear-gradient(180deg, #06101d30 12%, #06101d66 35%, #06101dcd 64%, #06101db5);
   }
   #contact .section-background {
     --shade: linear-gradient(180deg, #06101d99 10%, #06101db8 37%, #06101d33 75%);

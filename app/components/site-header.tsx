@@ -4,6 +4,7 @@ import { House } from '@phosphor-icons/react/House';
 import { SquaresFour } from '@phosphor-icons/react/SquaresFour';
 import { Briefcase } from '@phosphor-icons/react/Briefcase';
 import { Graph } from '@phosphor-icons/react/Graph';
+import { GraduationCap } from '@phosphor-icons/react/GraduationCap';
 import { EnvelopeSimple } from '@phosphor-icons/react/EnvelopeSimple';
 import { DownloadSimple } from '@phosphor-icons/react/DownloadSimple';
 import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight';
@@ -11,9 +12,9 @@ import { GlobeSimple } from '@phosphor-icons/react/GlobeSimple';
 import { copy, languageOf, localizedPath } from '../content/language';
 import { profile } from '../content/profile';
 
-const sections = ['projects', 'experience', 'skills', 'contact'] as const;
+const sections = ['projects', 'experience', 'skills', 'about', 'contact'] as const;
 
-const icons = { projects: SquaresFour, experience: Briefcase, skills: Graph, contact: EnvelopeSimple };
+const icons = { projects: SquaresFour, experience: Briefcase, skills: Graph, about: GraduationCap, contact: EnvelopeSimple };
 
 export function SiteMenu() {
   const { pathname, hash } = useLocation();
@@ -28,9 +29,8 @@ export function SiteMenu() {
     setSection(destination.slice(1));
   }
   useEffect(() => {
-    const targets = Array.from(document.querySelectorAll<HTMLElement>(
-      '.home-page :is(#projects, #experience, #skills, #about, #contact)'
-    )).reverse();
+    const targets = sections.map(id => document.querySelector<HTMLElement>(`.home-page #${id}`))
+      .filter((el): el is HTMLElement => el !== null).reverse();
     if (!targets.length) return;
     function update() {
       setAtTop(window.scrollY < 12);
@@ -67,7 +67,7 @@ export function SiteMenu() {
     <nav className="site-menu" aria-label={labels.navigation}
       data-has-active={(atHome && !active) || activeIndex > 0}
       data-on-hero={atHome && !active && atTop}
-      style={{ '--menu-index': activeIndex } as CSSProperties}
+      style={{ '--menu-index': activeIndex, '--menu-count': sections.length + 3 } as CSSProperties}
     >
       <Link to={home} aria-label={homeLabel} title={homeLabel} onClick={selectDestination}
         aria-current={atHome && !active ? 'page' : undefined}>
@@ -80,7 +80,7 @@ export function SiteMenu() {
           <Link key={id} to={`${home}#${id}`} aria-label={labels[id]} title={labels[id]} onClick={selectDestination}
             aria-current={active === id ? 'location' : undefined}>
             <Icon size={21} aria-hidden="true" />
-            <span className="menu-label">{labels[id]}</span>
+            <span className="menu-label">{id === 'about' ? labels.education : labels[id]}</span>
           </Link>
         );
       })}

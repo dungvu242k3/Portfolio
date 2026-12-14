@@ -1,4 +1,7 @@
 import { ArrowRight } from '@phosphor-icons/react/ArrowRight';
+import { GraduationCap } from '@phosphor-icons/react/GraduationCap';
+import { Certificate } from '@phosphor-icons/react/Certificate';
+import { Translate } from '@phosphor-icons/react/Translate';
 import { Headset } from '@phosphor-icons/react/Headset';
 import { Robot } from '@phosphor-icons/react/Robot';
 import { Scan } from '@phosphor-icons/react/Scan';
@@ -11,7 +14,6 @@ import { skillGroups } from '../content/skills';
 import type { ProjectSlug } from '../lib/content-types';
 import { projectContent } from '../lib/project-content';
 import { projectCovers } from './project-art';
-import { ChapterStage } from './scene/chapter-stage';
 import { SectionBackground } from './scene/section-background';
 import { SceneBoundary } from './scene/scene-boundary';
 import './profile-sections.css';
@@ -164,33 +166,40 @@ function subscribeToSkillMotion(update: () => void) {
 export function AboutSection({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const vi = locale === 'vi';
-  const [view, setView] = useState(0);
   return (
-    <section id="about" className="content-section split-section" tabIndex={-1} aria-labelledby="about-heading">
-      <div>
-        <h2 id="about-heading">{t.about}</h2>
-        <div className="chapter-profile">
-          <ChapterStage kind="about" selected={view} onSelect={setView} />
-          <button className="chapter-action" type="button" onClick={() => setView(value => 1 - value)}>
-            {vi ? 'Đổi góc nhìn' : 'Change viewpoint'}
-          </button>
-        </div>
-      </div>
+    <section id="about" className="content-section" tabIndex={-1} aria-labelledby="about-heading">
       <SectionBackground scene="about" />
-      <div className="about-content">
-        <div>
-          <h3>{t.education}</h3>
-          <p>{t.degree}</p>
-          <p className="secondary">{t.university} · {profile.education.period}</p>
+      <div className="education">
+        <h2 id="about-heading">{t.about}</h2>
+        <div className="credential">
+          <GraduationCap size={32} weight="duotone" aria-hidden="true" />
+          <div>
+            <div className="credential-meta">
+              <span>{vi ? 'Bằng cấp' : 'Degree'}</span>
+              <span>{profile.education.period}</span>
+            </div>
+            <h3>{t.degree}</h3>
+            <p>{t.university}</p>
+          </div>
         </div>
-        <div>
-          <h3>{vi ? 'Chứng chỉ' : 'Certification'}</h3>
-          <p>AI in Practice · Vingroup</p>
-          <p className="secondary">{vi ? 'Hoàn thành tháng 06/2026' : 'Completed Jun 2026'}</p>
+        <div className="credential">
+          <Certificate size={32} weight="duotone" aria-hidden="true" />
+          <div>
+            <div className="credential-meta">
+              <span>{vi ? 'Chứng chỉ' : 'Certificate'}</span>
+              <time dateTime="2026-06">{vi ? '06/2026' : 'Jun 2026'}</time>
+            </div>
+            <h3>AI in Practice</h3>
+            <p>Vingroup</p>
+          </div>
         </div>
-        <div>
-          <h3>{vi ? 'Tiếng Anh' : 'English'}</h3>
-          <p>{vi ? 'Trung cấp · Đọc và viết tài liệu kỹ thuật' : 'Intermediate · Professional reading and technical documentation'}</p>
+        <div className="credential">
+          <Translate size={32} weight="duotone" aria-hidden="true" />
+          <div>
+            <div className="credential-meta">{vi ? 'Ngoại ngữ' : 'Language'}</div>
+            <h3>{vi ? 'Tiếng Anh · Trung cấp' : 'English · Intermediate'}</h3>
+            <p>{vi ? 'Đọc và viết tài liệu kỹ thuật' : 'Reading and writing technical documentation'}</p>
+          </div>
         </div>
       </div>
     </section>
