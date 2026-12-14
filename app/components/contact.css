@@ -23,7 +23,7 @@
 }
 .contact-flight > svg { display: block; width: 100%; opacity: .74; }
 .contact-copy { width: 61%; }
-.contact-byline, .contact-byline span, .contact-email, .contact-links, .contact-links a {
+.contact-byline, .contact-byline span, .contact-method, .contact-links, .contact-links a {
   display: flex;
   align-items: center;
 }
@@ -55,23 +55,26 @@
   line-height: 1.55;
   text-wrap: balance;
 }
-.contact-email {
+.contact-methods {
   width: fit-content;
   max-width: 100%;
+  margin-block: clamp(1rem, 3.5svh, 2.3rem) .95rem;
+}
+.contact-method {
   position: relative;
+  justify-content: space-between;
   gap: .8rem;
-  margin-block: clamp(1.4rem, 4.5svh, 3rem) 1.35rem;
-  padding-bottom: .62rem;
+  padding-block: .4rem;
   color: var(--amber-light);
 }
-.contact-email::after {
+.contact-method::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
   height: 1px;
   background: linear-gradient(90deg, #ffbe73, #ffd39363 82%, transparent);
 }
-.email {
+.phone, .email {
   display: flex;
   align-items: center;
   min-height: 48px;
@@ -82,7 +85,13 @@
   line-height: 1.2;
   user-select: all;
 }
-.contact-email button {
+.phone {
+  gap: .6rem;
+  font-size: clamp(1.28rem, 2.2vw, 2.25rem);
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+}
+.contact-method button {
   display: grid;
   place-items: center;
   flex: none;
@@ -94,10 +103,10 @@
   background: #ffd09313;
   border: 1px solid #ffdcaa55;
 }
-.contact-email button:hover { background: #ffd09333; }
-.contact-email button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.contact-method button:hover { background: #ffd09333; }
+.contact-method button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.copy-feedback { position: absolute; }
 .copy-feedback:not(:empty) {
-  position: absolute;
   right: 0;
   bottom: calc(100% + .35rem);
   padding: .3rem .8rem;
@@ -116,7 +125,7 @@
   font-size: 1rem;
 }
 .contact-links a[download] { color: var(--amber-light); }
-.contact-links a:hover, .email:hover { color: white; text-decoration: underline; text-underline-offset: .3rem; }
+.contact-links a:hover, .contact-method a:hover { color: white; text-decoration: underline; text-underline-offset: .3rem; }
 @media (prefers-reduced-motion: no-preference) {
   .contact-flight > svg path { animation: flight-path 2.4s linear infinite; }
   .contact-links svg { transition: transform .22s ease; }
@@ -139,15 +148,20 @@
   .contact-byline span::before { margin-right: .2rem; }
   #contact-heading { font-size: clamp(3.25rem, 14vw, 5rem); margin-block: 1rem; }
   .contact-intro { margin-inline: auto; font-size: 1rem; }
-  .contact-email { margin: 1.35rem auto .75rem; gap: .55rem; }
+  .contact-methods { margin: 1rem auto .65rem; }
+  .contact-method { gap: .55rem; padding-block: .22rem; }
+  .phone { font-size: 1.18rem; }
   .email { font-size: clamp(1rem, 5.3vw, 2.1rem); }
-  .contact-email button { width: 44px; height: 44px; }
+  .contact-method button { width: 44px; height: 44px; }
   .contact-links { gap: .5rem clamp(.7rem, 4.8vw, 2.3rem); }
   .contact-links a { font-size: clamp(.78rem, 3.7vw, 1rem); gap: .36rem; }
 }
 @media (max-width: 23rem), (max-width: 48rem) and (max-height: 39rem) {
-  .home-page #contact { padding-block: 9rem 1rem; }
-  .contact-email { margin-top: 1rem; }
+  .home-page #contact { padding-block: 6rem .5rem; }
+  .contact-methods { margin-block: .5rem; }
+  #contact-heading { margin-block: .5rem; }
+  .contact-intro { font-size: .93rem; }
+  .phone { font-size: 1.06rem; }
   .email { font-size: clamp(1rem, 5.1vw, 1.17rem); }
   .contact-links { column-gap: .8rem; }
   .contact-links a { font-size: .78rem; }

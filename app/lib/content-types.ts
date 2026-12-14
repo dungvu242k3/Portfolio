@@ -16,6 +16,7 @@ export type Profile = {
   location: string;
   summary: string;
   email: string;
+  phone: string;
   cvPath: string;
   github: string;
   linkedin: string;

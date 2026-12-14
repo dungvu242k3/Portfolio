@@ -6,6 +6,7 @@ export const profile = {
   location: 'Hanoi, Vietnam',
   summary: 'I build web apps, CRM systems and multichannel messaging tools, from the interface to the APIs and AI features.',
   email: 'dungvu24042k3@gmail.com',
+  phone: '+84985661812',
   cvPath: '/resume/vu-viet-dung-cv.pdf',
   github: 'https://github.com/dungvu242k3',
   linkedin: 'https://linkedin.com/in/dungvu24042k3',

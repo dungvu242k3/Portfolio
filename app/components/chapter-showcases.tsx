@@ -6,6 +6,7 @@ import { DownloadSimple } from '@phosphor-icons/react/DownloadSimple';
 import { GithubLogo } from '@phosphor-icons/react/GithubLogo';
 import { LinkedinLogo } from '@phosphor-icons/react/LinkedinLogo';
 import { MapPin } from '@phosphor-icons/react/MapPin';
+import { Phone } from '@phosphor-icons/react/Phone';
 import { copy, localizedPath, type Locale } from '../content/language';
 import { profile } from '../content/profile';
 import type { Project } from '../lib/content-types';
@@ -49,25 +50,31 @@ export function ProjectShowcase({ projects, locale }: { projects: Project[]; loc
   );
 }
 
-export function ContactSection({ locale }: { locale: Locale }) {
+function ContactMethod({ locale, type }: { locale: Locale; type: 'phone' | 'email' }) {
   const vi = locale === 'vi';
-  const t = copy[locale];
+  const isPhone = type === 'phone';
+  const number = vi ? profile.phone.replace(/^\+84/, '0') : profile.phone;
+  const value = isPhone ? number : profile.email;
+  const display = isPhone
+    ? number.replace(/^(\+84|0)(\d{3})(\d{3})(\d{3})$/, vi ? '$1$2 $3 $4' : '$1 $2 $3 $4')
+    : value;
+  const label = isPhone ? (vi ? 'Sao chép số điện thoại' : 'Copy phone number') : (vi ? 'Sao chép email' : 'Copy email');
+  const copied = isPhone ? (vi ? 'Đã sao chép số điện thoại' : 'Phone number copied') : (vi ? 'Đã sao chép email' : 'Email copied');
   const [feedback, setFeedback] = useState<'copied' | 'manual' | null>(null);
-  const email = useRef<HTMLAnchorElement>(null);
+  const link = useRef<HTMLAnchorElement>(null);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  async function copyEmail() {
+  async function copyValue() {
     try {
-      await navigator.clipboard.writeText(profile.email);
+      await navigator.clipboard.writeText(value);
       setFeedback('copied');
     } catch {
-      // If clipboard access is unavailable, select the visible address for manual copying.
-      if (!email.current) return;
+      if (!link.current) return;
       const selection = window.getSelection();
       const range = document.createRange();
-      range.selectNodeContents(email.current);
+      range.selectNodeContents(link.current);
       selection?.removeAllRanges();
       selection?.addRange(range);
       setFeedback('manual');
@@ -76,6 +83,25 @@ export function ContactSection({ locale }: { locale: Locale }) {
     timer.current = window.setTimeout(() => setFeedback(null), 2800);
   }
 
+  return (
+    <div className={`contact-method contact-${type}`}>
+      <a ref={link} className={type} href={isPhone ? `tel:${profile.phone}` : `mailto:${profile.email}`}>
+        {isPhone && <Phone size={22} aria-hidden />}{display}
+      </a>
+      <button type="button" onClick={copyValue} title={label} aria-label={label}>
+        {feedback === 'copied' ? <Check size={22} aria-hidden /> : <CopySimple size={22} aria-hidden />}
+      </button>
+      <span className="copy-feedback" role="status">
+        {feedback === 'copied' && copied}
+        {feedback === 'manual' && (vi ? 'Chọn Sao chép để lưu' : 'Select Copy to save')}
+      </span>
+    </div>
+  );
+}
+
+export function ContactSection({ locale }: { locale: Locale }) {
+  const vi = locale === 'vi';
+  const t = copy[locale];
   return (
     <footer id="contact" className="content-section contact" tabIndex={-1} aria-labelledby="contact-heading">
       <SectionBackground scene="contact" />
@@ -95,17 +121,9 @@ export function ContactSection({ locale }: { locale: Locale }) {
         <p className="contact-intro">{vi
           ? 'Tôi sẵn sàng trao đổi về các vị trí AI\u00a0Engineer và Full\u00a0Stack Developer.'
           : 'I’m open to conversations about AI\u00a0Engineer and Full\u00a0Stack Developer roles.'}</p>
-        <div className="contact-email">
-          <a ref={email} className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
-          <button type="button" onClick={copyEmail}
-            title={vi ? 'Sao chép email' : 'Copy email'}
-            aria-label={vi ? 'Sao chép email' : 'Copy email'}>
-            {feedback === 'copied' ? <Check size={22} aria-hidden /> : <CopySimple size={22} aria-hidden />}
-          </button>
-          <span className="copy-feedback" role="status">
-            {feedback === 'copied' && (vi ? 'Đã sao chép email' : 'Email copied')}
-            {feedback === 'manual' && (vi ? 'Chọn Sao chép để lưu địa chỉ' : 'Select Copy to save the address')}
-          </span>
+        <div className="contact-methods">
+          <ContactMethod locale={locale} type="email" />
+          <ContactMethod locale={locale} type="phone" />
         </div>
         <div className="contact-links">
           <a href={profile.cvPath} download aria-label={t.download}>
