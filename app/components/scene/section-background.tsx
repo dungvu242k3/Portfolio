@@ -1,10 +1,11 @@
 import type { ProjectSlug } from '../../lib/content-types';
 import type { ChapterKind } from './chapter-stage';
+import { Painting } from './painting';
 import './section-background.css';
 
 type Scene = ChapterKind | ProjectSlug | `${ProjectSlug}-detail`;
 
-const artwork: Record<Scene, string> = {
+const artwork = {
   projects: 'project-hangar',
   experience: 'career-viaduct',
   skills: 'skill-orbit',
@@ -18,16 +19,16 @@ const artwork: Record<Scene, string> = {
   'cognitive-atelier-detail': 'atelier-canopy',
   'cf-chat-detail': 'chat-relay',
   'multi-camera-tracking-detail': 'camera-junction',
-};
+} as const satisfies Record<Scene, string>;
+
+export type Artwork = (typeof artwork)[Scene] | 'hanoi-twilight';
 
 export function SectionBackground({ scene }: { scene: Scene }) {
-  const path = `/images/environments/${artwork[scene]}`;
   return (
     <span className="section-background" data-environment={scene} aria-hidden="true">
-      <picture>
-        <source media="(max-width: 48rem)" srcSet={`${path}.compact.webp`} />
-        <img src={`${path}.webp`} alt="" loading="lazy" fetchPriority="low" decoding="async" />
-      </picture>
+      <span className="scene-window">
+        <Painting name={artwork[scene]} />
+      </span>
     </span>
   );
 }

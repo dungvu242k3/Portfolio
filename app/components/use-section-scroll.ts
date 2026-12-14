@@ -6,7 +6,7 @@ const sections = '.hero, .projects-overview, .project-row, #experience, #skills,
 const layers = [
   '.hero-intro > *', '.workstation-stage', '.hero-location',
   '#projects-heading', '.chapter-projects .chapter-stage', '.chapter-project-controls > *',
-  '.project-row .section-background picture', '.project-copy > *',
+  '.project-row .scene-window', '.project-copy > *',
   '#experience > div:first-child', '.experience-entry',
   '#skills > div:first-child', '.orbit-visual', '.orbit-index', '.skill-board', '.skill-reference',
   '#about > div:first-child', '.about-content > div',
@@ -16,7 +16,7 @@ const layers = [
 function reveal(section: HTMLElement, direction: number) {
   section.querySelectorAll<HTMLElement>(layers).forEach((element, index) => {
     const visual = element.matches('.chapter-stage, .orbit-visual, .workstation-stage');
-    if (element.matches('.section-background picture')) {
+    if (element.matches('.project-row .scene-window')) {
       element.animate({ opacity: [.35, 1] }, { duration: 420, easing: 'ease-out' });
       return;
     }

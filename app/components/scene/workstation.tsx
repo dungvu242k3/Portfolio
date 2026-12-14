@@ -4,6 +4,7 @@ import { site } from '../../content/site';
 import { SceneBoundary } from './scene-boundary';
 import { useRenderQuality } from './chapter-stage';
 import { useSceneVisibility } from './scene-motion';
+import { Painting } from './painting';
 
 const HeroScene = lazy(() => import('./hero-scene.client'));
 
@@ -14,10 +15,9 @@ export function Workstation({ locale }: { locale: Locale }) {
   const poster = site.scene?.poster;
   return (
     <figure className="workstation">
-      <picture className="night-sky" aria-hidden="true">
-        <source media="(max-width: 48rem)" srcSet="/images/environments/hanoi-twilight.compact.webp" />
-        <img src="/images/environments/hanoi-twilight.webp" alt="" width={1600} height={900} fetchPriority="high" />
-      </picture>
+      <span className="night-sky" aria-hidden="true">
+        <Painting name="hanoi-twilight" priority />
+      </span>
       <div className="workstation-stage" ref={stage}>
         <picture>
           <source media="(max-width: 48rem)" srcSet="/images/hero-poster-twilight.compact.webp" />
