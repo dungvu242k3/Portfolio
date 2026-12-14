@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
-const desktopMotion = '(min-width: 48.01rem) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)';
+const sectionMotion = '(min-height: 320px) and (prefers-reduced-motion: no-preference)';
+const nativeControls = 'textarea, select, input, [contenteditable="true"], [role="dialog"]';
 const sections = '.hero, .projects-overview, .project-row, #experience, #skills, #about, #contact';
 const layers = [
   '.hero-intro > *', '.workstation-stage', '.hero-location',
@@ -62,6 +63,7 @@ function enableSectionScroll(home: HTMLElement) {
   let lastDirection = 0;
   let timeout = 0;
   let initial = true;
+  let swipe: { x: number; y: number; vertical: boolean } | null = null;
 
   const observer = new IntersectionObserver(entries => {
     if (initial) {
@@ -82,19 +84,8 @@ function enableSectionScroll(home: HTMLElement) {
     moving = false;
   }
 
-  function onWheel(event: WheelEvent) {
-    if (innerHeight < 320 || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey ||
-        !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-    if (event.target instanceof Element && event.target.closest('textarea, select, [contenteditable="true"], [role="dialog"]')) return;
-
-    const direction = Math.sign(event.deltaY);
-    const now = performance.now();
-    const momentum = direction === lastDirection && now - lastWheel < 125;
-    lastWheel = now;
-    lastDirection = direction;
-    event.preventDefault();
-    if (moving || momentum) return;
-
+  function advance(direction: number) {
+    if (moving) return;
     const stops = scrollStops(steps);
     if (direction < 0) stops.reverse();
     const top = stops.find(position => (position - scrollY) * direction > 3);
@@ -105,10 +96,64 @@ function enableSectionScroll(home: HTMLElement) {
     window.scrollTo({ top, behavior: 'smooth' });
   }
 
+  function onWheel(event: WheelEvent) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey ||
+        !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    if (event.target instanceof Element && event.target.closest(nativeControls)) return;
+
+    const direction = Math.sign(event.deltaY);
+    const now = performance.now();
+    const momentum = direction === lastDirection && now - lastWheel < 125;
+    lastWheel = now;
+    lastDirection = direction;
+    event.preventDefault();
+    if (!momentum) advance(direction);
+  }
+
+  function cancelSwipe() {
+    swipe = null;
+  }
+
+  function onTouchStart(event: TouchEvent) {
+    cancelSwipe();
+    if (event.touches.length !== 1 || event.defaultPrevented || (window.visualViewport?.scale ?? 1) > 1) return;
+    if (event.target instanceof Element && event.target.closest(nativeControls)) return;
+    const touch = event.touches[0];
+    swipe = { x: touch.clientX, y: touch.clientY, vertical: false };
+  }
+
+  function onTouchMove(event: TouchEvent) {
+    if (!swipe) return;
+    if (event.touches.length !== 1 || !event.cancelable || event.defaultPrevented) return cancelSwipe();
+    const touch = event.touches[0];
+    // Leave horizontal gestures to the skills orbit and browser navigation.
+    if (!swipe.vertical && Math.abs(touch.clientX - swipe.x) >= Math.abs(touch.clientY - swipe.y)) {
+      return cancelSwipe();
+    }
+    swipe.vertical = true;
+    event.preventDefault();
+  }
+
+  function onTouchEnd(event: TouchEvent) {
+    const start = swipe;
+    cancelSwipe();
+    if (!start?.vertical || event.touches.length || event.defaultPrevented) return;
+    const distance = start.y - event.changedTouches[0].clientY;
+    if (Math.abs(distance) >= 24) advance(Math.sign(distance));
+  }
+
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: false });
+  window.addEventListener('touchend', onTouchEnd, { passive: true });
+  window.addEventListener('touchcancel', cancelSwipe);
   window.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('scrollend', unlock);
   return () => {
     unlock();
+    window.removeEventListener('touchstart', onTouchStart);
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
+    window.removeEventListener('touchcancel', cancelSwipe);
     window.removeEventListener('wheel', onWheel);
     window.removeEventListener('scrollend', unlock);
     observer.disconnect();
@@ -120,7 +165,7 @@ export function useSectionScroll() {
   useEffect(() => {
     const home = document.querySelector<HTMLElement>('.home-page');
     if (!home || typeof IntersectionObserver === 'undefined') return;
-    const query = matchMedia(desktopMotion);
+    const query = matchMedia(sectionMotion);
     let cleanup: (() => void) | undefined;
     const update = () => {
       cleanup?.();
