@@ -1,7 +1,8 @@
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment, useRef, type CSSProperties } from 'react';
 import { copy, type Locale } from '../content/language';
 import { profile } from '../content/profile';
 import { Painting } from './scene/painting';
+import { useSceneVisibility } from './scene/scene-motion';
 import { Workstation } from './scene/workstation';
 
 function PersonalDetails({ locale }: { locale: Locale }) {
@@ -15,6 +16,32 @@ function PersonalDetails({ locale }: { locale: Locale }) {
   );
 }
 
+function Portrait({ locale }: { locale: Locale }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const visible = useSceneVisibility(frame);
+  const portrait = profile.portrait;
+  if (!portrait) return <Workstation locale={locale} />;
+
+  return (
+    <figure className="hero-portrait">
+      <div className="portrait-frame" ref={frame} data-visible={visible}>
+        <picture>
+          <source media="(max-width: 56rem)" srcSet={portrait.mobile} />
+          <img src={portrait.src} alt={locale === 'vi' ? 'Chân dung minh họa Vũ Việt Dũng' : 'Illustrated portrait of Vu Viet Dung'}
+            fetchPriority="high" width="896" height="1120" />
+        </picture>
+        <span className="portrait-lights" aria-hidden="true">
+          <span className="portrait-glint" />
+          <span className="portrait-reflection" />
+          <span className="portrait-mote" />
+          <span className="portrait-mote" />
+          <span className="portrait-mote" />
+        </span>
+      </div>
+    </figure>
+  );
+}
+
 export function Hero({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const words = t.introLead.split(' ');
@@ -23,11 +50,7 @@ export function Hero({ locale }: { locale: Locale }) {
       <span className="night-sky" aria-hidden="true">
         <Painting name="hanoi-twilight" priority />
       </span>
-      {profile.portrait ? (
-        <figure className="hero-portrait">
-          <img src={profile.portrait} alt={t.name} fetchPriority="high" width="918" height="932" />
-        </figure>
-      ) : <Workstation locale={locale} />}
+      <Portrait locale={locale} />
       <div className="hero-intro">
         <h1 id="intro-title">{t.name}</h1>
         <p className="hero-role">{t.role}</p>
