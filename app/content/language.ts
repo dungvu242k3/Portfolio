@@ -6,7 +6,7 @@ export { languageOf, localizedPath, type Locale } from '../lib/locale-paths';
 export const copy = {
   en: {
     name: profile.name, role: profile.role, location: profile.location, intro: profile.summary,
-    introLead: 'I build tools for operations teams and develop AI systems that find and process information.',
+    introLead: 'I build web applications and AI systems that help teams find information and support customers.',
     introDetails: [
       {
         company: 'At Edmicro',
@@ -34,7 +34,7 @@ export const copy = {
   vi: {
     name: 'Vũ Việt Dũng', role: 'Kỹ sư AI & Lập trình viên Full Stack', location: 'Hà Nội, Việt Nam',
     intro: 'Tôi xây dựng ứng dụng web, CRM và hệ thống nhắn tin đa kênh, từ giao diện đến API và các tính năng AI.',
-    introLead: 'Tôi xây công cụ cho đội ngũ vận hành và phát triển hệ thống AI để tìm kiếm, xử lý thông tin.',
+    introLead: 'Tôi xây dựng ứng dụng web và hệ thống AI giúp các nhóm tìm thông tin và hỗ trợ khách hàng.',
     introDetails: [
       {
         company: 'Tại Edmicro',

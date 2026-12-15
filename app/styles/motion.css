@@ -48,7 +48,7 @@
   .hero-role { animation-delay: .06s; }
   .hero-word { animation: hero-word-in .18s ease-out var(--word-delay) backwards; }
   .hero-summary { animation: settle .28s var(--ease) backwards; }
-  .workstation-stage { animation: float-in .8s var(--ease) backwards; }
+  .workstation-stage, .hero-portrait { animation: float-in .8s var(--ease) backwards; }
   .site-menu a, .action, .text-action svg {
     transition: transform .28s var(--ease), color .25s, background .25s;
   }
@@ -110,13 +110,6 @@
     height: calc(var(--menu-space) + .5rem);
     background: var(--page);
   }
-  .home-page .hero {
-    grid-template-rows: auto minmax(12rem, 1fr);
-    min-height: 100svh;
-  }
-  .home-page .hero-intro { padding-top: clamp(1rem, 3svh, 3rem); }
-  .home-page .hero-lead { max-width: min(62rem, 90vw); }
-  .home-page .hero-copy .hero-summary { line-height: 1.48; }
   @media (max-height: 52rem) {
     .home-page #skills, .home-page #experience { padding-block: 1rem; }
   }

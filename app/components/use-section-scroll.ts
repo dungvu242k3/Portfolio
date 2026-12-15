@@ -5,7 +5,7 @@ const sectionMotion = '(min-height: 320px) and (prefers-reduced-motion: no-prefe
 const nativeControls = 'textarea, select, input, [contenteditable="true"], [role="dialog"]';
 const sections = '.hero, .projects-overview, #experience, #skills, #about, #contact';
 const layers = [
-  '.hero-intro > *', '.workstation-stage', '.hero-location',
+  '.hero-intro > *', '.workstation-stage', '.hero-portrait',
   '#projects-heading',
   '#experience-heading',
   '#skills-heading', '.orbit-visual', '.orbit-index', '.skill-ribbon',

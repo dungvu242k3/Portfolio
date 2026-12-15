@@ -14,6 +14,9 @@ export type Profile = {
   name: string;
   role: string;
   location: string;
+  portrait?: string;
+  hometown: Record<Locale, string>;
+  birthYear: number;
   summary: string;
   email: string;
   phone: string;
