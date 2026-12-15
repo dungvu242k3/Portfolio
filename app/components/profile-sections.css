@@ -220,43 +220,6 @@
   text-wrap: balance;
 }
 .credential p { color: #dfebfc; line-height: 1.5; text-wrap: pretty; }
-.credential-vinuni {
-  display: grid;
-  align-content: center;
-  --preview-width: clamp(10rem, 23svh, 14rem);
-  min-height: calc(var(--preview-width) * 1363 / 1765 + 2rem);
-}
-.certificate-preview {
-  position: absolute;
-  right: calc(100% + 2 * var(--offset));
-  top: 50%;
-  translate: 0 -50%;
-  width: min(100%, var(--preview-width));
-  color: var(--amber-light);
-  border-radius: .5rem;
-}
-.certificate-preview img {
-  width: 100%;
-  height: auto;
-  border-radius: .45rem;
-  outline: 1px solid #ffd293a8;
-  box-shadow: 0 6px 22px #020a1980;
-}
-.certificate-preview span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: .35rem;
-  min-height: 2rem;
-  font-size: .88rem;
-  font-weight: 620;
-}
-.certificate-preview:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: .2em; }
-@media (prefers-reduced-motion: no-preference) {
-  .certificate-preview img { transition: transform .22s ease; }
-  .certificate-preview:is(:hover, :focus-visible) img { transform: translateY(-3px); }
-}
 .language-level::before { content: ' · '; }
 @media (max-width: 48rem) {
   .home-page #about { padding-block: 1.45rem; }
@@ -268,11 +231,6 @@
   .credential-meta { font-size: .85rem; line-height: 1.35; }
   .credential h3 { font-size: clamp(1.05rem, 4.8vw, 1.4rem); }
   .credential p { font-size: .92rem; }
-  .credential-vinuni { --preview-width: clamp(7rem, 16svh, 12rem); min-height: clamp(8rem, 20svh, 12rem); }
-  .certificate-preview span { font-size: .78rem; gap: .15rem; }
-}
-@media (max-width: 24rem), (max-height: 42rem) and (max-width: 48rem) {
-  .certificate-preview span svg { display: none; }
 }
 @media (max-width: 30rem) {
   .credential-meta { flex-direction: column; }
@@ -282,8 +240,7 @@
 @media (max-width: 48rem) and (max-height: 42rem) {
   .home-page #about { padding-block: .85rem; }
   #about-heading { margin-bottom: 1.4rem; }
-  .education { gap: .9rem; padding-block: .5rem; }
-  .credential-vinuni { --preview-width: 7rem; min-height: 7.35rem; }
+  .education { gap: 1.25rem; padding-block: .5rem; }
   .credential-meta { font-size: .8rem; }
   .credential h3 { margin-block: .23rem; font-size: 1rem; }
   .credential p { font-size: .855rem; line-height: 1.35; }
