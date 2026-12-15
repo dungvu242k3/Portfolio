@@ -246,29 +246,12 @@ body:has(.home-page) { background: var(--page); }
   background: #0a1b2d;
   outline: 1px solid #ffdb9a9c;
 }
-.portrait-frame {
+.hero-portrait img {
   width: 100%;
   height: 100%;
-  position: relative;
+  object-fit: cover;
+  object-position: 23% 32%;
   border-radius: inherit;
-  overflow: hidden;
-}
-/* Keep the lights registered to the same 4:5 artwork inside both crops. */
-.portrait-frame picture, .portrait-lights {
-  display: block;
-  position: absolute;
-  inset: 0;
-  margin-block: auto;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-}
-.portrait-frame img { display: block; width: 100%; height: 100%; }
-.portrait-lights {
-  pointer-events: none;
-  display: none;
-}
-@media (max-width: 56rem) {
-  .portrait-frame picture, .portrait-lights { top: -5%; bottom: auto; }
 }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.25rem; }
 .hero-actions .action { padding-inline: 1.3rem; }

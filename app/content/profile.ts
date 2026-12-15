@@ -4,10 +4,7 @@ export const profile = {
   name: 'Vu Viet Dung',
   role: 'AI Engineer & Full Stack Developer',
   location: 'Hanoi, Vietnam',
-  portrait: {
-    src: '/images/vu-viet-dung-hanoi.webp',
-    mobile: '/images/vu-viet-dung-hanoi-mobile.webp',
-  },
+  portrait: '/images/vu-viet-dung-portrait.jpg',
   hometown: { vi: 'Ninh Bình', en: 'Ninh Binh' },
   birthYear: 2003,
   summary: 'I build web apps, CRM systems and multichannel messaging tools, from the interface to the APIs and AI features.',

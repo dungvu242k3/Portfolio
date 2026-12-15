@@ -50,10 +50,7 @@ export function validateContent(
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
     errors.push('Profile.email must be a valid email address.');
   }
-  if (profile.portrait) {
-    checkAsset(profile.portrait.src, 'Profile.portrait.src');
-    checkAsset(profile.portrait.mobile, 'Profile.portrait.mobile');
-  }
+  if (profile.portrait) checkAsset(profile.portrait, 'Profile.portrait');
   if (profile.cvPath.vi === profile.cvPath.en) {
     errors.push('Vietnamese and English CVs must use separate files.');
   }
