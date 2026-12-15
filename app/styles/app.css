@@ -243,14 +243,16 @@ body:has(.home-page) { background: var(--page); }
   border-radius: 48% 48% 1.6rem 1.6rem / 39% 39% 1.6rem 1.6rem;
   padding: 5px;
   box-shadow: 0 14px 52px #00091c94;
-  background: #0a1b2d;
+  background: url('/images/portrait-lake.webp') center / 100% 100% no-repeat content-box, #0a1b2d;
   outline: 1px solid #ffdb9a9c;
 }
 .hero-portrait img {
+  --portrait-position: 23% 32%;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 23% 32%;
+  object-position: var(--portrait-position);
+  mask: url('/images/vu-viet-dung-silhouette.svg') var(--portrait-position) / cover no-repeat;
   border-radius: inherit;
 }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.25rem; }
