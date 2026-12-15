@@ -23,7 +23,7 @@
   position: absolute;
   right: 0;
   top: calc(100% + .65rem);
-  width: 12rem;
+  width: min(15rem, 78vw);
   padding: .35rem;
   color: var(--ink);
   background: linear-gradient(145deg, #142b43, #081727);
@@ -43,6 +43,11 @@
   border-radius: .55rem;
 }
 .cv-options a svg:first-child { color: var(--amber-light); }
+.cv-options .cv-certificate {
+  margin-top: .2rem;
+  border-top: 1px solid #9fb6d43b;
+  border-radius: 0 0 .55rem .55rem;
+}
 .cv-options a svg:last-child { margin-left: auto; color: var(--secondary); }
 .cv-options a:is(:hover, :focus-visible, :active) {
   color: var(--amber-light);

@@ -1,4 +1,5 @@
 import { ArrowRight } from '@phosphor-icons/react/ArrowRight';
+import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight';
 import { GraduationCap } from '@phosphor-icons/react/GraduationCap';
 import { Certificate } from '@phosphor-icons/react/Certificate';
 import { Translate } from '@phosphor-icons/react/Translate';
@@ -183,16 +184,22 @@ export function AboutSection({ locale }: { locale: Locale }) {
             <p>{t.university}</p>
           </div>
         </article>
-        <article className="credential">
+        <article className="credential credential-vinuni">
           <span className="career-marker" aria-hidden="true"><Certificate size={24} weight="duotone" /></span>
           <div>
             <div className="credential-meta">
               <span>{vi ? 'Chứng chỉ' : 'Certificate'}</span>
-              <time dateTime="2026-06">{vi ? '06/2026' : 'Jun 2026'}</time>
+              <time dateTime="2026-07">{vi ? 'Cấp 07/2026' : 'Issued Jul 2026'}</time>
             </div>
-            <h3>AI in Practice</h3>
-            <p>Vingroup</p>
+            <h3>{vi ? 'AI thực chiến' : 'AI in Practice'}</h3>
+            <p>VinUni · Vingroup</p>
           </div>
+          <a className="certificate-preview" href={profile.certificatePath}
+            target="_blank" rel="noopener noreferrer" aria-label={`${t.viewCertificate} · VinUni`}>
+            <img src={profile.certificatePath} alt={t.certificate} width={1765} height={1363}
+              loading="lazy" decoding="async" fetchPriority="low" />
+            <span>{t.viewCertificate} <ArrowUpRight size={15} aria-hidden="true" /></span>
+          </a>
         </article>
         <article className="credential">
           <span className="career-marker" aria-hidden="true"><Translate size={24} weight="duotone" /></span>

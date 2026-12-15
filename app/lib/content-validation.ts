@@ -51,6 +51,7 @@ export function validateContent(
     errors.push('Profile.email must be a valid email address.');
   }
   if (profile.portrait) checkAsset(profile.portrait, 'Profile.portrait');
+  checkAsset(profile.certificatePath, 'Profile.certificatePath');
   if (profile.cvPath.vi === profile.cvPath.en) {
     errors.push('Vietnamese and English CVs must use separate files.');
   }

@@ -14,6 +14,7 @@ export const profile = {
     vi: '/resume/vu-viet-dung-cv-vi.pdf',
     en: '/resume/vu-viet-dung-cv.pdf',
   },
+  certificatePath: '/images/vinuni-ai-certificate.jpg',
   github: 'https://github.com/dungvu242k3',
   linkedin: 'https://linkedin.com/in/dungvu24042k3',
   education: {
