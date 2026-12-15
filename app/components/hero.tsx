@@ -1,4 +1,5 @@
 import { Fragment, type CSSProperties } from 'react';
+import { GraduationCap } from '@phosphor-icons/react/GraduationCap';
 import { copy, type Locale } from '../content/language';
 import { profile } from '../content/profile';
 import { Painting } from './scene/painting';
@@ -11,6 +12,15 @@ function PersonalDetails({ locale }: { locale: Locale }) {
       <div><dt>{vi ? 'Năm sinh' : 'Year of birth'}</dt><dd>{profile.birthYear}</dd></div>
       <div><dt>{vi ? 'Quê quán' : 'Hometown'}</dt><dd>{profile.hometown[locale]}</dd></div>
       <div><dt>{vi ? 'Hiện sống tại' : 'Based in'}</dt><dd>{copy[locale].location}</dd></div>
+      <div className="hero-university">
+        <dt>{vi ? 'Trường đại học' : 'University'}</dt>
+        <dd>
+          <a href="#about">
+            <GraduationCap size={19} aria-hidden="true" />
+            {copy[locale].university}
+          </a>
+        </dd>
+      </div>
     </dl>
   );
 }
